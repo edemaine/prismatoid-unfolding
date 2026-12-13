@@ -1,0 +1,815 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=.94in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Edge unfoldings with a bridge between the caps}\\[4pt]
+{\large A cap-separation lemma and an all-height theorem for small caps}\\[5pt]
+Research note, December 11, 2026
+\end{center}
+
+Let $B$ be a convex polygon in the plane and put another convex polygon
+$A$ at height $h>0$ in its given horizontal position. Their convex hull
+is the prismatoid. We use true polyhedral edges for cuts and require
+disjoint face interiors in the connected development. Edge normals
+are outward unit vectors, cyclically ordered. Write
+$s_C(n)=\max_{x\in C}n\cdot x$ for a footprint's support function.
+A \emph{bridge} is the
+uncut sequence of lateral faces joining the two caps in the face tree.
+
+Two consecutive normals from different caps give a two-triangle bridge.
+Section~\ref{s:mixedcore} proves that every such choice keeps the caps at
+least $h$ apart; the rest of the surface is the issue. Our main extension
+is Theorem~\ref{th:small}: a small cap near an interior point of \emph{any}
+edge of a fixed base admits a net at \emph{every} height. Its shape,
+number of sides and edge directions are unrestricted. The small cap
+may straddle the base boundary. The same holds beyond the edge while
+the other base supporting half-planes still contain the limiting point
+strictly.
+
+For a small cap at an arbitrary position, Section~\ref{s:clearance}
+gives an explicit sufficient height of order $\sqrt{\operatorname{per}(A)}$
+for a fixed base and bounded cap positions. Its separating regions
+also apply to footprints of comparable size.
+Section~\ref{sec:shared-support} gives a second all-height test for
+caps of comparable size. Section~\ref{sec:cap-cut-obstruction} gives
+a family where every net cuts linearly many cap edges.
+Section~\ref{s:assignment} describes an exact overlap test for
+arbitrary footprints once the cap hinges and their connecting path
+have been chosen. Existence for all nonnested footprints is still
+open. The nested case is settled by
+\href{https://doi.org/10.1016/j.comgeo.2023.102033}{Radons}.
+
+\section{Two intact caps on an arbitrary mixed bridge}\label{s:mixedcore}
+Sweep the outward edge normals of the two footprints in counterclockwise
+order. A \emph{mixed transition} is a pair of consecutive distinct
+normals, each belonging to a different cap only. Write $h>0$ for the
+height. No containment or general-position assumption on the rest
+of the footprints is needed.
+
+\begin{theorem}\label{t:mixedcore}
+At every mixed transition, the two caps and the two incident lateral
+triangles form an edge-unfoldable patch. In its development the distance
+between the entire caps is at least $h$. One of their two hinge lines
+separates the caps at every positive height, and which line to use can
+be determined from the footprints alone. At a shared normal the same
+conclusion holds with a single trapezoidal bridge.
+\end{theorem}
+
+\begin{proof}
+Interchange the cap names if necessary so that the first normal belongs
+to $B$, the second to $A$. Interchanging which cap is physically upper
+amounts to reflecting the solid. At the first event $B$ advances from
+$b_0$ to $b_1$ while $A$ supports at $a_0$. At the next event $A$
+advances to $a_1$ while $B$ supports at $b_1$. Their triangles are
+$T_B=b_0b_1a_0$ and $T_A=a_0a_1b_1$. Retain their common diagonal
+$b_1a_0$ and the two cap hinges $b_0b_1,a_0a_1$.
+
+In the development direct the lower rail $b_0b_1$ to the right, with
+$T_B$ on its left and the intact cap $B$ below. The other triangle
+$T_A$ unfolds across the diagonal. The intact cap $A$ is on the left
+of the forward rail $a_0a_1$; $b_1$ lies strictly to its right.
+Write $\delta\in(0,\pi)$ for the angle from the first to the second
+outward normal, and $\omega$ for the change of forward rail heading
+in the development. Put $t_B,t_A$ for the corresponding forward unit
+rail tangents in the footprint, $r=a_0-b_1$ for the horizontal
+difference and $L=(h^2+|r|^2)^{1/2}$. Then
+\[
+ \omega=\arcsin\frac{r\cdot t_A}{L}
+       -\arcsin\frac{r\cdot t_B}{L},
+ \qquad |\omega|<\delta .
+\]
+Indeed the diagonal vector from $b_1$ to $a_0$ has component $r\cdot t$
+along either directed rail, by isometry. It is on the left of each
+rail direction: $a_0$ is to the left of $b_0b_1$ and $b_1$ is to the
+right of $a_0a_1$. Its counterclockwise angle from each forward
+direction is therefore $\arccos((r\cdot t)/L)$. Subtraction gives
+the formula. Along the intervening normal interval, write $n$ for
+the outward normal and $t$ for its positive quarter-turn. The angular
+derivative of $\arcsin((r\cdot t)/L)$ is
+$-(r\cdot n)/\sqrt{h^2+(r\cdot n)^2}$ and has magnitude strictly
+less than one. The sign of $\omega$ is the sign of $r\cdot(t_A-t_B)$
+and is independent of $h$.
+
+If $\omega\ge0$, the previous cap turn at $a_0$ is at least $\delta$:
+its two surrounding $A$ normals straddle the whole mixed interval.
+In the developed $A$, traversed counterclockwise, the forward heading
+at the outgoing hinge is $\omega$ and the incoming heading is
+$\omega$ minus that turn. Their interval contains $0$. The horizontal
+line through $a_0$ therefore supports $A$ from below. Its distance from
+the bottom rail is the altitude of $T_B$ onto $b_0b_1$, equal to
+$\sqrt{h^2+(r\cdot n_B)^2}$.
+
+If $\omega\le0$, the next turn of $B$, at $b_1$, is at least $\delta$.
+The developed $B$ runs clockwise. Its incoming heading at $b_1$ is $0$
+and its outgoing heading is minus that turn. The interval between the
+two contains $\omega$. Thus the line of heading $\omega$ through $b_1$
+supports $B$ on its right, in the half-plane away from $A$. Its
+distance from the top rail is the altitude of $T_A$ onto $a_0a_1$,
+equal to $\sqrt{h^2+(r\cdot n_A)^2}$. These tests apply simultaneously
+when $\omega=0$.
+
+Finally, $B,T_B,T_A$ lie in consecutive sectors of the polyhedral
+vertex fan at $b_1$; their total aperture is less than $2\pi$ by
+positive angle defect. Convexity places each face in its sector.
+This separates $B$ from both triangles. The same argument at $a_0$
+separates $A$ from both triangles. The triangles themselves have
+disjoint interiors across their common diagonal, completing the patch.
+At a shared normal the true lateral face is a trapezoid. Its parallel
+rails separate the attached caps by its altitude, also at least $h$.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.65cm,y=1.02cm,line join=round,font=\small]
+ \filldraw[fill=orange!12,draw=brown] (0,0)--(1.6,0)--(1.9,-.55)
+   --(1.2,-.93)--(-.25,-.6)--cycle;
+ \filldraw[fill=teal!10,draw=teal!65!black] (.35,1.1)--(2.15,1.62)
+   --(1.4,2.08)--(.2,1.85)--(-.1,1.45)--cycle;
+ \filldraw[fill=gray!12] (0,0)--(1.6,0)--(2.15,1.62)--(.35,1.1)--cycle;
+ \draw (1.6,0)--(.35,1.1);
+ \draw[dashed,gray] (-.65,0)--(2.7,0);
+ \draw[dashed,gray] (-.65,1.1)--(2.7,1.1);
+ \draw[<->] (2.56,.02)--(2.56,1.08) node[midway,right] {$\ge h$};
+ \node[below left] at (0,0) {$b_0$};
+ \node[below] at (1.6,0) {$b_1$};
+ \node[left] at (.35,1.1) {$a_0$};
+ \node[right] at (2.15,1.62) {$a_1$};
+ \node at (.78,-.5) {$B$};
+ \node at (.88,1.66) {$A$};
+\end{tikzpicture}
+\caption{A mixed bridge in the case $\omega>0$. The lower cap hinge
+is horizontal. The parallel line through $a_0$ supports the top cap
+and leaves a gap equal to the lower triangle's altitude.}
+\end{figure}
+
+\section{A small cap near an edge of an arbitrary base}\label{s:small}
+\begin{theorem}\label{th:small}
+Let $B$ be any fixed convex polygon with genuine corners, $f$ one of
+its edges, and $q$ a point in the relative interior of $f$ or strictly
+beyond $f$ and strictly inside the supporting half-planes of all other
+edges. There exists $\varepsilon(B,q)>0$ such that every convex polygon
+$A$ contained in the disk of radius $\varepsilon(B,q)$ about $q$ has
+a single petal unfolding valid at every $h>0$. The cut tree may
+depend on $A$. Its allowable radius is independent of the number of
+vertices of $A$.
+
+For an arbitrary $q$ in the plane and any prescribed $h_*>0$, the
+same conclusion holds for every $h\ge h_*$ with a radius depending
+also on $h_*$.
+\end{theorem}
+
+For example, for the square $[-2,2]\times[0,4]$ and $q=(0,0)$,
+this includes every sufficiently small convex polygon crossing the
+line $y=0$ near $q$. Both caps then have points outside the other.
+
+\paragraph{Choosing the tree from the footprints.}
+Keep the lateral face of every base edge attached to $B$. Call each
+of these faces a base face; it is a triangle, or a trapezoid at a
+shared normal. Each remaining face is a triangle on a top edge.
+Those whose normals are in a gap between successive base normals all
+have the same base vertex. A consecutive run hinged to the base
+face on one side of this gap unfolds as a fan about that vertex.
+
+If there is a shared normal, choose it as direction zero and use its
+trapezoid as the bridge, retaining both cap hinges. Otherwise choose
+as zero a base normal whose following gap contains a top normal. Join
+its base triangle to the first top triangle in that gap, and that
+triangle to $A$. This is the bridge of Theorem~\ref{t:mixedcore}.
+There will be no further triangles on this base face.
+
+Split the normal circle at zero and its antipode. Each open semicircle
+contains a base normal, since successive base normals are less than
+$\pi$ apart. Assign each remaining top triangle to the nearest base
+normal \emph{in its own open semicircle}, using ordinary angle
+distance in that interval. Break ties toward the earlier normal. A
+top-only normal at the antipode may use the last base normal of the
+first semicircle. A base face at the antipode receives no extra
+triangles. These assignments give contiguous fans from either end
+of a base face: between consecutive eligible base normals there is
+one change of owner, and the first and last eligible normals receive
+the respective end runs. The distinguished bridge triangle, if
+present, was removed from the beginning of the first run. All faces
+are connected to their assigned caps by true hinges and their dual
+graph is a tree. Every base face receiving two fans has its own
+normal and all their top normals in a single interval of width at
+most $\pi$.
+
+\paragraph{The limiting pyramid.}
+Consider a sequence $A$ shrinking to $q$ with $h\to h_0<\infty$.
+Fix $B$ in its own plane and develop the base faces outward.
+For a base edge $e_i$ with normal $n_i$, write $s_i=s_B(n_i)$,
+$g_i=n_i\cdot q-s_i$, and
+\[
+ d_i=\sqrt{h_0^2+g_i^2}-g_i,\qquad p_i=q+d_i n_i.
+\]
+The base face tends to the triangle $T_i=\operatorname{conv}(e_i,p_i)$.
+Indeed, unfolding about $e_i$ preserves the coordinate along its line
+and puts the opposite vertex at outward distance
+$\sqrt{h^2+(s_A(n_i)-s_i)^2}$ from it. Both opposite vertices of a
+trapezoid have this property.
+
+At $h_0>0$ all $d_i>0$, and the $p_i$ are distinct since their unit
+directions from $q$ are distinct. When $h_0=0$ under the edge
+hypothesis, all $d_i>0$ except $d_f=0$, so the tips are again
+distinct. The following identity separates the triangles:
+\[
+ |x-p_j|^2-|x-q|^2-h_0^2=2d_j(s_j-n_j\cdot x).
+\]
+At either endpoint of $e_i$, the nearest tips include $p_i$.
+At $p_i$ itself, this tip is the unique nearest. Thus
+$T_i\setminus e_i$ is strictly in the Voronoi cell of $p_i$.
+Every such point is also strictly outside $B$ across $e_i$, except
+that $T_f=e_f$ when $q\in f$ and $h_0=0$. Consequently distinct
+limiting base triangles meet only at common endpoints of their base
+edges. In the collapsed case $p_f=q$ is strictly between those
+endpoints. At every relevant limit $p_i$ is distinct from both
+endpoints of $e_i$, and the segment from either endpoint to $p_i$
+misses the other endpoint.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[scale=.7,line join=round,font=\small]
+ \filldraw[fill=teal!10,draw=teal!65!black] (-2,0) rectangle (2,3);
+ \filldraw[fill=orange!11,draw=brown] (-2,0)--(-2,3)--(-4.3,0)--cycle;
+ \filldraw[fill=orange!11,draw=brown] (2,0)--(2,3)--(3.7,0)--cycle;
+ \filldraw[fill=orange!11,draw=brown] (2,3)--(-2,3)--(.3,6)--cycle;
+ \fill (.3,0) circle (2pt) node[below] {$q=p_f$};
+ \node at (0,1.5) {$B$};
+ \node[above] at (.3,6) {$p_{\rm back}$};
+ \node[left] at (-4.3,0) {$p_{\rm left}$};
+ \node[right] at (3.7,0) {$p_{\rm right}$};
+\end{tikzpicture}
+\caption{The limiting base faces when the top shrinks to a point on a
+rectangle edge and the height tends to zero. The front triangle
+collapses onto its hinge. The other tips are reflections of $q$.}
+\end{figure}
+
+\paragraph{Separating two fans on one base face.}
+Unroll the strip through both fans and the intervening base face,
+with the forward base rail horizontal, the triangle above it, and
+$e$'s developed heading equal to zero. The forward bearings of the top
+rails can be interpolated continuously between cap-edge normals, by using the same diagonal-angle formula as in
+Theorem~\ref{t:mixedcore} on each interval between events. At an
+event use the actual heading of its cap edge, common to both adjacent
+formulas (the rails of a trapezoid are parallel). The interpolated
+angular derivative is
+$-g/\sqrt{h^2+g^2}$ with $g=s_A-s_B$. The normal interval in use has length at most $\pi$. Consequently the
+extreme rail bearings $m,M$ (including $0$) satisfy $M-m<\pi$ at
+each actual positive height, even when the normal interval has width $\pi$.
+
+Write $b_L,b_R$ for the base endpoints and $p_L,p_R$ for the
+corresponding top tips; the latter coincide for a triangle. Let
+$\gamma_L,\gamma_R$ be the actual directions $b_Lp_L,b_Rp_R$,
+in $(0,\pi)$. In the limit both tips converge to $p_i$. The limiting
+angles obey $0\le\gamma_L<\gamma_R\le\pi$: the limiting altitude
+is positive or the tip is strictly inside the base edge. Thus the two
+actual angles stay separated along the sequence.
+
+Each fan subtends angle $o(1)$ at its base vertex. Indeed its
+sum of spatial triangle angles there is bounded by a constant
+times the top perimeter divided by the distance from that
+vertex to the top, which stays bounded below. The developed
+base face occupies the sector $[0,\gamma_L]$ at $b_L$.
+The left fan opens beyond the rib $b_Lp_L$ in the counterclockwise
+direction, so each of its ribs has bearing in
+$[\gamma_L,\gamma_L+o(1)]$. The right fan opens clockwise at
+$b_R$, and its rib bearings are in $[\gamma_R-o(1),\gamma_R]$.
+Every forward top edge has the vector from its fan's base
+vertex to its top endpoint strictly to its left. Its heading
+therefore lies strictly between that rib bearing minus $\pi$
+and that rib bearing. Use the continuous angle lift obtained
+by starting at the central base rail: across each triangular
+face the endpoint rib bearing moves continuously through the
+triangle's positive angle at its base vertex, and along each
+intervening normal gap the heading stays strictly in the same
+interval of length $\pi$ for the fixed boundary rib. It follows
+that every left-fan heading belongs to
+$(\gamma_L-\pi,\gamma_L+o(1))$, and every right-fan heading
+belongs to $(\gamma_R-\pi-o(1),\gamma_R)$. The limiting
+difference $\gamma_R-\gamma_L$ is positive, so, including the
+actual positive-height rail heading $0$,
+\[
+             m>\gamma_L-\pi,\qquad M<\gamma_R .
+\]
+The inequalities are strict for each actual height also when
+$\gamma_L$ or $\gamma_R$ tends to an endpoint of $[0,\pi]$.
+
+Choose $\zeta\in (M,m+\pi)\cap(\gamma_L,\gamma_R)$; the preceding
+strict inequalities and $M-m<\pi$ give a nonempty interval.
+Set $F(x)=\det(x,(\cos\zeta,\sin\zeta))$. Every forward rail vector
+has positive $F$, including the top rail of a trapezoid. Thus the
+left chain's other vertices satisfy $F(x)<F(p_L)$ and the right
+chain's other vertices satisfy $F(x)>F(p_R)$, with
+$F(p_L)\le F(p_R)$. The same strict inequalities hold for $b_L,b_R$
+on their respective sides since $\gamma_L<\zeta<\gamma_R$. Each fan
+is a union of triangles with the indicated vertices. This separates
+the two fans also when a true trapezoid stands between them.
+
+\paragraph{Completing the separation proof.}
+The developed length of the entire top chain of either fan is bounded
+by the top perimeter, at most $2\pi\varepsilon$ for a convex cap in a
+disk of radius $\varepsilon$. Thus an added fan converges to the
+segment from its base vertex to its base face's limiting tip $p_i$.
+Its total angular width at that vertex tends to zero. Indeed the
+spatial rib lengths are uniformly bounded below there, and the
+angle subtended by a short edge is at most a constant times its
+length divided by that bound. The radius bound holds since $q$ is
+distinct from each base vertex in the edge case, or $h_0>0$ in
+the arbitrary-point case. These estimates allow the number of
+triangles to grow without bound.
+
+Each fan and its base face avoid $B$ exactly: all their faces and
+$B$ occupy successive sectors at the fan's base vertex, with angle
+sum at most $2\pi$ minus its positive defect. All faces in this
+comparison are convex and contain that vertex. A fan also unfolds
+without self-overlap. Two fans on one base face are separated by
+the preceding argument. At the distinguished face, the only added
+pieces are exactly the specified bridge and $A$, which embed by
+Theorem~\ref{t:mixedcore}.
+
+The groups on distinct base edges have limiting clearance except
+possibly at a common base endpoint $v$. A fan rooted at the other
+endpoint stays a positive distance from $v$ because its limiting
+segment misses $v$. In a neighborhood of $v$ the remaining faces
+on either side are therefore the two base faces and only fans rooted
+at $v$. They occur on the two sides of $B$ in the original cyclic
+face order at $v$. Upon unfolding, their sectors and the intervening
+cap sector are disjoint in their interiors by the angle defect.
+Finally, $A$ shrinks in the development to the distinguished tip,
+which misses every other limiting base triangle (also when that
+tip lies inside $f$). This accounts for every pair of faces.
+
+If a suitable radius did not exist, there would be shrinking caps
+and heights at which their designated trees failed. Each is a petal
+tree based on $B$. The height threshold in
+\href{tall-petals.pdf}{\emph{The height needed for every petal
+unfolding}, Theorem~1} is bounded uniformly along this sequence,
+since the base is fixed and the top perimeters and footprint
+diameters are bounded. This result applies to trapezoids as well
+as triangles. Thus there is a subsequence
+with finite limiting height. The preceding proof excludes it in
+both cases of Theorem~\ref{th:small}. \hfill$\square$
+
+\paragraph{Some points beyond several base edges.}
+When several base edges face $q$, their limiting tips coincide at
+$q$ for $h_0=0$. A local modification can sometimes avoid this
+coincidence entirely. Here is one sufficient condition. Let $q$
+be off all base supporting lines. Let $e_-,e,e_+$ be three
+successive base edges whose supporting half-planes all strictly
+contain $q$. Suppose the sum of the two exterior turns at each of
+$e_-,e_+$ is at most $\pi$. Consider top polygons with no shared
+normal with $B$ and with at least one edge normal between those of
+$e$ and $e_+$ in the cyclic sweep. For all such polygons sufficiently
+close to $q$, every positive height admits an edge unfolding.
+
+Start at the given height with a nonoverlapping topless petal
+unfolding supplied by \href{https://arxiv.org/abs/1205.2048}{O'Rourke}.
+Keep the first top triangle after $e$ on its base triangle as the
+bridge and attach $A$ there. Assign the other triangles in that
+gap to $e_+$ and the whole preceding gap to $e_-$. All changes concern
+these three base faces. Each outer one receives at most two fans
+within its prescribed interval of width at most $\pi$. Their
+separation follows from the preceding two-fan argument.
+At a limiting height of zero the three selected tips have $d_i>0$,
+so each is distinct from every other tip, even if several
+\emph{other} tips coincide with each other at $q$. The nearest-tip
+identity then still separates each changed group from every other
+group except at common base vertices, where the same sector proof
+applies. The unchanged pieces already form a subset of the embedded
+topless unfolding. At positive limiting height all tips are distinct,
+and the uniform large-height bound applies as before.
+
+\section{An explicit bound for arbitrary cap positions}\label{s:clearance}
+The limiting Voronoi calculation has a positive-height version that
+applies directly to two arbitrary footprints. For each base edge
+normal $n_i$, write
+\[
+ s_i=s_B(n_i),\quad g_i=s_A(n_i)-s_i,\quad
+ H_i=\sqrt{h^2+g_i^2},\quad d_i=H_i-g_i,\qquad
+ W_i(x)=d_i(n_i\cdot x-s_i).
+\]
+Use the convex exterior region
+$C_i=\{x: W_i(x)\ge0,\ W_i(x)\ge W_j(x)\text{ for every }j\}$.
+Distinct $C_i$ have disjoint interiors, since their score
+gradients $d_i n_i$ are distinct. The base hinge $e_i$ lies in
+$C_i$.
+
+\begin{lemma}\label{l:ball}
+Let $p=a+d_i n_i$ be the developed tip of the base face on $e_i$,
+where $a$ is any opposite vertex of that face. The open disk about
+$p$ of radius
+\[
+ \rho_i=\min\left\{H_i,\ \tfrac12\min_{j\ne i}|d_i n_i-d_j n_j|\right\}
+\]
+lies in the interior of $C_i$. This holds at each tip of a trapezoid.
+\end{lemma}
+\begin{proof}
+The distance from $p$ to $W_i=0$ is $H_i$. Since
+$d_j^2+2d_jg_j=h^2$ and $n_j\cdot a\le s_A(n_j)$,
+\[
+ W_i(p)=\tfrac12(h^2+d_i^2),\qquad
+ W_j(p)\le\tfrac12(h^2-d_j^2)+d_i d_j\,n_i\cdot n_j .
+\]
+The difference is at least $\tfrac12|d_i n_i-d_j n_j|^2$.
+Divide by the norm of the difference of gradients to obtain the
+distance bound for each bisector.
+\end{proof}
+
+This gives a direct test for a proposed tree of the preceding
+semicircle construction. A fan of top-chain length less than
+$\rho_i$ has every tip inside $C_i$, since distance from the
+corresponding native tip is bounded by distance along that chain.
+The base vertex is also in $C_i$, so the full fan lies there.
+On the marked bridge the top cap itself lies in $C_i$ if its
+diameter is less than $\rho_i$: the native tip is a vertex of the
+attached cap. Alternatively one can check the linear inequalities
+of $C_i$ on the developed vertices themselves. These tests separate
+groups on different base faces. At a double fan the local proof
+above applies at the actual height whenever
+$\max(\nu_L,\nu_R)<\gamma_R-\gamma_L$, with $\nu_L,\nu_R$ the actual
+angular widths subtended at the two base endpoints. Indeed its two
+ranges of rib bearings are exactly bounded by
+$[\gamma_L,\gamma_L+\nu_L]$ and $[\gamma_R-\nu_R,\gamma_R]$.
+The proof using $\zeta$ then applies unchanged. Single fans and
+the distinguished bridge already have the required local separation.
+
+\begin{theorem}\label{t:quant}
+Set $P=\operatorname{per}(A)$, $D=\operatorname{diam}(A\cup B)$,
+$G=\max_i|s_A(n_i)-s_B(n_i)|$, and let $\ell$ and $\Delta$ be
+the shortest edge and smallest exterior turn of $B$. Put
+$t=P/\sin(\Delta/2)$. If $P<2\ell/3$, the chosen bridge tree
+is a net whenever
+\[
+       h^2>\max\left\{\,t(t+2G),\
+                      \frac{P D^2}{\ell-3P/2}\,\right\}.
+\]
+There is no restriction on the number of edges, relative position
+or orientation of the caps.
+\end{theorem}
+\begin{proof}
+Every $d_i$ is at least $d_*=\sqrt{h^2+G^2}-G$.
+For different base normals the squared distance between
+$d_i n_i,d_j n_j$ is
+$(d_i-d_j)^2+2d_id_j(1-n_i\cdot n_j)$, at least
+$4d_*^2\sin^2(\Delta/2)$. Also $H_i\ge h\ge d_*$. The first height
+inequality is precisely $d_*\sin(\Delta/2)>P$. Thus every disk
+radius in Lemma~\ref{l:ball} exceeds $P$, enough for all top chains
+and the attached cap.
+
+For a possibly double-loaded base face let $b$ be the length of
+its base hinge and let $a$ be its top rail length, zero for a
+triangle. The determinant of its two left-to-right ordered rib
+vectors from base to top is $(b-a)H_i$. Since $a\le P/2<\ell$,
+$\gamma_R-\gamma_L\in(0,\pi)$, and
+\[
+ \gamma_R-\gamma_L\ \ge\ \sin(\gamma_R-\gamma_L)
+ \ \ge\ \frac{(\ell-P/2)h}{h^2+D^2}.
+\]
+Here each spatial rib length is at most $\sqrt{h^2+D^2}$.
+For a fan rooted at $v$, radially project its spatial top chain
+onto the unit sphere centered at $v$. Along a unit-speed top
+edge the map $x\mapsto(x-v)/|x-v|$ has speed at most $1/h$.
+The sum of the triangular face angles at $v$ is therefore at most
+$P/h$. The second height inequality gives
+$P/h<(\ell-P/2)h/(h^2+D^2)$, as required by the double-fan test.
+\end{proof}
+
+In particular, if $B$ is fixed, the cap positions stay bounded
+and $P\to0$, the sufficient height decreases as $O(\sqrt P)$.
+Even when several base edges face the shrinking cap, any remaining
+gap in this regime lies at heights with $h^2=O(P)$.
+
+\section{A shared supporting direction}\label{sec:shared-support}
+Suppose both convex cap footprints $A,B$ have an edge with the same
+outward unit normal $n$. The two edges span a true trapezoidal lateral
+face $Q$. Its altitude is $L=\sqrt{h^2+g(n)^2}$, where
+$g(u)=s_A(u)-s_B(u)$ and $s_C(u)=\max_{x\in C}u\cdot x$. Keep $Q$
+attached to both caps. Attach each remaining lateral triangle directly
+to its incident cap and choose either incident cap for every remaining
+trapezoid. These hinges form a tree on the actual faces.
+
+For a lateral face attached to $B$ along the edge with outward normal
+$u$, its opposite vertex or pair of opposite vertices $a$ maximize
+$u$ on $A$. In the plane of $B$, their developed positions are
+\[
+       a+d_B(u)u,\qquad d_B(u)=\sqrt{h^2+g(u)^2}-g(u).
+\]
+The tangential coordinate along the hinge is fixed, and the developed
+outward coordinate relative to it is $\sqrt{h^2+g(u)^2}$. In the
+original plane of $A$, the corresponding formula for an $A$-attached
+face is $b+d_A(u)u$, where $d_A(u)=\sqrt{h^2+g(u)^2}+g(u)$.
+For each cap measure the greatest distance any of these developed
+points extends past that cap's bridge hinge, in the direction $n$:
+\begin{align*}
+ p_B &= \max\bigl(\{0\}\cup
+    \{n\cdot a + d_B(u)\,n\cdot u-s_B(n):
+                       \text{$B$-attached face other than $Q$}\}\bigr),\\
+ p_A &= \max\bigl(\{0\}\cup
+    \{n\cdot b + d_A(u)\,n\cdot u-s_A(n):
+                       \text{$A$-attached face other than $Q$}\}\bigr).
+\end{align*}
+Both endpoints are tested when the opposite feature is an edge.
+
+\begin{theorem}\label{th:shared-bridge}
+The specified tree gives an edge unfolding whenever $p_A+p_B\le L$.
+If the inequality is strict the developed disk is embedded,
+including its boundary.
+\end{theorem}
+
+Within the family of pieces attached to one cap, including $Q$,
+the edge-neighborhood theorem of
+\href{https://cccg.ca/proceedings/2007/01a4.pdf}{Pinciu (CCCG 2007),
+Theorem~1} applies. Its separation is strict except at prescribed
+incidences. For completeness, take the lines of two hinges of that
+cap. Parallel lines put the petals in disjoint exterior half-planes.
+If the lines meet at $y$, the two lateral face planes and the cap plane
+determine a trihedral cone with apex $y$. Its rays at the cap point
+toward the two hinge segments (away from $y$ if $y$ is a common
+endpoint), and its third ray is in the intersection of the two
+lateral planes, toward the side containing the solid. Each folded
+face lies within its corresponding sector by the supporting
+half-spaces. The three sector angles sum to strictly less than a
+full turn since the three rays are noncoplanar. The unfolded lateral
+sectors thus have a strict angular gap and meet only at $y$ when it
+belongs to both faces. The cap itself meets each petal only at its
+hinge.
+
+In the joined development fix $B$ and write $x=n\cdot X-s_B(n)$.
+The bridge rails are at $x=0$ and $x=L$. Since the top petal patch
+is reflected across its directed hinge relative to its own cap
+coordinates, its nonbridge pieces have $x\ge L-p_A$. The nonbridge
+pieces of the bottom patch have $x\le p_B$. The stated condition
+separates the two patches away from the bridge. Each patch already
+clears the entire bridge by the preceding sector argument. This proves
+the theorem.
+
+\paragraph{A footprint test at every height.}
+Assign the other trapezoids to $B$. Suppose the chosen shared normal
+$n$ minimizes $g$ among all outward edge normals of $B$. For every
+$B$-attached face, $d_B(u)\le d_B(n)$ as the function
+$x\mapsto\sqrt{h^2+x^2}-x$ decreases. Since $u\ne n$ for these
+faces, $d_B(u)\,n\cdot u<d_B(n)$, while $n\cdot a\le s_A(n)$.
+Therefore $p_B<L$ for every $h>0$. If every edge normal of $A$ also
+occurs for $B$, there are no remaining $A$-attached faces and $p_A=0$.
+This gives an all-height net as long as one minimizer is shared.
+In particular it recovers the known full-height petal construction
+for prismoids, the case of identical normal lists; see
+\href{https://arxiv.org/abs/cs/0407063}{Benbernou, Cahn and O'Rourke,
+Introduction}.
+
+More generally allow any number of unmatched $A$ normals $u$.
+The same result holds if each such $u$ satisfies $n\cdot u\le0$ and
+its maximizing opposite vertex $b$ satisfies
+\[
+  n\cdot b + (|g(u)|+g(u))\,n\cdot u \ \le\ s_A(n).
+\]
+This bounds its contribution to $p_A$ by zero at $h=0$ and at every
+positive height since $d_A(u)$ increases. These conditions depend
+only on the footprints and allow additional unmatched normals on
+both caps.
+
+The minimum condition on $g(n)$ can itself be relaxed. To check
+that the complete $B$-patch is behind the top hinge at every height,
+it suffices to test each $a,u$ against
+\[
+ s_A(n)-n\cdot a+d_B(n)-c\,d_B(u)\ \ge\ 0,\qquad c=n\cdot u .
+\]
+For $c\le0$ the inequality is automatic. For $0<c<1$ its minimum
+over $h\ge0$ occurs either at $0$ or at
+\[
+ h_*=\sqrt{\frac{c^2g(n)^2-g(u)^2}{1-c^2}}
+ \qquad\text{if } |g(u)|<c|g(n)|.
+\]
+Indeed the derivative at positive $h$ has the sign of
+$1/\sqrt{h^2+g(n)^2}-c/\sqrt{h^2+g(u)^2}$.
+Thus a bounded list of direct scalar tests suffices. Strictness at
+all positive heights, or the stronger minimum condition above,
+gives strict embedding.
+
+\paragraph{An explicit pair with different normal lists.}
+In counterclockwise order take
+\[
+\begin{aligned}
+ A&=((20,-13),(20,17),(-31,17),(-40,12),(-40,-7),(-33,-13)),\\
+ B&=((50,-15),(50,14),(44,20),(-20,20),(-20,-20),(46,-20)).
+\end{aligned}
+\]
+Both caps have vertices outside the other, and neither normal list
+contains the other. Use $n=(1,0)$. The $B$-normal values of $g$,
+in edge order from the first listed vertex, are
+\[
+ -30,\quad -27/\sqrt2,\quad -3,\quad 20,\quad -7,\quad -158/\sqrt{41}.
+\]
+The two unmatched $A$ normals are in the directions $(-5,9)$ and
+$(-6,-7)$. Their maximizing $B$ vertices have first coordinate $-20$,
+strictly less than $s_A(n)=20$. The all-height criterion thus applies
+to this fixed tree. Both caps may also be perturbed independently as
+described next.
+
+\paragraph{Independent perturbations at every height.}
+Assume a nominal pair has distinct projected vertices, no three
+collinear, both caps on the projected outline, and a tree of the
+above form with $p_A+p_B<L$ at every positive height. In a
+neighborhood of this pair in the product of the two vertex-coordinate
+spaces, every pair admits an edge unfolding for every positive height.
+The perturbations may destroy every shared edge normal. In particular
+this holds for every nonnested prismoid whose projections have
+the stated general position.
+
+At each fixed positive height the nominal unfolded disk is strict.
+When a trapezoid splits under perturbation, retain its new true
+diagonal as a hinge. There are finitely many local triangulations,
+and the strict embedded triangulated disk persists under small
+changes in vertex positions: disjoint simplices have positive
+clearance and the cyclic order of the incident triangles at each
+vertex is stable. This argument is uniform on each compact positive
+height interval by a finite cover. The
+\href{tall-petals.pdf}{corrected tall-prismatoid bound}
+is uniform over a small footprint neighborhood because the relevant
+diameters and perimeters are bounded and the least turning angle is
+bounded away from zero.
+
+For heights tending to zero use the
+\href{thin-prismatoids.pdf}{companion thin-prismatoid argument}.
+Here is why its proof gives a uniform neighborhood under the stated
+general-position hypothesis. Take any sequence of nearby footprints
+converging to the nominal pair and heights tending to zero. The
+outline and its cyclic order stabilize since every triple of
+projected vertices has nonzero orientation in the limit. For each
+interior vertex choose a representative direction strictly inside
+its normal cone avoiding all edge normals of both nominal caps and
+of the outline. Its maximizing outline vertex and hence its true
+lateral slit persist. Along a subsequence the two sheet triangulations
+are fixed, choosing a diagonal on any remaining trapezoid for analysis.
+Every limiting triangle has positive area. The local slit-bank
+argument now has the same strictly ordered limiting directions inside
+each outline corner and the same positive clearances away from limiting
+incidences. In particular $\kappa\to0$ at every interior projected
+vertex, each $\kappa$ is positive at actual heights, and the exact
+slit-jump sign arguments still apply.
+
+If both endpoints pass the support test on some outline hinge, the
+sheet proof completes the net. Otherwise choose an all-blocked
+subsequence with the same cyclic blocking direction, mixed outline
+hinge and chain repair as in the companion argument; the choices are
+finite. At the limiting blocking endpoint the corner angle must exceed
+$\pi/2$. Otherwise every limiting slit direction, strictly inside its
+corner, is acute with both bounding rays. Both support tests would
+pass for sufficiently late terms. The normals of the repaired cap
+chain therefore lie in an interval of limiting width strictly below
+$\pi/2$. The chain directions make strict acute angles with one
+another and with the limiting hinge direction. The chain-displacement
+signs are consequently uniform; disjoint faces away from the slits
+again have strict limiting clearance. The repaired tree thus also
+unfolds all sufficiently late terms. This excludes any failure
+sequence tending to the nominal pair at zero height and completes
+the neighborhood proof.
+
+\section{How many cap edges must a bridge construction cut?}
+\label{sec:cap-cut-obstruction}
+
+Let $P_n(h)$ have two regular $n$-gons of unit circumradius with
+coaxial centers, relative rotation $\pi/n$, and height $h>0$.
+These footprints are nonnested. For a net let $k$ count its cut
+cap edges, over both caps. The lateral faces may attach in any order
+and the path between the caps may have arbitrary length.
+
+\begin{proposition}
+For fixed $h>0$ and any sequence of edge unfoldings of $P_n(h)$,
+\[
+       \liminf_{n\to\infty}\frac{k}{n}\ \ge\ c_h ,
+       \qquad
+       2(h+1)\cos(\pi c_h)=\sqrt{(h+2)^2+\pi^2c_h^2},
+       \qquad 0<c_h<1/3 .
+\]
+In particular $c_1=0.2203975\ldots$, so more than $n/5$ cap edges
+must be cut for all sufficiently large $n$ at height one.
+\end{proposition}
+The examples
+have band unfoldings. The lower bound restricts strategies that keep
+most lateral triangles attached to their own cap edges.
+
+\paragraph{Locating the two centers.}
+Set $t=\pi/n$, $s=2\sin t$, $r_n=\cos t$, and
+$H_n=\sqrt{h^2+(1-\cos t)^2}$. Each of the $2n$ congruent isosceles
+lateral triangles has cap edge length $s$ and altitude $H_n$ to
+that edge. To see the latter identity, the orthogonal projection of
+the apex onto the cap plane lies a distance $1-\cos t$ from the
+midpoint of the cap edge, on its perpendicular bisector. Developing
+any consecutive run of triangles puts the bottom vertices at
+$(is,0)$ and the top vertices at $((i+1/2)s,H_n)$, after a rigid
+motion and a possible change of index. Thus the middle points of the
+cap edges encountered in order advance by $s/2$ along the strip.
+
+Choose a spanning tree of retained face adjacencies that contains
+every retained cap hinge. This is possible because those hinges form
+two disjoint stars: each lateral triangle has precisely one cap edge.
+The tree has $2n+1$ edges, of which $2n-k$ are cap hinges. Its
+cap-to-cap path is a consecutive run of lateral triangles, with at
+most $k+1$ lateral hinges. The center of each cap lies at distance
+$r_n$ beyond its own straight rail on the side opposite the strip.
+Consequently the center displacement has transverse component
+$H_n+2r_n$ and tangential component of magnitude at most
+$(k+1)\sin t$. The reasoning uses only preserved hinges and applies
+also if the original face adjacency graph had extra edges.
+
+\paragraph{Counting transverse crossings.}
+Along a subsequence with $k/n\to x$, pass to a further subsequence on
+which the distance between cap centers tends to $D$. We have
+\[
+          h+2\ \le D\ \le\sqrt{(h+2)^2+\pi^2 x^2}.
+\]
+Put the centers at $(0,0)$ and $(D_n,0)$. At either cap a lateral
+triangle kept on its cap edge contains the open radial median
+with radii $r_n<u<r_n+H_n$ along the outward normal of that edge:
+the base is centered on that ray, and the opposite vertex develops
+outwards along it. For each cap the potential median directions
+are an equally spaced grid of $n$ rays. Pair the direction $\theta$
+of the first grid with a direction of the second grid at
+$\pi-\theta+\delta_n$, where $|\delta_n|\le\pi/n$. One can use the
+same $\delta_n$ for every pair by rotating the reflected first grid
+onto the second. This pairing is a bijection of the two edge sets.
+
+Suppose $D<2(h+1)$, and choose
+\[
+ 0<\theta_0<\theta_1<\arccos\!\bigl(D/(2(h+1))\bigr).
+\]
+When $\delta_n=0$, the two rays at $\theta$ and $\pi-\theta$ meet
+on the perpendicular bisector at distance $D_n/(2\cos\theta)$ from
+each center. For $\theta_0\le|\theta|\le\theta_1$ the intersection
+is transverse, uniformly over these two closed angular intervals.
+For $\delta_n\to0$ the two intersection distances therefore converge
+uniformly to $D/(2\cos\theta)$. This value is strictly between $1$
+and $1+h$: the lower bound follows from $D\ge h+2>2$, the upper
+bound from the choice of $\theta_1$. Both distances consequently lie
+in $(r_n,r_n+H_n)$ for all sufficiently large $n$. If both cap
+hinges in such a pair were retained, the two triangle interiors
+would intersect at this point. At least one must be cut. The pairs
+are disjoint and their number is $n(\theta_1-\theta_0)/\pi+O(1)$.
+Letting the intervals increase gives
+\[
+              x\ \ge\ \frac1\pi\arccos\bigl(D/(2(h+1))\bigr).
+\]
+If $x<c_h$, the upper bound for $D$ would give
+$D<2(h+1)\cos(\pi x)\le2(h+1)$, contradicting the last inequality.
+The defining equation for $c_h$ has a unique solution on $(0,1/3)$
+as its left side decreases strictly from $2(h+1)$ to $h+1$ and
+its right side increases from $h+2$. This proves the proposition.
+
+\section{Testing the remaining faces for arbitrary footprints}\label{s:assignment}
+Prescribe the retained cap hinges and a simple path of true face
+adjacencies from $B$ to $A$ in the dual graph. The path may use a
+longer bridge. There is an exact polynomial-size test for whether
+these choices can be completed to a net. In particular, all the
+possible ways of splitting the remaining fans need not be tried
+individually.
+
+First check that the prescribed hinges are acyclic and consistent:
+the only cap hinges on the connecting path must be its two ends,
+and the other specified lateral faces must attach to only one cap.
+A single trapezoid on the path may attach to both caps. Develop
+the path and both caps, then develop all the other faces with a
+prescribed cap hinge. Call these face placements fixed. Reject
+intersections of their interiors.
+
+Outside the connecting path the lateral faces form a complementary
+arc of the lateral cycle. The path endpoints and the other fixed
+faces split this arc into runs of unfixed faces. For a one-face path,
+the same path face is the endpoint at both ends of the arc.
+In a tree there must be exactly one cut lateral hinge between
+successive fixed faces on this arc. With none there would be a cycle,
+and with two or more some intervening faces would be disconnected.
+For a run of $k$ faces, one therefore needs a prefix joined to its
+left end and the complementary suffix joined to its right end.
+Each face has only two candidate placements, obtained by developing
+the whole run from either end.
+
+Give the $j$th face a Boolean variable $U_j$, true for its left
+placement. The clauses $U_{j+1}\Rightarrow U_j$ enforce the prefix
+rule. For every candidate placement meeting a fixed face in interior
+points, forbid that placement with a unary clause. For every pair
+of different variable faces and every pair of their candidate
+placements with intersecting interiors, forbid the conjunction
+with a binary clause. Thus the formula is in 2-CNF, with $O(N^2)$
+intersection tests for $N$ lateral faces. For algebraic input,
+all face developments and intersection signs are real algebraic.
+
+A satisfying assignment gives one slit per run and connected pieces
+in exactly the tested positions. Conversely every nonoverlapping
+tree extending these choices gives a satisfying assignment. This
+also decides whether any petal unfolding exists at a given height
+for either choice of base: retain all its edges and try each hinge
+on the other cap and each compatible connecting path in the lateral
+cycle. For unrestricted trees the choice of the retained cap edges
+is still free. The universal bridge lemma eliminates overlaps
+within a short connecting path, but gives no general guarantee
+that its overlap clauses for the remaining faces are satisfiable.
+\end{document}

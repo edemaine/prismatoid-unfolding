@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{corollary}{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ang}{\operatorname{ang}}
+\newcommand{\cross}[2]{\det(#1,#2)}
+\definecolor{topcolor}{HTML}{136B79}
+\definecolor{botcolor}{HTML}{A34721}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Edge unfoldings of thin prismatoids}\\[5pt]
+{\large Cutting along the projected outline}\\[4pt]
+Research note, December 11, 2026
+\end{center}
+
+Fix two convex polygons $A,B\subset\R^2$. Put $A$ at height $h$ and $B$
+at height zero, and let $P_h$ be their convex hull. We seek a spanning
+tree of actual edges whose planar development has disjoint face interiors.
+Throughout, the projected vertices are distinct and no three are collinear.
+The height varies while the polygons and their relative placement stay fixed.
+Write $K=\conv(A\cup B)$, and call the cycle over $\partial K$ the
+\emph{outline}. It has $k$ vertices. All other vertices project into
+the interior of $K$.
+
+\begin{theorem}\label{thm:thin}
+For every fixed pair of footprints in this general position there exists
+$h_0(A,B)>0$ such that $P_h$ has a nonoverlapping edge unfolding for
+every $0<h<h_0(A,B)$.
+\end{theorem}
+
+In the flat limit the surface becomes two copies of $K$. We keep one
+hinge on $\partial K$ so that these copies open on opposite sides. A
+slit ending at a hinge endpoint splits that endpoint into copies, one
+of which can land inside the other sheet at every small positive height.
+The proof uses the cyclic order of the two caps' edge normals to repair
+all the obstructing slits at one end of a hinge.
+
+\paragraph{The two sheets.}
+Vertical lines over the interior of $K$ meet $P_h$ in intervals of positive
+length. The upper and lower endpoints give two polygonal disks, each
+projecting homeomorphically onto $K$. Each side of $K$ exposes a true edge
+by its vertical supporting plane, so the common boundary of the disks is
+the outline. An interior projected vertex of $A$ belongs only to the
+upper sheet, and one of $B$ only to the lower sheet. Vertical scaling
+preserves the face and edge incidences for $h>0$.
+
+\paragraph{The initial slits.}
+For a vertex $p$ of a convex polygon $C$, its planar normal cone $N_C(p)$
+is the interval of outward directions in which $p$ maximizes a linear
+functional. For each interior projected vertex $p$, choose a direction in
+the interior of its own cap's normal cone, avoiding the finitely many edge
+normals of both caps and of $K$. If $p\in B$, its maximizing vertex $a$ on
+$K$ belongs to $A$, since $p$ is strictly inside $K$ and uniquely maximizes
+on $B$. The segment $pa$ is a true lateral edge. Indeed, take the chosen
+direction as the horizontal part of a supporting functional in three
+dimensions and choose its vertical coefficient to tie the two cap maxima.
+Make the symmetric choice for $p\in A$. Cut each chosen edge as a
+\emph{slit}. At any outline vertex these slits arrive on at most one sheet.
+
+For any hinge $e$ on the outline, adding all outline edges except $e$ to
+these slits gives a spanning tree. The outline minus $e$ is a path, and
+each slit attaches one new leaf. We first develop each sheet on its own.
+If the outline has only vertices of one cap, the other cap is strictly
+nested and \href{https://doi.org/10.1016/j.comgeo.2023.102033}{Radons's
+theorem} applies at all heights. Below we assume both caps occur on the
+outline.
+
+\newpage
+\section*{Developing a sheet with slits}
+\begin{lemma}\label{lem:sheet}
+On either sheet, choose one edge from each interior vertex to the
+outline. The resulting slit sheet develops injectively for all
+sufficiently small $h>0$.
+\end{lemma}
+\begin{proof}
+The cut sheet is a disk with every vertex on its boundary. Triangulate
+its faces for the proof, retaining the added diagonals as hinges.
+The triangle dual of this disk is a tree. Developing along it gives
+placements continuous down to $h=0$, where every triangle is in its
+original position in $K$. All limiting triangles have positive area.
+
+The only distinct points identified in that limit are on the banks of a
+slit or at a shared outline endpoint. Consider such an endpoint $q$.
+Choose the orientation so that the rays from $q$ into $K$ run
+counterclockwise between its two outline edges through an angle less
+than $\pi$. The slit rays divide this fan into sectors. Let
+$q_0,\ldots,q_s$ be the developed copies of $q$, one per sector in order.
+At the interior end $p_j$ of slit $j$ the two banks still meet. The gap
+between them is the positive angle defect $\kappa_j$ of the polyhedron
+at $p_j$. It tends to zero because the limiting triangles fill a full
+turn there. If $L_j$ is the spatial length of this edge, $J$ is positive
+quarter-turn, and $u_j$ is the unit direction from the midpoint of the two
+copies of $q$ toward their common $p_j$, then
+\begin{equation}\label{eq:jump}
+ q_j-q_{j-1}=2L_j\sin(\kappa_j/2)\,J u_j .
+\end{equation}
+This is the oriented chord of the isosceles triangle with apex $p_j$.
+The $u_j$ tend to the distinct, ordered slit directions of the footprint.
+
+For two sectors with at least two intervening slits, let $u$ point
+halfway between the first and last intervening limiting slit directions.
+All intervening $u_j$ have positive dot product with $u$ for small $h$,
+since the whole corner is less than $\pi$. By \eqref{eq:jump} the later
+root copy lies strictly farther along $Ju$. Every ray of the earlier
+sector points to the negative side of $Ju$ and every ray of the later
+sector to the positive side (their dot products with $Ju$ have these
+signs). These strict inequalities already hold at height zero. A line
+parallel to $u$ between the two root copies separates the sectors.
+
+Consecutive sectors share one slit in the limit. Each sector has angle
+less than $\pi$ and lies on the exterior side of its own slit bank.
+In coordinates with $p_j$ at the origin and the ray from $p_j$ toward
+the bank midpoint as positive $x$-axis, the banks have equations
+$y=\pm x\tan(\kappa_j/2)$. Their exterior sides are disjoint where
+$x>0$, which includes a fixed neighborhood of $q$ and neighborhoods of
+the open slit. The fan at $p_j$ itself is embedded because its angle is
+$2\pi-\kappa_j$.
+
+For completeness, if overlaps occurred at heights tending to zero,
+compactness and finiteness of the triangulation would give coincident
+limiting points in $K$. Away from the slits, a single triangle, an uncut
+edge with its two opposite-side triangles, or a single boundary fan is
+locally embedded for all small heights. The preceding separations handle
+the banks, their tips, and all copies at a common root. These local
+neighborhoods exclude every possible limiting coincidence of an
+overlapping pair.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[scale=.8,font=\small]
+ \coordinate (l) at (-2,-.45); \coordinate (r) at (-2,.45);
+ \coordinate (p) at (1,0);
+ \draw[thick,topcolor] (l)--(p)--(r);
+ \draw[gray,densely dashed] (-2.35,0)--(p);
+ \draw[->,thick,botcolor] (l)--(r);
+ \fill (p) circle (1.7pt) node[right] {$p_j$};
+ \fill (l) circle (1.7pt) node[below] {$q_{j-1}$};
+ \fill (r) circle (1.7pt) node[above] {$q_j$};
+ \node[anchor=west,align=left,text width=6.7cm] at (2.2,0)
+ {The banks have equal length. Their opening at $p_j$ displaces
+ the later root copy in direction $Ju_j$.};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section*{Finding a hinge or a chain of cap edges}
+At height zero the two sheets joined along an outline edge $e$
+give reflected copies of $K$. Every vertex away from the endpoints of
+$e$ has strict clearance from its line. Say that $e$ passes the
+\emph{support test} at an endpoint if every copy of that endpoint other
+than the copy on the edge lies strictly on the interior side of its
+line, in the development of each sheet. If both endpoints pass, convexity
+of the individual faces and Lemma~\ref{lem:sheet} give a net for all
+sufficiently small heights at which this test holds. Clearances can be
+taken uniformly over the finitely many hinges.
+
+\paragraph{Each vertex can block at most one edge.}
+At an outline vertex $q$ with slits, only the slitted sheet needs the
+test. Let $t_0,t_1$ be the directions of its two outline rays into their
+edges, measured from their respective root copies. Order them
+counterclockwise through the footprint corner. For small $h$ the
+directions $u_1,\ldots,u_s$ in \eqref{eq:jump} are ordered strictly
+between $t_0$ and $t_1$ in a cone of width less than $\pi$. Put
+$c_j=2L_j\sin(\kappa_j/2)>0$ and $U=\sum c_j u_j$. At least one of
+$U\cdot t_0,U\cdot t_1$ is positive, since $U$ points inside this cone.
+If $U\cdot t_0>0$, every nonempty prefix sum of $c_j u_j\cdot t_0$
+is positive. The terms can change sign only from positive to negative
+as $j$ increases, and the total is positive. Equation~\eqref{eq:jump}
+puts every subsequent root copy strictly inside the line of the first
+edge. If $U\cdot t_1>0$, reverse the order and reflect the picture
+to get the same conclusion for the other edge. With no slits, both
+incident edges pass.
+
+If all hinges are blocked, each of the $k$ vertices must block exactly
+one of the $k$ edges, and each edge is blocked only once. Thus either
+all vertices block their outgoing edge in cyclic order, or all block
+their incoming edge. Reflect the footprints if necessary to take the
+first case with $K$ traversed counterclockwise. Choose a mixed outline
+edge $e=ab$, from $a\in A$ to $b\in B$. Its sole blocker is $a$.
+The corner angle $\beta$ at $a$ exceeds $\pi/2$, because in a nonobtuse
+corner every limiting slit is acute to both sides and both support
+tests pass for small $h$. Thus $N_K(a)$ has width $\pi-\beta<\pi/2$.
+
+\paragraph{The vertices to reroute are consecutive.}
+Let $n_e$ be the outward normal to $e$. It is the counterclockwise end
+of $N_K(a)$ and belongs to the interior of $N_B(b)$, since only $a,b$
+lie on its supporting line. Starting at the earliest representative
+direction of a $B$ vertex assigned to $a$, sweep counterclockwise to
+$n_e$. The sweep stays in $N_K(a)$. Between that first $B$ vertex and
+$b$, the normal cone of every intervening $B$ vertex is wholly inside
+the interior of $N_K(a)$. Such a vertex lies inside $K$ (it can never
+maximize on $K$) and its representative must select $a$. Conversely
+every vertex assigned to $a$ has its representative in this interval.
+Thus these $B$ vertices, followed by $b$, form a consecutive
+counterclockwise boundary chain $c_0,\ldots,c_{m-1},c_m=b$ of $B$.
+All $m$ chain-edge normals lie strictly inside $N_K(a)$. Each chain
+edge has a lateral triangle with apex $a$, and every chain direction
+has positive dot product with every other and with the direction of $e$.
+
+\newpage
+\section*{Opening the chain}
+Replace the $m$ slits $a c_0,\ldots,a c_{m-1}$ with the $m$ cap edges
+$c_0c_1,\ldots,c_{m-1}b$. The cut graph is still a spanning tree. The
+new chain attaches all the same interior vertices to the outline at $b$.
+Only the lower sheet changes. In its development keep $B$ in its
+footprint position. For $1\le j\le m$ write $s_j=c_j-c_{j-1}$ and
+$\Omega_j=\sum_{i=0}^{j-1}\kappa(c_i)$. Write $c'_i$ for the copies on
+the lateral side, with $c'_0=c_0$, and $R_\gamma$ for a rotation by
+$\gamma$. Then
+\begin{equation}\label{eq:chain}
+ c'_j-c'_{j-1}=R_{-\Omega_j}s_j,\qquad
+ c'_i-c_i=\sum_{j=1}^{i}(R_{-\Omega_j}-I)s_j .
+\end{equation}
+At the leaf $c_0$ the first bank opens clockwise through its defect,
+away from $B$ on the left. At each subsequent interior chain vertex,
+if the cap angle is $\alpha$, the exterior fan occupies
+$2\pi-\kappa-\alpha$. Traversing the chain with this fan on the right,
+its signed turn is therefore $\pi-\alpha-\kappa$, the cap's turn
+minus $\kappa$. This proves the first identity by induction.
+
+Each summand in the displacement is
+$-2\sin(\Omega_j/2)\,J R_{-\Omega_j/2}s_j$. All defects are positive
+and tend to zero. Since the $s_j$ span an angle strictly less than
+$\pi/2$, for every $i>0$ and every $\ell$ we obtain
+\[
+ (c'_i-c_i)\cdot Js_\ell<0 .
+\]
+The same inequality holds with $s_\ell$ replaced by the actual
+developed hinge direction from $a$ to $b'=c'_m$. This direction tends
+to that of $e$, which makes an acute angle with each $s_j$.
+
+\paragraph{The lower sheet embeds.}
+For each chain edge $c_{j-1}c_j$, both displaced endpoints lie on the
+exterior side of its line (with equality only at $c'_0$). The developed
+apex $a$ is strictly exterior as well, since in the limit it uniquely
+maximizes the edge's outward normal on $K$. Hence the lateral triangle
+stays exterior to that cap edge, separated from the rigid cap $B$.
+At an intermediate $c_i$ the normal cone of $B$ is entirely inside
+$N_K(a)$, so the only incident faces are $B$ and the two lateral
+triangles with apex $a$. Those triangles are adjacent along an uncut
+edge and develop on opposite sides. At $c_0$ the single slit opens by
+its positive defect. At $b$ the sector containing the retained hinge
+is just the triangle on $c_{m-1}b$. The other sector, at the cap copy
+$b$, lies locally on the cap side of that line because it is a single
+fan of angle tending to a footprint sector less than $\pi$. This
+accounts for every contact along the new slit. At other slits and
+vertices the local proof of Lemma~\ref{lem:sheet} applies unchanged.
+The development still converges facewise to $K$, so compactness as in
+that lemma excludes every other overlap.
+
+\paragraph{The hinge now supports both sheets.}
+The hinge copy is $b'$. The displacement inequality puts $b$ strictly
+inside the hinge line through $b'$. At $a$ there are no remaining
+slits. All other lower vertices have strict clearance in the limit.
+The upper sheet already passed the support test at $b$ and is
+unchanged. The two sheets thus develop on opposite sides of the hinge.
+There are finitely many possible choices of hinge, direction of traversal,
+and repair. All small-height bounds needed for applicable choices can
+be imposed simultaneously. This proves Theorem~\ref{thm:thin}.
+\hfill$\square$
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\foreach \shift/\stage in {0/0,6/1}{
+ \begin{scope}[xshift=\shift cm,x=1.05cm,y=1.05cm]
+ \coordinate (a) at (0,0); \coordinate (b) at (3,0);
+ \coordinate (c0) at (.28,1.0); \coordinate (c1) at (.88,.55);
+ \coordinate (c2) at (1.88,.18);
+ \fill[topcolor!8] (a)--(c0)--(c1)--(c2)--(b)--cycle;
+ \ifnum\stage=0
+   \draw[thick] (c0)--(c1)--(c2)--(b);
+   \foreach \pt in {c0,c1,c2}{\draw[thick,botcolor,dashed] (a)--(\pt);}
+   \node[anchor=south] at (1.65,.95) {Initial slits};
+ \else
+   \foreach \pt in {c0,c1,c2}{\draw[gray] (a)--(\pt);}
+   \draw[thick,botcolor,dashed] (c0)--(c1)--(c2)--(b);
+   \node[anchor=south] at (1.65,.95) {Replacement chain};
+ \fi
+ \draw[very thick,topcolor] (a)--(b);
+ \node[left] at (a) {$a$}; \node[right] at (b) {$b$};
+ \node[left] at (c0) {$c_0$};
+ \end{scope}
+}
+\end{tikzpicture}\\[-1pt]
+{\small The lower sheet in projection. Dashed edges are cut. The hinge $ab$ is retained.}
+\end{center}
+
+\newpage
+\section*{A decagon where the choice of slit matters}
+Let $v_0,\ldots,v_9$ be the vertices of a regular decagon in
+counterclockwise order, with indices modulo ten. Take
+$\lambda=1/4$, $\mu=1/100$, and put
+\[
+ w_i=(1-\lambda-\mu)v_i+\lambda v_{i-1}+\mu v_{i+1}.
+\]
+The top footprint uses the even $v_i$ and odd $w_i$. The bottom uses the
+odd $v_i$ and even $w_i$. Each $w_i$ is a vertex of its cap between
+$v_{i-1}$ and $v_{i+1}$. Indeed, the triangle occupied by $w_i$ is the
+ear cut off by the chord $v_{i-1}v_{i+1}$, and the five such open ears
+of each cap are disjoint. The outline is the original decagon.
+
+A lateral edge at $w_i$ can only end at $v_i$. To see this, any nonzero
+linear functional maximized at $w_i$ on its cap must take a strictly
+larger value at $v_i$ than at either neighbor $v_{i-1},v_{i+1}$, by
+the displayed convex combination. Indeed the only possible exception
+would be a tie at all three, which are noncollinear. At the regular
+decagon this makes $v_i$ the unique global maximizer, hence also the
+unique maximizer on the other cap. Apply this to the horizontal part of
+a lateral supporting normal.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.6,font=\small]
+ \foreach \i in {0,...,9}{\coordinate (v\i) at ({36*\i}:1);}
+ \foreach \i in {0,...,9}{
+   \pgfmathtruncatemacro{\prev}{mod(\i+9,10)}
+   \pgfmathtruncatemacro{\foll}{mod(\i+1,10)}
+   \coordinate (w\i) at (barycentric cs:v\i=.74,v\prev=.25,v\foll=.01);}
+ \draw[gray,dashed] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--(v8)--(v9)--cycle;
+ \draw[thick,topcolor] (v0)--(w1)--(v2)--(w3)--(v4)--(w5)--(v6)--(w7)--(v8)--(w9)--cycle;
+ \draw[thick,botcolor] (w0)--(v1)--(w2)--(v3)--(w4)--(v5)--(w6)--(v7)--(w8)--(v9)--cycle;
+ \draw[thick,densely dashed] (v0)--(w0);
+ \foreach \i in {0,...,9}{\fill (v\i) circle (.6pt); \fill (w\i) circle (.6pt);}
+ \node[right] at (v0) {$v_0$}; \node[above right] at (v1) {$v_1$};
+ \node[below left,inner sep=1pt] at (w0) {$w_0$};
+ \draw[thick,topcolor] (1.65,.25)--(2,.25) node[right,black]{top};
+ \draw[thick,botcolor] (1.65,-.05)--(2,-.05) node[right,black]{bottom};
+\end{tikzpicture}
+\end{center}
+
+Take $e=v_iv_{i+1}$ as hinge and initially use only opposite-level
+slits. At $v_i$ put the hinge ray at angle zero and the slitted sheet
+above it. The direction of $v_iw_i$ has angle
+$\theta=\arg(\mu+\lambda\exp(144^\circ\sqrt{-1}))$, between
+$140^\circ$ and $144^\circ$. By \eqref{eq:jump}, the displacement to
+the second copy of $v_i$ has positive length tending to zero and direction
+tending to $90^\circ+\theta$. This lies strictly inside the opposite
+fan, whose limiting range is $(216^\circ,360^\circ)$. That fan fills
+a fixed-radius neighborhood sector around this direction for small $h$.
+The duplicate vertex therefore lands inside the opposite sheet, producing
+positive-area overlap. The argument applies to every possible hinge.
+
+Keep the same hinge and replace just the slit $w_iv_i$ with the true
+cap edge $w_iv_{i+1}$, the one-edge chain in the proof. Both sheets then
+pass the support test at the hinge endpoints for small $h$. The strict
+angle and incidence inequalities persist under sufficiently small
+generic perturbations of the example.
+
+\paragraph{Scope and earlier results.}
+\href{https://arxiv.org/abs/1205.2048}{O'Rourke} gives a petal unfolding
+of every topless prismatoid with triangular lateral faces. A
+\href{https://dmv2019.math.kit.edu/wp-content/uploads/2019/09/BookOfAbstracts_24_09_2019.pdf\#page=65}{2019
+abstract by Radons} announces the thin case when the projected cap
+boundaries meet at most twice. Theorem~\ref{thm:thin} allows arbitrary
+intersections in general position. Its height bound depends on the
+footprints. The \href{https://arxiv.org/abs/2106.14262}{tall-prismatoid
+theorem} gives another interval extending to infinity. A gap between
+these two intervals can remain. Degenerate projections also lie outside
+the hypotheses of the proof here.
+\end{document}

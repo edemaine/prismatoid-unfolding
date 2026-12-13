@@ -1,0 +1,2645 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=.92in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={Edge unfolding of convex prismatoids},
+  pdfsubject={Petal unfoldings, continuous blooming, and a corrected height bound.}}
+\definecolor{cap}{HTML}{285374}
+\definecolor{strip}{HTML}{D18124}
+\definecolor{fan}{HTML}{148375}
+\definecolor{guide}{HTML}{923D6E}
+\definecolor{ink}{HTML}{253444}
+\tikzset{poly/.style={draw=ink, line width=.55pt, line join=round},
+ hinge/.style={ink, dashed, line width=.5pt},
+ guide/.style={color=guide, line width=.85pt, densely dashed},
+ ray/.style={-{Stealth[length=2mm]},line width=.68pt}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ang}{\operatorname{arg}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\rot}{\operatorname{Rot}}
+\newcommand{\dd}{\,d}
+\newcommand{\ve}{\varepsilon}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\definecolor{hit}{HTML}{AC304D}
+\newcommand{\turn}{\Delta}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\begin{document}
+\begin{center}
+{\LARGE Edge unfolding of convex prismatoids\par}
+\medskip
+Proof draft for review
+\end{center}
+
+\begin{abstract}
+Every convex prismatoid has an edge unfolding. For polygonal caps,
+either cap can be prescribed as the base. One choice of hinges
+works for every positive height and connects the caps through one
+or two lateral faces. We construct the hinges in linear time from
+the cyclic vertex lists. The resulting net blooms continuously by
+opening one hinge at a time in a height-independent order.
+We also give a counterexample to the published height bound for
+\emph{every} petal choice to unfold without overlap and prove a
+replacement bound.
+\end{abstract}
+
+\section{Introduction}
+An edge unfolding cuts a convex polyhedron along original edges
+and lays out its faces in the plane as a nonoverlapping disk. A
+prismatoid is a three-dimensional convex polytope whose vertices
+lie in two parallel planes. We call its sections on those planes
+caps. When both are polygons, either one may be designated the
+base \(B\), with the other serving as the lid \(A\).
+In a petal unfolding, all edges of the base and exactly one edge
+of the lid remain attached.
+
+\begin{theorem}[Edge unfolding]\label{thm:all}
+Every convex three-dimensional polytope whose vertices lie in the
+union of two parallel planes has an edge unfolding.
+
+For convex polygons $B,A\subset\mathbb R^2$ with nonempty interiors
+there is a single tree of retained face adjacencies for
+\[
+        P_h=\conv((B\times\{0\})\cup(A\times\{h\})),\qquad h>0,
+\]
+whose planar development is an embedded disk for every $h>0$.
+It keeps every edge of $B$ and exactly one edge of $A$. The path
+between caps uses one trapezoid or two triangles. The cuts form a
+spanning caterpillar of polyhedron edges with spine on $A$.
+From cyclic vertex lists the tree can be computed in linear time
+in the real arithmetic model.
+\end{theorem}
+
+This is a petal unfolding with base $B$ and lid $A$.
+O'Rourke \cite{orourke} gives a petal unfolding with the lid removed.
+Bian, Demaine and Madhukara \cite{bdm} study height and angle
+conditions with the lid. See Section~\ref{sec:height} for a corrected height bound. Radons \cite{radons} gives
+edge unfoldings for nested prismatoids. Here even crossing and
+disjoint footprints are allowed. Swapping $A,B$ gives the other choice of base.
+
+We choose the base edge that maximizes the signed support gap among
+edges that admit a short path to the lid. This secures the attachment
+while leaving every native bottom face on its base edge. The proof
+assigns intervals of supporting directions to the fans of triangles
+and uses these intervals to separate the petals. Tilted supporting
+lines separate the lid from the lateral faces.
+
+Section~\ref{sec:bloom} uses the same comparison arcs to control the
+motion when a fan passes through the plane of the base.
+Section~\ref{sec:height} treats the complementary problem of finding
+a height above which every petal choice is embedded.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=.185cm,y=.185cm,font=\small,text=ink]
+ \begin{scope}[shift={(0,-8)}]
+  \path[poly,fill=fan!32] (1,2)--(7,3)--(18,10)--(15,17)--(4,18)--cycle;
+  \path[poly,fill=cap!28,fill opacity=.93] (3,2)--(16,15)--(3,15)--cycle;
+  \draw[color=cap,very thick] (3,15)--(3,2);
+  \draw[color=guide,very thick] (1,2)--(7,3);
+  \draw[color=strip,very thick] (7,3)--(18,10);
+  \node at (7,11.5) {$B$};
+  \node at (14,9) {$A$};
+  \node[color=guide,below] at (4,2.6) {$A_0$};
+  \node[strip!85!black,below right=-2pt] at (12,6.2) {$A_1$};
+  \node[color=cap,left] at (3,11) {$B_2$};
+ \end{scope}
+ \begin{scope}[shift={(24,-2)}]
+  \path[fill=cap!22] (3,15)--(16,15)--(3,2)--cycle;
+  \path[fill=fan!32] (0.93845,2)--(6.75930,0.23431)--(16.76433,-8.12627)--(12.88635,-14.68075)--(1.84927,-14.25332)--cycle;
+  \path[fill=cap!7] (15.00190,17.06247)--(19.78051,11.13247)--(16,15)--cycle;
+  \path[fill=cap!7] (4,18.04138)--(15.00190,17.06247)--(16,15)--cycle;
+  \path[fill=cap!7] (16,15)--(3,15)--(4,18.04138)--cycle;
+  \path[fill=cap!7] (0.93845,2)--(2.67935,18.18546)--(3,15)--cycle;
+  \path[fill=strip!53] (3,15)--(3,2)--(0.93845,2)--cycle;
+  \path[fill=strip!53] (6.75930,0.23431)--(0.93845,2)--(3,2)--cycle;
+  \path[fill=strip!28] (19.73742,-1.01808)--(6.75930,0.23431)--(3,2)--cycle;
+  \path[fill=cap!7] (3,2)--(16,15)--(18.01781,9.98219)--cycle;
+  \draw[poly] (1.84927,-14.25332)--(0.93845,2)--(2.67935,18.18546)
+    --(3,15)--(4,18.04138)--(15.00190,17.06247)
+    --(19.78051,11.13247)--(16,15)--(18.01781,9.98219)
+    --(3,2)--(19.73742,-1.01808)--(6.75930,0.23431)
+    --(16.76433,-8.12627)--(12.88635,-14.68075)--cycle;
+  \draw[hinge]
+    (3,15)--(3,2)
+    (16,15)--(3,15)
+    (3,2)--(16,15)
+    (6.75930,0.23431)--(0.93845,2)
+    (15.00190,17.06247)--(16,15)
+    (4,18.04138)--(16,15)
+    (0.93845,2)--(3,15)
+    (0.93845,2)--(3,2)
+    (6.75930,0.23431)--(3,2);
+  \draw[color=guide,thin,dash pattern=on 2pt off 1pt] (-2.55407,3.05941)--(0.93845,2) (6.75930,0.23431)--(17.81893,-3.12049);
+  \draw[color=guide,thick,dash pattern=on 2pt off 1pt] (0.93845,2)--(6.75930,0.23431);
+  \node at (7,10.8) {$B$};
+  \node at (8,-7.7) {$A$};
+  \fill[color=guide] (0.93845,2) circle[radius=1.2pt];
+  \node[color=guide,anchor=east,yshift=13pt] at (0.93845,2) {$e_0$};
+ \end{scope}
+ \begin{scope}[shift={(62,0)}]
+  \path[fill=cap!22] (3,15)--(16,15)--(3,2)--cycle;
+  \path[fill=fan!32] (-1.47214,2)--(1.21115,-3.45894)--(1.93148,-16.47743)--(-5.50550,-18.11795)--(-12.72753,-9.76079)--cycle;
+  \path[fill=cap!7] (15.03309,19.47941)--(22.31726,17.25660)--(16,15)--cycle;
+  \path[fill=cap!7] (4,20)--(15.03309,19.47941)--(16,15)--cycle;
+  \path[fill=cap!7] (16,15)--(3,15)--(4,20)--cycle;
+  \path[fill=cap!7] (-1.47214,2)--(-0.91308,18.26922)--(3,15)--cycle;
+  \path[fill=strip!53] (3,15)--(3,2)--(-1.47214,2)--cycle;
+  \path[fill=strip!53] (1.21115,-3.45894)--(-1.47214,2)--(3,2)--cycle;
+  \path[fill=strip!28] (7.52069,-14.86901)--(1.21115,-3.45894)--(3,2)--cycle;
+  \path[fill=cap!7] (3,2)--(16,15)--(19,9)--cycle;
+  \draw[poly] (-12.72753,-9.76079)--(-1.47214,2)--(-0.91308,18.26922)
+    --(3,15)--(4,20)--(15.03309,19.47941)
+    --(22.31726,17.25660)--(16,15)--(19,9)
+    --(3,2)--(7.52069,-14.86901)--(1.21115,-3.45894)
+    --(1.93148,-16.47743)--(-5.50550,-18.11795)--cycle;
+  \draw[hinge]
+    (3,15)--(3,2)
+    (16,15)--(3,15)
+    (3,2)--(16,15)
+    (1.21115,-3.45894)--(-1.47214,2)
+    (15.03309,19.47941)--(16,15)
+    (4,20)--(16,15)
+    (-1.47214,2)--(3,15)
+    (-1.47214,2)--(3,2)
+    (1.21115,-3.45894)--(3,2);
+  \draw[color=guide,thin,dash pattern=on 2pt off 1pt] (-3.08210,5.27536)--(-1.47214,2) (1.21115,-3.45894)--(6.30938,-13.83092);
+  \draw[color=guide,thick,dash pattern=on 2pt off 1pt] (-1.47214,2)--(1.21115,-3.45894);
+  \node at (7,10.8) {$B$};
+  \node at (-4.6,-10) {$A$};
+  \fill[color=guide] (-1.47214,2) circle[radius=1.2pt];
+  \node[color=guide,anchor=east,xshift=-7pt,yshift=2pt] at (-1.47214,2) {$e_0$};
+ \end{scope}
+ \node at (9,-21.5) {Footprints};
+ \node at (34,-21.5) {$h=1/2$};
+ \node at (67,-21.5) {$h=4$};
+\end{tikzpicture}
+\caption{Prescribing the triangular base. Both nets keep the
+same edges, shown dashed. The hinge line is purple. The two
+orange triangles incident to $e_0$ connect the caps. The lighter
+orange triangle extends the initial fan past the lid hinge.}
+\label{fig:base}
+\end{figure}
+
+\section{The edge unfolding}
+\subsection{Choosing all the hinges}\label{sec:choose}
+Use the actual corners and maximal edges of the two polygons.
+All angles are in radians. Set $Q=\pi/2$ and write
+\[
+ n_x=(\cos x,\sin x),\qquad t_x=(-\sin x,\cos x),\qquad
+ s_C(n)=\max_{v\in C}v\cdot n .
+\]
+Merge the two cyclic lists of outward unit edge normals.
+Each distinct normal is an \emph{event}, corresponding to one
+lateral face. A normal of $B$ alone gives a bottom triangle,
+one of $A$ alone gives an upper triangle, and a shared normal
+gives one trapezoid, counted as both a bottom and an upper face.
+The faces on the edges of $B$ are the \emph{bottom faces}.
+Normals in the open gaps expose the lateral edges, or
+\emph{ribs}. Indeed, for each $n$ the normal
+$(n,(s_B(n)-s_A(n))/h)$ exposes the convex hull of the two
+support sets at their respective heights. This accounts for all
+lateral faces. In particular the cyclic order is independent of $h$.
+
+\paragraph{The connection.}
+Mark every trapezoid and every bottom triangle immediately
+next to an upper triangle in this cyclic list. There is a mark,
+since in the absence of trapezoids the two kinds of triangles
+must alternate somewhere. For any direction $x$ put
+\[
+              p(x)=s_B(n_x)-s_A(n_x).
+\]
+Choose any mark maximizing $p$. This is the \emph{root}.
+Rotate coordinates to make its normal angle zero, and set
+$P=p(0)$. Keep all edges of $B$.
+\begin{itemize}
+\item At a trapezoid attach the lid to it. Set $\eta=0$ and
+take either direction as positive.
+\item Otherwise walk from the root to an immediately adjacent
+upper triangle. Use the direction of the walk as positive,
+reflecting coordinates if necessary. Let $\eta$ be that upper
+normal angle, $0<\eta<\pi$. The two triangles share a rib from
+$b$ to $a_0$ in footprint coordinates. Require
+\begin{equation}\label{eq:choice}
+            P+p(\eta)\ge0\qquad\text{or}\qquad
+            q=(a_0-b)\cdot t_0\le0 .
+\end{equation}
+We prove existence below. Keep the rib and attach the lid to
+that upper triangle.
+\end{itemize}
+
+\paragraph{The fans.}\label{sec:split}
+In each gap $[L,R]\subset[0,2\pi]$ between consecutive bottom
+events, the intervening upper triangles have one common pivot
+in $B$. Their normals have span less than $\pi$, since $R-L$
+is the exterior angle at that pivot. Split them at
+\begin{equation}\label{eq:ordinary}
+         c=\text{point nearest $\pi$ in }
+                   [\max(L,R-Q),\,\min(R,L+Q)].
+\end{equation}
+Attach the prefix before $c$ to the bottom face at $L$ by
+successive ribs and the suffix after $c$ to the one at $R$
+backwards. Give any edge at $c$ to the prefix if $c\le\pi$,
+to the suffix otherwise. Each attached group is a \emph{fan}.
+A bottom face and its attached fans form a \emph{petal}. We
+include the lid in the petal that carries it.
+
+For an unshared root override this rule in the first gap
+$[0,R_0]$ only. Give the prefix through angle $c_0$ to the
+root and the rest to $R_0$, where
+\begin{equation}\label{eq:first}
+ c_0=\begin{cases}
+   \min(R_0,\max(\eta,Q))& P+p(\eta)\ge0,\\
+   \min(R_0,\eta+Q)&P+p(\eta)<0 .
+ \end{cases}
+\end{equation}
+The prefix includes the lid triangle at $\eta$. Only upper
+triangles strictly inside a gap participate in any split.
+
+\paragraph{Cut all other edges.}
+The retained adjacencies form a tree. The bottom faces form a
+star at $B$, each fan adds a path, and $A$ is a leaf. The cut
+edges of $A$ form a path through all its vertices. Each bottom gap contributes exactly one cut rib,
+at the split, even for an empty gap. These ribs attach the
+vertices of $B$ as leaves of the path.
+
+Gluing one face at a time along the retained hinges gives a
+disk. We must prove that all contacts in the development are
+\emph{prescribed}, meaning the points were identified by
+hinges, possibly through a chain at a common corner.
+
+\subsection{Why the connection exists}\label{sec:exist}
+\begin{lemma}[Runs of bottom edges]\label{lem:marks}
+A bottom face carrying a fan is marked. Each unmarked
+bottom event $x$ is strictly between marks $L,R$, where
+$R-L<\pi$ and one upper vertex $a$ supports throughout
+$[L,R]$. There is no upper event in $(L,R)$.
+In particular, if $P\le0$, then $p(x)\le P$ at every
+bottom event.
+\end{lemma}
+\begin{proof}
+The first assertion follows from adjacency. Between the two
+consecutive upper normals enclosing $x$, take the first and
+last bottom events, including shared endpoints. They are
+marked and strictly enclose $x$. The intervening events are
+all unmarked, so the run never straddles the marked origin.
+
+For a support point $b'$ of $B$ at $x$, project $b'-a$ onto the
+two marked normals. Both projections are at most $P$. Writing
+$w=x-L$ and $d=R-x$, sine interpolation gives
+\begin{equation}\label{eq:interp}
+         p(x)\sin(w+d)\le P(\sin w+\sin d).
+\end{equation}
+Here $\sin w+\sin d\ge\sin(w+d)>0$, proving the last assertion.
+\end{proof}
+
+\begin{lemma}[Direction of the walk]\label{lem:walk}
+At an unshared root some adjacent upper triangle satisfies
+\eqref{eq:choice}. If the chosen walk has $P+p(\eta)<0$, then
+$P<0$, $q\le0$ and $p(\eta)>P$.
+\end{lemma}
+\begin{proof}
+In the walk's frame,
+\begin{equation}\label{eq:coordinates}
+       a_0-b=-P n_0+q t_0,\qquad
+       p(\eta)=P\cos\eta-q\sin\eta .
+\end{equation}
+If both neighbors are upper triangles, the two values of $q$
+sum to minus the bottom edge length. Take a nonpositive one.
+
+Otherwise there is an earlier mark $-\delta$ in the same upper
+vertex cone, with $\delta>0$ and $\delta+\eta<\pi$. Indeed
+the preceding event is a bottom face. Go back to the preceding
+upper event and take it if shared, or take the first bottom
+event after it. By maximality at zero,
+\[
+         P\ge p(-\delta)\ge(b-a_0)\cdot n_{-\delta}
+                         =P\cos\delta+q\sin\delta .
+\]
+Thus $q\le P\tan(\delta/2)$. This suffices for $P\le0$.
+For $P>0$ it gives $q<P\cot(\eta/2)$, hence $P+p(\eta)>0$.
+Finally $P+p(\eta)<0$ with $q\le0$ implies $P<0$ and
+$p(\eta)>P$ by \eqref{eq:coordinates}.
+\end{proof}
+
+\paragraph{A first fan beyond a quarter-turn.}
+Figure~\ref{fig:base} uses the counterclockwise lists
+\[
+ B=((3,2),(16,15),(3,15)),\qquad
+ A=((1,2),(7,3),(18,10),(15,17),(4,18)).
+\]
+Index edges from zero by their starting vertices. The
+scores at $B_0,B_1,B_2$ are $-7/\sqrt2,-3,-2$.
+From $B_2$ walk counterclockwise to $A_0$. We have $b=(3,2)$,
+$a_0=(1,2)$ in the input coordinates, $q=0$ and
+$p(\eta)=2/\sqrt{37}$. Thus $P+p(\eta)<0$.
+From the root the angles of $A_0,A_1,B_0$ are approximately
+$99.5^\circ,122.5^\circ,135^\circ$. Both upper triangles
+go on the root, although neither lies within a quarter-turn
+of it.
+
+\subsection{Developing a fan}\label{sec:development}
+For a fixed $h>0$ put
+\[
+             H(v)=\sqrt{h^2+v^2},\qquad U(v)=H(v)+v .
+\]
+Thus $U$ is positive and strictly increasing. Keep $B$ in its
+original plane. The \emph{native} placement of a bottom face is
+its development across its own base edge. At normal $x$, each of
+its upper endpoints $a$ goes to
+\begin{equation}\label{eq:native}
+                         e=a+U(p(x))n_x .
+\end{equation}
+The tangential coordinate is preserved and the outward altitude
+becomes $H(p(x))$. We also use \eqref{eq:native} at intermediate
+directions to define comparison points.
+
+For unit vectors $u,v,w$ in space,
+\begin{equation}\label{eq:latitude}
+ \big|\arcsin(u\cdot w)-\arcsin(v\cdot w)\big|\le\angle(u,v),
+\end{equation}
+strictly if $u,v,w$ are linearly independent. Indeed for
+$\xi=\arcsin(u\cdot w)$ and $\zeta=\arcsin(v\cdot w)$, the
+components orthogonal to $w$ have lengths $\cos\xi,\cos\zeta$.
+Hence $u\cdot v\le\sin\xi\sin\zeta+\cos\xi\cos\zeta
+=\cos(\xi-\zeta)$, with the stated strictness.
+
+Start at a native face with normal $T$ and develop consecutive
+triangles across their ribs. Write $t_{\psi_T(x)}$ for the
+developed tangent at event $x$ in increasing order.
+For consecutive events at $x,y$ their common upward rib
+$r=(a-b,h)$ has tilt
+\[
+             \tau_r(x)=\arcsin\big(\widehat r\cdot t_x\big),
+                  \qquad \widehat r=r/|r|,
+\]
+where horizontal vectors also denote their lifts to height zero.
+In the plane the rib has direction $\psi_T(x)+\tau_r(x)$.
+Indeed its components in the developed normal and tangent frame
+are $H(p(x))>0$ and $(a-b)\cdot t_x$, respectively. The positive
+normal side is consistent across each rib since the developed
+faces lie on opposite sides of it. Equating the two descriptions
+of this rib gives a lift of the developed angles with
+\begin{equation}\label{eq:turn}
+ \psi_T(T)=T,\qquad
+ \psi_T(y)-\psi_T(x)=\tau_r(x)-\tau_r(y),\qquad
+ |\psi_T(y)-\psi_T(x)|<|y-x| .
+\end{equation}
+The strict bound follows from \eqref{eq:latitude} applied to
+$t_x,t_y,\widehat r$, since $0<|y-x|<\pi$ and $h>0$. It holds
+for \emph{any} two distinct events of the fan by summation.
+The rule works also for backward development and when an
+artificial comparison direction is inserted in a gap.
+
+\subsection{Separating the petals}\label{sec:fans}
+For a pair of points $b\in B,a\in A$ supporting their caps
+at $n_x$, consider the arc
+\begin{equation}\label{eq:arc}
+      \mathcal C(x;b,a)=[b,e]\ \cup\ (e+\R_{\ge0}n_x),
+          \qquad e=a+U(p(x))n_x .
+\end{equation}
+We use arcs at actual edges and at comparison directions. We
+will locate points of different petals on arcs of different
+normals. This avoids having to describe a global partition.
+
+\begin{lemma}[Unique normal]\label{lem:partition}
+Apart from its initial point, each arc is exterior to $B$.
+Arcs with distinct normals are disjoint there. At a bottom
+event, the first segments of the arcs sweep exactly the
+native bottom face.
+\end{lemma}
+\begin{proof}
+A point $w$ of an arc other than $b$ has the form
+\[
+       w=(1-t)b+ta+d n_x,\qquad 0<t\le1,\qquad
+       d\ge tU(p(x)),\quad\text{with equality if }t<1.
+\]
+Thus $w\cdot n_x\ge s_B(n_x)+tH(p(x))$. At a bottom event,
+using equality and allowing $t=0$, the two support sets
+sweep the native triangle or trapezoid by \eqref{eq:native}.
+
+Suppose $w$ has a second representation with normal $n_y\ne n_x$
+and parameters $s,f$ in place of $t,d$. Take $t\le s$.
+Projecting the two representations onto $n_x$ and $n_y$ gives
+\[
+                  (s-t)p(x)< f-d < (s-t)p(y).
+\]
+Indeed $s_B(n_x)-tp(x)+d\le s_B(n_x)-sp(x)+f(n_y\cdot n_x)$,
+and $f>0$ and $n_y\cdot n_x<1$ give the first strict inequality.
+Interchange the normals for the second. Thus $t<s$ and $p(x)<p(y)$.
+But then $d=tU(p(x))$, so
+\[
+      f-d\ge sU(p(y))-tU(p(x))>(s-t)U(p(y))>(s-t)p(y),
+\]
+a contradiction.
+\end{proof}
+
+In a bottom gap $[L,R]$ of width less than $\pi$ all upper
+triangles have the same bottom vertex $b$. A left fan retains
+the intervening ribs from the bottom face at $L$, and a right fan
+does so backwards from $R$. The endpoints of a gap may also be
+comparison directions for the containment arguments below.
+
+\begin{lemma}[Fan coordinates]\label{lem:envelope}
+The lifted angles at $b$ of the successive upward ribs of a fan
+increase in forward order. They stay between the two native
+bounding rib angles. At any upper event $\alpha$ of that fan,
+each incident upper vertex $a$ develops from $T=L$ or $T=R$ to
+\begin{equation}\label{eq:envelope}
+              a+U((b-a)\cdot n_s)n_s
+   \quad\text{for some $s$ between $\alpha$ and $T$}.
+\end{equation}
+Here $s\ne\alpha$ whenever $\alpha\ne T$.
+\end{lemma}
+\begin{proof}
+For $r=(a-b,h)$ the angle from $b$ to the point in
+\eqref{eq:envelope} is $F_r(s)=s+\tau_r(s)$, since its normal
+component is $H((b-a)\cdot n_s)>0$ and the tangential component
+is $(a-b)\cdot t_s$. The length is $|r|$ for every $s$.
+The function $F_r$ increases strictly by \eqref{eq:latitude}.
+
+The native rib angles therefore increase strictly between upper
+events. At each upper edge they jump by the angle of its triangle
+at $b$. Indeed the tangential component increases by the length
+of the edge while the positive normal component stays the same.
+The support pairs of the event fill this jump. Development from
+either end keeps exactly the jumps and removes all intervening
+increases, by \eqref{eq:turn}. The native sector lies in
+$(L-Q,R+Q)$, an interval shorter than $2\pi$. Hence the fan
+triangles, each spanning its own jump of less than $\pi$, meet
+only in consecutive ribs and at $b$. The opposite bounding rib
+is strictly beyond the fan for a nonzero interval.
+
+It remains to prove \eqref{eq:envelope}. For a left fan the
+developed angle of $r$ is $\psi_T(\alpha)+\tau_r(\alpha)$,
+strictly below $F_r(\alpha)$ if $\alpha>T$. It is at least
+$F_r(T)$. To see this, start at the first rib and keep $t_T$
+fixed. In passing from rib $r'$ to rib $r''$, the developed
+angle increases by $\angle(r',r'')$, which is at least the
+increase of $\tau_{r'}(T)$ to $\tau_{r''}(T)$ by
+\eqref{eq:latitude}. Summing gives the bound. For a right fan
+the inequalities reverse. Now use continuity of $F_r$ and equality
+of lengths.
+\end{proof}
+
+\begin{lemma}[Locating a point]\label{lem:locate}
+Consider a left fan from $L$ to $R$. Its starting upper
+vertex $a_L$ is outgoing at $L$. Its final vertex $a_R$
+is incoming at $R$, unless the fan takes an upper edge at
+$R$, in which case it is outgoing. If a point $w$ has
+direction from $b$ strictly between the two native rib
+angles and $(b,w]$ misses the two bounding arcs, then $w$ lies on
+an arc with $L<x\le R$. Equality $x=R$ is allowed only
+if the fan takes the edge at $R$.
+\end{lemma}
+\begin{proof}
+Take $b$ as origin and let $\omega$ be the lifted direction
+of $w$. For $L\le x\le R$ and any support point $a$ of $A$
+at $n_x$, set
+\[
+ D(z;x,a)=x+\arctan\frac{a\cdot t_x}
+                {\max\{H(p(x)),\,z\cdot n_x\}} .
+\]
+At $z=0$ this is the native rib angle. For $z\in(0,w]$,
+equality $D(z;x,a)=\omega$ puts $z$ on the arc. Indeed
+$z\cdot n_x>0$ and the equality says
+\[
+        z\cdot t_x=(a\cdot t_x)
+                 \min\{(z\cdot n_x)/H(p(x)),1\}.
+\]
+By continuity along $[0,w]$ and avoidance of the bounding arcs,
+\[
+              D(w;L,a_L)<\omega<D(w;R,a_R).
+\]
+For fixed $w$, vary $(x,a)$ between the endpoint pairs, following
+the exposed vertex and traversing each exposed edge in order at
+its event. This is a continuous path because a whole edge
+supports at its normal. The continuous function $D$ takes the
+value $\omega$ on the path. The path uses only $a_L$ at $L$,
+and only $a_R$ at $R$ unless the fan takes that edge.
+\end{proof}
+
+We say that a fan \emph{fits} between its bounding arcs when
+all its points off the attached rib lie on arcs in the range
+just specified, with order reversed for a right fan.
+
+\begin{lemma}[Fans between two arcs]\label{lem:shortfans}
+Let $0<R-L<\pi$. A left fan avoids the opposite arc except
+at $b$. It fits between the two arcs, touching them only on
+its attached rib and at $b$, if its developed edge angles
+$\gamma_i=\psi_L(\alpha_i)$ at the upper normals $\alpha_i$ lie
+together in either of the intervals
+\[
+                 (L-Q,L+Q) \qquad\text{or}\qquad (L,L+\pi).
+\]
+In particular a fan from either end fits when $R-L\le Q$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:envelope} clears both bounding rib segments
+except for the stated contacts. The sector, apart from $b$,
+is exterior to $B$. Indeed the directions from $b$ into $B$
+lie in $[R+Q,L+3Q]$ modulo $2\pi$, even if one endpoint
+is a comparison direction.
+
+Use $b$ as origin. Let $a_R$ be the original upper vertex on
+the final rib and $q_R=a_R\cdot t_R$. If $q_R\le0$, the ray
+from its native tip has angles at or beyond that rib,
+strictly outside the fan. Suppose $q_R>0$ and a triangle
+meets the ray. A contact has angle in $(R,R+Q)$. These
+lifts agree since the entire sector lies in $(L-Q,R+Q)$
+of length less than $2\pi$. Both upper endpoints of the
+triangle have angles greater than $R-\pi$, since its angle
+at $b$ is less than $\pi$. Some upper endpoint $e$ satisfies
+$e\cdot t_R\ge q_R>0$, so its angle exceeds $R$.
+
+Write $e=a+U((b-a)\cdot n_s)n_s$ as in
+\eqref{eq:envelope}, using the angle $\alpha$ of this triangle.
+Its angle is less than $s+Q\le\alpha+Q$, so $\alpha>R-Q$.
+For $D=a-a_R$ we have $D\cdot n_R\le0\le D\cdot n_\alpha$.
+If $\alpha<R$, expand $n_\alpha$ as
+$\cos(R-\alpha)n_R-\sin(R-\alpha)t_R$ to get
+$D\cdot t_R\le0$. This holds also for $\alpha=R$ since
+then $a_R$ ends that edge. As $s<R$, the offset has strictly
+negative $t_R$ component. Thus $e\cdot t_R<a\cdot t_R\le q_R$,
+a contradiction.
+
+For the initial ray, the second interval makes projection on
+$n_L$ decrease along the entire upper chain. In the first
+interval each edge advances strictly along $t_L$. If the
+initial tip has $t_L$ coordinate $q_L\le0$, this clears the
+open ray, even when $q_L=0$ and the attached rib is collinear
+with it. For $q_L>0$ the open ray has angles strictly between
+$L$ and the starting rib angle, outside the sector.
+
+For any fan point $w$ off the attached rib, $(b,w]$ lies
+in one fan triangle. It misses both bounding arcs by what
+we just proved. Its direction is strictly between the native
+rib angles. Thus Lemma~\ref{lem:locate} locates it on an arc
+in the assigned interval. If $R-L\le Q$, \eqref{eq:turn}
+gives the first interval. Reflection handles a right fan.
+Apply this to each nonempty side of \eqref{eq:ordinary},
+using the comparison arc at $c$ through the chosen endpoint
+as in Figure~\ref{fig:fan}.
+\end{proof}
+
+\begin{figure}[!hbp]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.94cm,font=\small,text=ink]
+ % b is the common bottom vertex. The arc endpoints and fan vertices
+ % are developed for height 3 with the two real normals 130 degrees apart.
+ \coordinate (b) at (0,0);
+ \coordinate (l) at (3.1623,-2.2000);
+ \coordinate (r) at (-4.2891,1.1924);
+ \coordinate (c) at (.3907,3.0808);
+ \coordinate (u) at (0,-3.8000);
+ \coordinate (v) at (-2.5279,-2.1212);
+ \coordinate (l1) at (3.0385,-.4043);
+ \coordinate (l2) at (2.9426,.9925);
+ \coordinate (r1) at (-3.2672,1.8215);
+ \coordinate (r2) at (-1.9061,2.4517);
+ \path[fill=cap!17] (b)--(u)--(-1.7,-3.8)--(v)--cycle;
+ \path[poly,fill=cap!6] (u)--(l)--(b)--cycle;
+ \path[poly,fill=cap!6] (v)--(r)--(b)--cycle;
+ \path[poly,fill=fan!23] (b)--(l)--(l1)--(l2)--cycle;
+ \path[poly,fill=fan!23] (b)--(r)--(r1)--(r2)--cycle;
+ \draw[hinge] (l1)--(b)--(r1);
+ \draw[ray] (l)--(4.8623,-2.2000) node[right] {$n_L$};
+ \draw[ray] (r)--(-5.3819,2.4947) node[above left] {$n_R$};
+ \draw[guide] (b)--(c);
+ \draw[ray,guide] (c)--(.9901,4.5643) node[right] {$n_c$};
+ \foreach \p in {b,l,r} \fill[ink] (\p) circle[radius=1.45pt];
+ \fill[guide] (c) circle[radius=1.5pt];
+ \node[left=2pt] at (c) {$e_c$};
+ \node at (-.28,-.71) {$b$};
+ \node[below right] at (l) {$e_L$};
+ \node[left=3pt] at (r) {$e_R$};
+ \node at (-1.02,-2.65) {$B$};
+ \node[fan!70!black,align=center] at (2.43,1.66) {from $L$};
+ \node[fan!70!black,above] at (-2.64,2.43) {from $R$};
+ \node[guide,anchor=west] at (.74,2.88) {comparison arc};
+\end{tikzpicture}
+\caption{A gap of $130^\circ$ split $68^\circ$ from its left end,
+as for $L=112^\circ$, $R=242^\circ$ in \eqref{eq:ordinary}.
+The drawing turns $n_L$ horizontally to the right.
+The dashed comparison arc through $e_c$ is used only in the proof.}
+\label{fig:fan}
+\end{figure}
+
+\paragraph{The hinge turn.}
+For a shared root put $\beta=0$ and let $a_0$ be the outgoing
+upper endpoint. Otherwise let $\beta=\psi_0(\eta)$ in the
+forward walk. Put $\sigma=\eta+\beta$.
+
+\begin{lemma}\label{lem:turn}
+At an unshared root, $-\eta<\beta<\eta$.
+The turn is nonpositive if $P+p(\eta)\ge0$. Otherwise
+$0<\beta<Q$.
+\end{lemma}
+\begin{proof}
+For the common rib $r=(a_0-b,h)$,
+\[
+    r\cdot(t_\eta-t_0)=(P+p(\eta))\tan(\eta/2)
+\]
+since $t_\eta-t_0=-\tan(\eta/2)(n_0+n_\eta)$.
+Now use $\beta=\tau_r(0)-\tau_r(\eta)$ and
+\eqref{eq:turn}. In the positive case $q\le0$ gives
+$\tau_r(0)\le0$ while $\tau_r(\eta)>-Q$.
+\end{proof}
+
+\begin{lemma}\label{lem:fit}
+All lateral faces with the base embed together except
+possibly the first upper triangle when $\beta\le-Q$.
+In this exception the triangle is the only member of the
+initial fan.
+\end{lemma}
+\begin{proof}
+The ordinary split gives intervals of width at most $Q$,
+as does the suffix in \eqref{eq:first}. For the initial prefix
+in the nonpositive case this also holds, or $\eta>Q$ and it
+consists just of the hinge triangle. In the latter case $\beta>-Q$
+suffices by the first interval of Lemma~\ref{lem:shortfans}.
+
+In the positive case the first prefix may have width greater
+than $Q$, but its upper angles span at most $Q$ from $\eta$.
+Thus its developed angles differ pairwise by less than $Q$,
+and the first is $\beta\in(0,Q)$. If all are below $Q$ they
+are in $(-Q,Q)$. Otherwise all are in $(0,\pi)$. Either
+interval works in Lemma~\ref{lem:shortfans}.
+
+By Lemmas~\ref{lem:partition} and~\ref{lem:shortfans},
+points off the attached ribs of different fans are on arcs
+of disjoint sets of normals, even at a split. None of the
+sets contains a bottom normal. The attached ribs themselves
+belong to the corresponding native faces. Native faces at
+different normals are disjoint outside $B$, and each meets $B$
+just at its hinge. At a common base vertex all incident
+triangles are joined to it by hinges containing the vertex.
+These observations and Lemma~\ref{lem:envelope} show that
+all contacts are prescribed.
+\end{proof}
+
+\subsection{Two supporting lines for the lid}\label{sec:lid}
+The lid in the net is
+\begin{equation}\label{eq:lid}
+ L_A=e_0+T(A-a_0),\qquad e_0=a_0+U(P)n_0,\qquad
+                 T n_\xi=-n_{\sigma-\xi}.
+\end{equation}
+Indeed $T$ is the reflection taking $t_\eta$ to $t_\beta$
+and the inward normal $-n_\eta$ to the developed outward
+direction $n_\beta$ across the hinge. For a shared root,
+either endpoint of the hinge gives the same isometry.
+
+\paragraph{The reference direction.}
+Put
+\[
+                    D=\max(0,\beta),\qquad K=e_0\cdot n_D .
+\]
+Both $D$ and $\sigma-D$ belong to $[0,\eta]$, where $a_0$
+supports $A$. Thus
+\begin{equation}\label{eq:K}
+       \min_{z\in L_A} z\cdot n_D=K
+             =s_A(n_D)+U(P)\cos D>s_A(n_D).
+\end{equation}
+For $D=0$ we have $K=s_B(n_0)+H(P)$. For $D>0$ the reference
+line $z\cdot n_D=K$ is the actual hinge line. In that case
+\begin{equation}\label{eq:height}
+               K=b\cdot n_D+H(p(\eta))=s_B(n_D)+H(p(\eta))
+\end{equation}
+by the altitude of the hinge triangle and support at $b$.
+In particular $K>s_B(n_D)$ in both cases. On the reference
+line the lid meets only its hinge, possibly just one endpoint.
+
+We compare each other face to the lid in a direction with
+positive component along $n_0$. This will also clear the
+open sweep $L_A+\R_{>0} n_0$ needed in the exceptional case.
+
+\begin{lemma}[Native faces]\label{lem:native}
+Every native face lies strictly below $K$ in projection
+onto $n_D$, with two qualifications. The root reaches $K$
+at its upper endpoint or endpoints. When $D=0$ a bottom
+triangle with score exceeding $P$ may need a different
+separator.
+\end{lemma}
+\begin{proof}
+For $D=0$ all tips at normals $x\ne0$ with $p(x)\le P$
+are strictly below $K$, since $U(p(x))\cos x<U(P)$.
+This also holds for arbitrary scores when $\cos x\le0$.
+
+Now suppose $D=\beta>0$. Lemmas~\ref{lem:marks}
+and~\ref{lem:walk} give $p(x)\le P<0$ at every bottom event.
+If the angular distance of $x$ from $\beta$ exceeds $\beta$,
+then $U(p(x))\cos(x-\beta)<U(P)\cos\beta$.
+Only bottom angles $0<x\le2\beta$ remain. Necessarily
+$\beta<\eta<x$, since the hinge is adjacent.
+
+For these angles use $b$ as origin. Put $c=\max(0,-p(\eta))<-P$.
+Any upper vertex $a$ exposed at $x$ satisfies
+\[
+                a\cdot n_x\ge-p(x)\ge-P>c,
+                \qquad a\cdot n_\eta\le -p(\eta)\le c.
+\]
+Hence $a\cdot n_\beta<c$. Otherwise sine interpolation between
+$\beta$ and $x$ would give a projection strictly above $c$ at
+$\eta$, using $c\ge0$. Thus the developed tip projects strictly
+below $c+U(-c)=H(c)\le H(p(\eta))=K$.
+\end{proof}
+
+\paragraph{Tilting the reference line.}
+Use either the forward frame, or the reverse frame obtained
+by reflecting in the horizontal axis. In these frames use,
+respectively,
+\[
+ (d,r)=(D,\sigma-D)\qquad\text{or}\qquad(d,r)=(-D,D-\sigma).
+\]
+The angles of the root and of the reference normal are now
+$0,d$. The reflection parameter becomes $d+r$.
+At a shared root use the outgoing $a_0$ and $e_0$ of that frame.
+Measure upper normal angles $\alpha$ from the root in $(0,2\pi]$,
+with an edge at zero last. All satisfy
+\begin{equation}\label{eq:cone}
+           \alpha\ge d,\qquad r\le\alpha\le2\pi+r.
+\end{equation}
+For a tilt $\lambda\ge0$, set $m=n_{d-\lambda}$ and
+$\rho=r+\lambda$. By \eqref{eq:lid},
+\begin{equation}\label{eq:tilted}
+    \min_{z\in L_A}m\cdot z=m\cdot e_0-C(\rho),\qquad
+        C(\rho)=s_A(n_\rho)-n_\rho\cdot a_0.
+\end{equation}
+For $\rho\le0$ the correction is zero by support throughout
+$[r,0]$. Otherwise, for $0<\rho<2\pi$, follow the upper
+boundary from $a_0$ to the exposed vertex at $\rho$. This gives
+\begin{equation}\label{eq:corr}
+                C(\rho)=\sum_{0<\alpha<\rho}
+                  \ell_\alpha\sin(\rho-\alpha)
+\end{equation}
+for upper edge lengths $\ell_\alpha$.
+
+\subsection{An unmarked triangle beyond the reference line}\label{sec:tilt}
+Suppose $D=0$ and a bottom triangle has score $p=p(\theta)>P$.
+It is unmarked, $P>0$ by Lemma~\ref{lem:marks}, and only
+$0<\theta<Q$ in one of the travel frames needs checking.
+Write $L<\theta<R$ for its enclosing marks in that frame,
+$a$ for the common upper vertex, $w=\theta-L$, $d'=R-\theta$.
+Take
+\[
+                  \lambda=\min(R,Q)-\theta,\qquad m=n_{-\lambda}.
+\]
+We claim that $m$ strictly separates the triangle from $L_A$.
+
+First $r\le\theta$. This holds in the reverse frame by sign,
+and forwards since there is no intervening bottom event
+before $\eta$. Thus $\rho=r+\lambda\le\theta+\lambda\le R$.
+No term of \eqref{eq:corr} has $\alpha>\theta$. Following the
+original edges through $\theta$ from $a_0$ to $a$, the loss
+in projection onto $m$ covers every term. Indeed the loss
+per unit length is $\sin(\lambda+\alpha)\ge0$, and for each
+required term
+$0<\rho-\alpha\le\lambda+\alpha\le Q$.
+Consequently
+\begin{equation}\label{eq:tipbound}
+                    m\cdot(z-a)\ge U(P)\cos\lambda
+                               \qquad(z\in L_A).
+\end{equation}
+
+For the tip we need
+\[
+              U(p)\cos(\theta+\lambda)<U(P)\cos\lambda.
+\]
+This is immediate if $R\ge Q$. Otherwise $\lambda=d'$ and
+$w+d'\le R<Q$. By \eqref{eq:interp},
+\[
+ p\cos R\le p\cos(w+d')\le
+ P\frac{(\sin w+\sin d')\cos(w+d')}{\sin(w+d')}<P\cos d',
+\]
+where the strict step follows from
+\[
+ \sin(w+d')\cos d'-(\sin w+\sin d')\cos(w+d')
+               =\sin w(1-\cos(w+d'))>0 .
+\]
+Since $0<\cos R<\cos d'$, the same comparison holds for $H$
+by squaring. Add to obtain it for $U$.
+
+Finally for any point $b'$ of the bottom edge write
+$b'-a=\mu n_L+v t_L$. Then $\mu\le P$ and
+$p=\mu\cos w+v\sin w>P$, so $v>0$. Hence
+\[
+    m\cdot(b'-a)=\mu\cos(L+\lambda)-v\sin(L+\lambda)
+                    \le P\cos\lambda<U(P)\cos\lambda.
+\]
+Together with \eqref{eq:tipbound} this proves the claim.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.307cm,y=.307cm,font=\small,text=ink]
+ \begin{scope}[shift={(0,0)}]
+  \path[fill=cap!21] (-14.32328,-1.10940)--(-4.61603,4.43760)--(-4.61603,-6.37905)--(-5.17073,-7.21110)--cycle;
+  \path[fill=fan!32] (0,0)--(1.52532,8.34706)--(4.11349,2.84239)--cycle;
+  \path[fill=cap!7] (-4.61603,4.43760)--(-14.32328,-1.10940)--(-10.59501,8.59112)--cycle;
+  \path[fill=cap!7] (-13.84268,3.44790)--(-10.59501,8.59112)--(-14.32328,-1.10940)--cycle;
+  \path[fill=cap!7] (-14.32328,-1.10940)--(-5.17073,-7.21110)--(-13.47577,-7.04924)--(-17.63602,-4.27574)--cycle;
+  \path[fill=guide!35] (-5.17073,-7.21110)--(-4.61603,-6.37905)--(3.10549,-7.92118)--cycle;
+  \path[fill=strip!43] (-4.61603,-6.37905)--(-4.61603,4.43760)--(0,0)--cycle;
+  \path[fill=strip!43] (1.52532,8.34706)--(0,0)--(-4.61603,4.43760)--cycle;
+  \draw[poly] (4.11349,2.84239)--(0,0)--(-4.61603,-6.37905)
+    --(3.10549,-7.92118)--(-5.17073,-7.21110)--(-13.47577,-7.04924)
+    --(-17.63602,-4.27574)--(-14.32328,-1.10940)--(-13.84268,3.44790)
+    --(-10.59501,8.59112)--(-4.61603,4.43760)--(1.52532,8.34706)--cycle;
+  \draw[hinge,dash pattern=on 1.6pt off 1.25pt,line width=.44pt]
+    (-14.32328,-1.10940)--(-5.17073,-7.21110)
+    (-4.61603,4.43760)--(-14.32328,-1.10940)
+    (-4.61603,-6.37905)--(-4.61603,4.43760)
+    (-5.17073,-7.21110)--(-4.61603,-6.37905)
+    (1.52532,8.34706)--(0,0)
+    (-10.59501,8.59112)--(-14.32328,-1.10940)
+    (0,0)--(-4.61603,4.43760);
+  \draw[ink!65,dash pattern=on 2pt off 2pt] (0,-9) -- (0,9.1) node[above] {$x=K$};
+  \draw[color=guide,line width=.82pt] (-5.50000,0.97528)--(6.30000,-6.89139);
+  \fill[guide] (3.10549,-7.92118) circle[radius=1.5pt] node[right] {$e$};
+  \fill[ink] (0,0) circle[radius=1.5pt] node[right=3pt,yshift=-3pt] {$e_0$};
+  \node at (-7.9,.5) {$B$};
+  \node at (2.05,3.73) {$A$};
+  \node at (-5.5,-11.75) {$R\ge Q,\quad\lambda=Q-\theta$};
+ \end{scope}
+ \begin{scope}[shift={(27,1.4)}]
+  \path[fill=cap!21] (-5.04450,-4.12311)--(-12.32056,-4.36564)--(-13.53324,3.15296)--(-7.95492,4.85071)--(-4.80196,5.09325)--(-4.80196,-3.15296)--cycle;
+  \path[fill=fan!32] (0,0)--(2.02871,7.80284)--(4.56405,2.27364)--(1.93030,0.52340)--cycle;
+  \path[fill=cap!7] (-13.53324,3.15296)--(-12.32056,-4.36564)--(-15.39930,1.92096)--cycle;
+  \path[fill=cap!7] (-10.78610,-9.52756)--(-13.41912,-11.27890)--(-12.32056,-4.36564)--cycle;
+  \path[fill=cap!7] (-8.86901,-8.95768)--(-10.78610,-9.52756)--(-12.32056,-4.36564)--cycle;
+  \path[fill=cap!7] (-12.32056,-4.36564)--(-5.04450,-4.12311)--(-8.86901,-8.95768)--cycle;
+  \path[fill=guide!35] (-5.04450,-4.12311)--(-4.80196,-3.15296)--(0.90749,-2.51877)--cycle;
+  \path[fill=strip!43] (-4.80196,-3.15296)--(-4.80196,5.09325)--(0,0)--cycle;
+  \path[fill=strip!43] (2.02871,7.80284)--(0,0)--(-4.80196,5.09325)--cycle;
+  \path[fill=cap!7] (-4.80196,5.09325)--(-7.95492,4.85071)--(-11.39486,8.33881)--cycle;
+  \path[fill=cap!7] (-7.95492,4.85071)--(-13.53324,3.15296)--(-11.49522,8.23690)--cycle;
+  \path[fill=cap!7] (-15.66976,3.81274)--(-11.49522,8.23690)--(-13.53324,3.15296)--cycle;
+  \draw[poly] (1.93030,0.52340)--(0,0)--(-4.80196,-3.15296)
+    --(0.90749,-2.51877)--(-5.04450,-4.12311)--(-8.86901,-8.95768)
+    --(-10.78610,-9.52756)--(-13.41912,-11.27890)--(-12.32056,-4.36564)
+    --(-15.39930,1.92096)--(-13.53324,3.15296)--(-15.66976,3.81274)
+    --(-11.49522,8.23690)--(-7.95492,4.85071)--(-11.39486,8.33881)
+    --(-4.80196,5.09325)--(2.02871,7.80284)--(4.56405,2.27364)--cycle;
+  \draw[hinge,dash pattern=on 1.6pt off 1.25pt,line width=.44pt]
+    (-5.04450,-4.12311)--(-4.80196,-3.15296)
+    (-12.32056,-4.36564)--(-5.04450,-4.12311)
+    (-13.53324,3.15296)--(-12.32056,-4.36564)
+    (-7.95492,4.85071)--(-13.53324,3.15296)
+    (-4.80196,5.09325)--(-7.95492,4.85071)
+    (-4.80196,-3.15296)--(-4.80196,5.09325)
+    (2.02871,7.80284)--(0,0)
+    (-10.78610,-9.52756)--(-12.32056,-4.36564)
+    (-8.86901,-8.95768)--(-12.32056,-4.36564)
+    (0,0)--(-4.80196,5.09325)
+    (-11.49522,8.23690)--(-13.53324,3.15296);
+  \draw[ink!65,dash pattern=on 2pt off 2pt] (0,-6) -- (0,9.1) node[above] {$x=K$};
+  \draw[color=guide,line width=.82pt] (-5.50000,0.53206)--(6.30000,-2.83937);
+  \fill[guide] (0.90749,-2.51877) circle[radius=1.5pt] node[right] {$e$};
+  \fill[ink] (0,0) circle[radius=1.5pt] node[right=6pt,yshift=-5pt] {$e_0$};
+  \node at (-7.9,.5) {$B$};
+  \node at (2.05,3.73) {$A$};
+  \node at (-5.7,-13.15) {$R<Q,\quad\lambda=R-\theta$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Both forms of the tilted separator, in the forward
+coordinates at height 2. Each purple tip $e$ extends past $x=K$.
+The sloping line separates that triangle from the lid. Both triangles are on the
+reverse side of their roots.}
+\label{fig:tilt}
+\end{figure}
+
+For the examples in Figure~\ref{fig:tilt} use the following
+input lists in the left and right panels, respectively.
+\[
+\begin{array}{ll}
+ B=((2,0),(3,0),(12,6),(2,11)), & A=((6,7),(12,13),(6,12)),\\
+ B=((1,9),(3,1),(6,2),(11,5),(8,12),(1,10)),&
+ A=((6,7),(10,0),(11,6),(8,7)).
+\end{array}
+\]
+On the left, use the root $B_1$ with lid hinge $A_0$.
+The tip $(6,-\sqrt{53})$ of $B_0$ has projection
+$(12+3\sqrt{53})/\sqrt{13}>K=(6+\sqrt{277})/\sqrt{13}$.
+The tilted normal is $(1,0)$ in the input coordinates.
+On the right the connection uses $B_0,A_0$. For $B_5$ in
+the reverse frame $\theta\approx14.0^\circ$ and $R\approx88.1^\circ$.
+
+\subsection{Comparing all fans to the lid}\label{sec:fanslid}
+When $\eta>Q$ and $\beta\le0$, set aside the initial
+one-triangle fan. It lies across its own hinge from the lid,
+and Section~\ref{sec:wide} deals with its other contacts.
+Use for each fan the frame in which it develops in order
+of increasing angles, from a bottom angle $\theta$ through
+successive upper angles $\alpha_1,\ldots,\alpha_k$. At the
+root use $\theta=0$ in either frame.
+
+\begin{lemma}[Two types of fan]\label{lem:types}
+Each remaining fan satisfies one of the following.
+\begin{itemize}
+\item The whole interval $[\theta,\alpha_k]$ is in
+$[d+Q,d+3Q]$.
+\item We have $\theta-d<Q$. The upper angles span at most
+$Q$ from the bottom angle $\theta$, except that in the initial
+positive-turn fan they span at most $Q$ from $\alpha_1=\eta$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+First consider the first gap at an unshared root.
+Its prefix, when under consideration, is of the second type.
+The suffix,
+if nonempty, starts in reverse at the next bottom normal.
+In the original frame that suffix lies in $[D+Q,\pi]$.
+
+For an ordinary gap $[L,R]$ we have $L\ge D$. Read angles
+for now in the original frame. If $L<D+Q$, then $R<D+3Q$
+and $c\ge\min(R,D+Q)$ by \eqref{eq:ordinary}, since
+$L+Q$ and $\pi$ are at least $D+Q$. Hence the suffix
+lies in the first type. If $R>D+3Q$, then $L>D+Q$ and
+$c\le\max(L,D+3Q)$, so the prefix lies in the first type.
+Otherwise both are of that type. The other fans in these cases
+are of the second type, since both ordinary spans are at
+most $Q$. Reversing sends the opposite semicircle
+$[D+Q,D+3Q]$ to $[-D+Q,-D+3Q]$.
+\end{proof}
+
+For the first type the fan envelope \eqref{eq:envelope}
+puts all developed upper vertices strictly below $K$ in the
+reference direction by \eqref{eq:K}, and the pivot is in $B$.
+
+\paragraph{The second type.}
+Let $\gamma_i=\psi_\theta(\alpha_i)$. Write $\sigma'=d+r$.
+Two properties of these developed angles will be useful.
+\begin{align}
+       &|\gamma_i-\gamma_j|<Q,\quad
+         \theta-\gamma_i<Q,\quad \gamma_i-d<\pi,
+                                                \label{eq:range}\\
+       &\alpha_i+\gamma_i\ge\sigma',
+          \quad\text{with equality possible only at the hinge.}
+                                                \label{eq:compare}
+\end{align}
+For \eqref{eq:range} apply \eqref{eq:turn} from $\theta$,
+or from $\gamma_1=\beta=d$ for the initial positive turn.
+For \eqref{eq:compare}, in an initial forward fan at an
+unshared root the sum increases strictly from $\eta+\beta$
+by \eqref{eq:turn}. Otherwise $\sigma'\le 2\theta$.
+Indeed in reverse $\sigma'\le0$, and forwards either the
+root is shared or $\theta>\eta$. Use strict contraction
+from $\theta$.
+
+Fix triangle $j$. Choose
+\begin{equation}\label{eq:tilt}
+    \lambda=\max(0,d-\gamma_1,\ldots,d-\gamma_j),
+       \qquad m=n_{d-\lambda},\qquad \rho=r+\lambda .
+\end{equation}
+Write $e=a+U(p(\theta))n_\theta$ for the start of the upper chain,
+where $a$ is the outgoing upper vertex at $\theta$.
+The starting face is marked, so Lemma~\ref{lem:native}
+gives $n_d\cdot e\le K$, strictly if $\theta>0$.
+
+If $\lambda=0$, the projection on $m=n_d$ is nonincreasing
+along the chain through $j$, since $0\le\gamma_i-d<\pi$
+for $i\le j$. The pivot is strictly below $K$. This proves
+separation, and any contact must be on the hinge at the
+root.
+
+Now let $\lambda>0$ and take $i\le j$ with $\gamma_i=d-\lambda$.
+Then
+\[
+   \rho=\sigma'-\gamma_i\le\alpha_i,\qquad
+       -Q< y+\lambda=\theta-\gamma_i<Q,\qquad y=\theta-d .
+\]
+Also $0<\lambda<Q$. For the initial positive turn use
+$\gamma_1=d$ and \eqref{eq:range}. Otherwise $y\ge0$.
+Thus $m\cdot n_0>0$ because $d<Q$ and $\theta\ge0$.
+
+\paragraph{Paying for the tilt.}
+We compare the projection lost from $e_0$ to the beginning
+of edge $i$ with the support correction $C(\rho)$ in
+\eqref{eq:tilted}. For the part from $e_0$ to $e$, use
+\begin{equation}\label{eq:cost}
+             m=\frac{\cos(y+\lambda)}{\cos y}\,n_d
+                       -\frac{\sin\lambda}{\cos y}\,t_\theta .
+\end{equation}
+Because $-Q<y<Q$, the coefficient of $n_d$ is positive.
+Its contribution to $m\cdot(e_0-e)$ is nonnegative, strictly
+positive when $\theta>0$. For the other contribution we have
+\[
+ t_\theta\cdot(e-e_0)=U(P)\sin\theta+
+      \sum_{0<\alpha\le\theta}\ell_\alpha\cos(\theta-\alpha)
+       \ \ge\ \cos y\sum_{0<\alpha\le\theta}\ell_\alpha .
+\]
+Indeed $\theta<\pi$, and every angle in the sum satisfies
+$d\le\alpha\le\theta$ by \eqref{eq:cone}. If $y<0$ the sum is
+empty. Hence the loss to $e$ covers every term of $C(\rho)$
+through $\theta$, since $0<\rho-\alpha\le\lambda$ for every
+required term.
+
+On each developed edge $k\le j$ the loss per unit length
+is $\sin(\gamma_k-\gamma_i)$, with
+$0\le\gamma_k-\gamma_i<Q$. Every remaining term of
+$C(\rho)$ lies on an edge $k<i$, since $\rho\le\alpha_i$.
+It is covered on that edge, because by \eqref{eq:compare},
+\[
+      0<\rho-\alpha_k\le\gamma_k-\gamma_i<Q .
+\]
+Thus the projection on $m$ of both endpoints of edge $j$ is
+at most the minimum on the lid. The same holds for edge $i$,
+and the pivot projects strictly below it by the altitude
+$H(p(\alpha_i))$ because $m=n_{\gamma_i}$. This proves
+separation, strict if $\theta>0$.
+
+\paragraph{Equality.}
+Only $\theta=0$ needs checking. For $\lambda>0$ and $\rho>0$,
+if any upper normal $0<\alpha_k\le\rho$ is not the hinge
+normal, \eqref{eq:compare} is strict there. Then $k<i$,
+and $0\le\rho-\alpha_k<\gamma_k-\gamma_i<Q$ gives strict
+surplus before $i$, even when $\alpha_k=\rho$. Otherwise
+the exposed face at $\rho$ lies on the original hinge,
+since the only edge up to and including $\rho$ can be that
+hinge. For $\rho\le0$, support throughout $[r,0]$ gives the
+same conclusion. Thus in all cases contact with the lid is
+confined to its actual hinge. In the reverse frame for an
+unshared root with $\beta<0$ it is confined to $e_0$ alone.
+Indeed $r=-\sigma>-\eta$ and the first positive upper normal
+in that frame is not the hinge, so a contact requires
+$\rho$ strictly inside the normal cone of $a_0$.
+
+All these contacts are prescribed. When the hinge is already
+embedded in the lateral faces, any contact on it is joined to
+the corresponding point by retained hinges. When $\beta\le-Q$ and we have
+yet to include the hinge triangle, all other fans at $\theta=0$
+are in the reverse frame, so the only possible contact is at $e_0$,
+joined through the root.
+
+\subsection{The exceptional hinge triangle}\label{sec:wide}
+For the first triangle with $\eta>Q$ and $\beta\le0$, only
+$\beta\le-Q$ remains by Lemma~\ref{lem:fit}. This is where
+the separation from translates of the lid is useful.
+
+Work in the forward frame. The triangle has vertices $b,e_0$
+and $z=e_0+\ell t_\beta$. It lies across its hinge from the lid,
+and across its rib from the root. Its two upper vertices have
+first coordinate at least $K>s_B(n_0)$, so it meets $B$ just
+at $b$. Use the interval $[0,\eta]$, including the upper edge
+at $\eta$. The fan from the next bottom face excludes this
+normal. Lemma~\ref{lem:shortfans} clears the opposite arc
+away from $b$.
+
+Consider a point $p$ of the triangle off the attached rib.
+If $(b,p]$ avoids the open ray from $e_0$ along $n_0$, it
+clears both bounding arcs. Lemma~\ref{lem:locate} then puts
+$p$ on an arc with normal angle in $(0,\eta]$.
+
+Otherwise let $q=e_0+\delta n_0$ on that ray belong to
+$(b,p]$, with $\delta>0$. Continue the segment from $b$
+through $p$ to $y$ on the hinge $[e_0,z]$. Then $p\in[q,y]$.
+For some $0\le t\le1$,
+\begin{equation}\label{eq:spill}
+   p=(1-t)q+ty
+    =\underbrace{(1-t)e_0+ty}_{\text{on the hinge}}
+       +(1-t)\delta n_0 .
+\end{equation}
+Thus $p$ is on the hinge or on a strictly rightward translate
+of it. All other petals avoid every such translate by
+Sections~\ref{sec:lid}--\ref{sec:fanslid}. On the hinge
+itself their possible contacts are already prescribed through
+$e_0$, as checked in Section~\ref{sec:fanslid}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.385cm,y=.385cm,font=\small,text=ink]
+ \begin{scope}[shift={(0,0)}]
+  \path[fill=cap!21] (-3,-4)--(0,0)--(0,-5)--cycle;
+  \path[fill=fan!32] (2.23607,-2)--(4.85222,-3.07505)--(4.31470,-4.38313)--cycle;
+  \path[fill=strip!43] (0,-5)--(0,0)--(2.23607,-2)--cycle;
+  \path[fill=strip!43] (4.85222,-3.07505)--(2.23607,-2)--(0,0)--cycle;
+  \path[fill=cap!7] (0,0)--(-3,-4)--(-4.38450,-3.71163)--cycle;
+  \path[fill=cap!7] (-3.13589,-5.40767)--(-4.28702,-4.58615)--(-3,-4)--cycle;
+  \path[fill=cap!7] (-3,-4)--(0,-5)--(-3.13589,-5.40767)--cycle;
+  \path[fill=cap!7] (2.23607,-2)--(3.16219,-5.02362)--(0,-5)--cycle;
+  \path[fill=guide!67] (2.23607,-2)--(3.15587,-2)--(4.85222,-3.07505)--cycle;
+  \draw[poly] (4.31470,-4.38313)--(2.23607,-2)--(3.16219,-5.02362)
+    --(0,-5)--(-3.13589,-5.40767)--(-4.28702,-4.58615)
+    --(-3,-4)--(-4.38450,-3.71163)--(0,0)
+    --(4.85222,-3.07505)--cycle;
+  \draw[hinge,dash pattern=on 1.6pt off 1.25pt,line width=.44pt]
+    (-3,-4)--(0,-5)
+    (0,0)--(-3,-4)
+    (0,-5)--(0,0)
+    (4.85222,-3.07505)--(2.23607,-2)
+    (0,-5)--(2.23607,-2)
+    (2.23607,-2)--(0,0)
+    (-3.13589,-5.40767)--(-3,-4);
+  \draw[ray,guide] (2.23607,-2)--(5.85222,-2);
+  \fill[ink] (2.23607,-2) circle[radius=1.4pt];
+  \node at (0,.68) {$h=1$};
+  \node at (-1.15,-.12) {$b$};
+  \draw[thin,ink!75] (2.23607,-2)--(3.95,-.74) node[above] {$e_0$};
+  \node[right=2pt] at (4.85222,-3.07505) {$z$};
+ \end{scope}
+ \begin{scope}[shift={(13,0)}]
+  \path[fill=cap!21] (-3,-4)--(0,0)--(0,-5)--cycle;
+  \path[fill=fan!32] (2.82843,-2)--(5.65685,-2)--(5.65685,-3.41421)--cycle;
+  \path[fill=strip!43] (0,-5)--(0,0)--(2.82843,-2)--cycle;
+  \path[fill=strip!43] (5.65685,-2)--(2.82843,-2)--(0,0)--cycle;
+  \path[fill=cap!7] (0,0)--(-3,-4)--(-5.08325,-3.18756)--cycle;
+  \path[fill=cap!7] (-3.40000,-6.20000)--(-4.64000,-5.52000)--(-3,-4)--cycle;
+  \path[fill=cap!7] (-3,-4)--(0,-5)--(-3.40000,-6.20000)--cycle;
+  \path[fill=cap!7] (2.82843,-2)--(3.60496,-5.06545)--(0,-5)--cycle;
+  \draw[poly] (5.65685,-3.41421)--(2.82843,-2)--(3.60496,-5.06545)
+    --(0,-5)--(-3.40000,-6.20000)--(-4.64000,-5.52000)
+    --(-3,-4)--(-5.08325,-3.18756)--(0,0)
+    --(5.65685,-2)--cycle;
+  \draw[hinge,dash pattern=on 1.6pt off 1.25pt,line width=.44pt]
+    (-3,-4)--(0,-5)
+    (0,0)--(-3,-4)
+    (0,-5)--(0,0)
+    (5.65685,-2)--(2.82843,-2)
+    (0,-5)--(2.82843,-2)
+    (2.82843,-2)--(0,0)
+    (-3.40000,-6.20000)--(-3,-4);
+  \draw[ray,guide] (2.82843,-2)--(6.65685,-2);
+  \fill[ink] (2.82843,-2) circle[radius=1.4pt];
+  \node at (0,.68) {$h=2$};
+ \end{scope}
+ \begin{scope}[shift={(28,0)}]
+  \path[fill=cap!21] (-3,-4)--(0,0)--(0,-5)--cycle;
+  \path[fill=fan!32] (4.47214,-2)--(6.90566,-0.55848)--(7.62642,-1.77524)--cycle;
+  \path[fill=strip!43] (0,-5)--(0,0)--(4.47214,-2)--cycle;
+  \path[fill=strip!43] (6.90566,-0.55848)--(4.47214,-2)--(0,0)--cycle;
+  \path[fill=cap!7] (0,0)--(-3,-4)--(-6.62337,-2.03247)--cycle;
+  \path[fill=cap!7] (-4,-8)--(-5.29284,-7.42679)--(-3,-4)--cycle;
+  \path[fill=cap!7] (-3,-4)--(0,-5)--(-4,-8)--cycle;
+  \path[fill=cap!7] (4.47214,-2)--(4.99860,-5.11815)--(0,-5)--cycle;
+  \draw[poly] (7.62642,-1.77524)--(4.47214,-2)--(4.99860,-5.11815)
+    --(0,-5)--(-4,-8)--(-5.29284,-7.42679)
+    --(-3,-4)--(-6.62337,-2.03247)--(0,0)
+    --(6.90566,-0.55848)--cycle;
+  \draw[hinge,dash pattern=on 1.6pt off 1.25pt,line width=.44pt]
+    (-3,-4)--(0,-5)
+    (0,0)--(-3,-4)
+    (0,-5)--(0,0)
+    (6.90566,-0.55848)--(4.47214,-2)
+    (0,-5)--(4.47214,-2)
+    (4.47214,-2)--(0,0)
+    (-4,-8)--(-3,-4);
+  \draw[ray,guide] (4.47214,-2)--(7.90566,-2);
+  \fill[ink] (4.47214,-2) circle[radius=1.4pt];
+  \node at (0,.68) {$h=4$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The first hinge crosses the initial ray, lies on it,
+then stays above it. The purple portion at $h=1$ is covered by
+rightward translates of the lid hinge. All three nets have the
+same hinges and scale.}
+\label{fig:wide}
+\end{figure}
+
+\paragraph{The transition at an exact height.}
+Figure~\ref{fig:wide} uses
+\[
+ B=((0,-5),(0,0),(-3,-4)),\qquad A=((-2,-2),(-4,-4),(-3,-5)).
+\]
+The connection uses $B_0,A_0$ at $0,3\pi/4$. The common
+upward rib has components $(\sqrt{h^2+4},-2)$ in the initial
+frame and $(h,\sqrt8)$ in the developed hinge frame. At $h=2$
+the second pair turns into the first by a clockwise quarter-turn.
+For $h<2$ the turn is larger in magnitude, and for $h>2$ it is
+smaller, since both tilts in \eqref{eq:turn} decrease in absolute
+value as $h$ grows and have opposite signs.
+
+\begin{proof}[Completion of Theorem~\ref{thm:all}]
+Lemma~\ref{lem:fit} embeds the base with the lateral faces,
+apart from the exception just resolved. The support comparisons
+show that the lid has only prescribed contacts. Thus the disk
+of faces embeds in the plane. Neither the height nor any
+developed angle occurs in the choices in Section~\ref{sec:choose}.
+
+For the time bound, merge the cyclic normal lists and their
+three quarter-turn rotations by half-plane and determinant
+comparisons. Advance both support vertices cyclically as the
+normal turns once. For an unnormalized normal $v$ write
+$w=s_B(v)-s_A(v)$. Compare the signed squares
+\[
+                            \frac{w|w|}{v\cdot v}.
+\]
+This is a strictly increasing function of the unit-normal
+score. Comparing $P$ with $-p(\eta)$ also works this way.
+The sign of $q$ uses just a dot product. If the merged list
+has $4k$ distinct directions, a quarter-turn adds $k$ cyclic
+ranks. Thus all comparisons in \eqref{eq:ordinary} and
+\eqref{eq:first} use only ranks and the already computed signs.
+Each step takes linear time in total, and the comparisons use
+rational arithmetic on rational input.
+
+For the first assertion, split the vertices between the two
+planes and take each planar hull. When both hulls have area,
+the construction above applies. With a polygonal base and a
+single apex just use all native triangles.
+For an upper segment, cut the segment itself and use the native
+bottom faces and the splits of
+Lemma~\ref{lem:shortfans}. The two normals perpendicular to
+the segment give its two incident faces, possibly trapezoids.
+The arc and fan proofs require only convexity of $A$ and
+the bottom gaps of width less than $\pi$. There is no lid to
+attach. Two segments giving a full-dimensional hull yield a
+tetrahedron, which can be viewed as a triangular pyramid.
+\end{proof}
+
+\paragraph{Formal verification.}
+In \texttt{Prismatoid.lean}, the theorem \texttt{Prismatoid.two\_planes}
+uses the vertex hypothesis. It gives a tree on all two-dimensional
+supporting sections of the hull, with a rigid placement of each
+section. The union is a disk and all contacts are prescribed.
+For polygonal caps, \texttt{parallel\_planes} prescribes either base,
+\texttt{caterpillar\_unfolding} gives the same cuts at every height
+and \texttt{edge\_unfolding} identifies the cut surface with the disk.
+In \texttt{PrismatoidBloom.lean}, \texttt{two\_planes\_bloom}
+verifies a continuous rigid opening for all prismatoids, including
+point and segment caps. The theorem \texttt{parallel\_planes\_bloom}
+allows either polygonal cap as the base. Lean checks hinge agreement
+throughout, the exact planar endpoint, and the nonincreasing contact
+relation on closed face copies. The proofs of the hinge schedule,
+running time, and corrected height bound are given in this paper.
+
+\section{Continuous blooming}\label{sec:bloom}
+\begin{theorem}[Continuous blooming]\label{thm:bloom}
+Every convex prismatoid has an edge unfolding that blooms continuously.
+In each prescribed-base net of Theorem~\ref{thm:all}, the hinges open one at a time,
+once each, to the flat angle, in an order independent of height.
+If two material points coincide at some time, they coincided at every
+earlier time.
+\end{theorem}
+
+Thus the motion is injective on the polyhedral surface minus the cuts.
+On the closed face copies, an initial coincidence across a cut can persist
+until the pieces separate. No new contact occurs. There are no extra
+cuts or subdivisions.
+
+We use the supporting-plane argument for paths of Demaine et al.~\cite{bloom}
+and the idea of peeling a leaf before rolling to the next face~\cite{eppstein}.
+The caterpillar in Theorem~\ref{thm:all} is the tree of \emph{cuts}. The tree of
+retained \emph{face adjacencies} can have many long branches.
+The issue is that part of a branch can pass through the plane of the base
+while we are flattening it. We locate every such passage using the same
+comparison arcs as in the flat proof.
+
+\paragraph{The order.}
+Put the prescribed base $B$ in the plane $z=0$, called the table, with the lid $A$ at
+height $h>0$. At most two fans are attached to each bottom face,
+one at each endpoint of its base edge.
+The lid is on the root itself or the first triangle of its forward fan.
+
+\begin{enumerate}
+\item Take the other bottom faces in any order. For each, flatten
+each fan onto the plane of the bottom face, one fan at a time, starting
+at its free end and working inward. Swing the whole flat petal down
+about the base edge.
+\item Flatten the backward fan of the root in the same way.
+Roll the remaining assembly about the base edge of the root until
+the root is on the table. The flat backward fan rides along with it.
+\item If necessary, roll once more onto the first forward triangle.
+Swing the lid down about its hinge. Roll out the rest of the forward
+fan, one triangle at a time.
+\end{enumerate}
+
+Here a roll moves all the remaining folded faces together, as if the
+original solid were rolling from one supporting face to the next.
+Step~3 includes the case of a trapezoid root, when the lid swings
+down immediately. Only Step~1 and the first part of Step~2 flatten fans
+inward. All such fans have normal span at most $\pi/2$ measured from
+their bottom face, by the splits in Section~\ref{sec:choose}. We never have to
+flatten the potentially wider forward fan of the root this way.
+
+\paragraph{Passing through the table plane.}
+For example take $h=2$ and use the counterclockwise lists
+\[
+ B=((-2,6),(6,-2),(4,5)),\quad
+ A=((-5,-3),(1,-9),(13,-8),(10,13),(-3,10)).
+\]
+The root is $B_1$ with lid hinge $A_2$, using zero-based indexing.
+The trapezoid $B_0/A_0$ carries $A_4$ and $A_1$ at its two ends.
+After both triangles have opened into its plane their free corners
+are \emph{both} below the table. In the direction up the trapezoid
+perpendicular to $B_0$ their coordinates from that edge are
+\[
+    \frac{-29\sqrt{76}+3\sqrt{2\cdot1133}}{94},\qquad
+    \frac{11\sqrt{76}-\sqrt{2\cdot6821}}{78}.
+\]
+These follow by resolving the new rib along and perpendicular to the
+hinged rib. The vertical coordinates are $2/\sqrt{76}$ times these values.
+
+\subsection{Where a moving fan can go}
+Consider a fan that we flatten inward. Take its pivot $b$ as origin
+and the outward normal of its base edge as $n_0=(1,0)$. Use a reflection
+if needed so the fan's successive upper normals have angles
+\[
+  0=\alpha_0<\alpha_1<\dots<\alpha_k=C\le Q=\pi/2 .
+\]
+Write $n_x=(\cos x,\sin x)$, $t_x=(-\sin x,\cos x)$,
+$p(x)=s_B(n_x)-s_A(n_x)$ for the difference of support functions,
+and $H_x=\sqrt{p(x)^2+h^2}$. The supporting plane
+\[
+    \Pi_x:\quad n_x\cdot w+p(x)z/h=0,\qquad (w,z)\in\R^2\times\R,
+\]
+contains the pivot. At $0$ it carries the bottom face.
+
+In the step opening the hinge before triangle $i$, triangles $i,\ldots,k$
+form a flat patch. The hinge is the original rib from $b$ to $(a,h)$,
+where $a$ supports $A$ throughout $[\alpha_{i-1},\alpha_i]$.
+The patch rotates from $\Pi_{\alpha_i}$ to $\Pi_{\alpha_{i-1}}$.
+Its plane is $\Pi_x$ as $x$ decreases through this interval.
+Indeed the outward normals $(n_x,p(x)/h)$ traverse the positive cone
+between the two facet normals since $p(x)=-a\cdot n_x$ there.
+This is exactly the exterior rotation opening the hinge.
+
+\paragraph{An auxiliary development.}
+With $\mathbf k$ vertical, write a point of the patch as
+\begin{equation}\label{eq:dev}
+ (w,z)=u\,\frac{-p(x)n_x+h\mathbf k}{H_x}+v\,t_x
+       \quad\longmapsto\quad w'=u n_x+v t_x .
+\end{equation}
+This is an isometry fixing the line $\Pi_x\cap\{z=0\}$.
+It takes the upper end of the hinge to $a+(H_x+p(x))n_x$.
+Hence the image is precisely the planar fan developed from the
+comparison direction $x$ through $C$, beginning with that rib.
+At $x=\alpha_i$ this includes triangle $i$ in its native position.
+Two facts from Lemmas~\ref{lem:envelope} and~\ref{lem:shortfans} apply.
+\begin{itemize}
+\item About $b$, directions $\omega$ of nonzero image points lie in
+$(x-Q,C+Q)$. They start at the hinge direction and increase across
+the triangles. Only the hinge has that starting direction.
+\item Off the attached rib the points lie on comparison arcs with
+normals in $(x,C]$, when $x<\alpha_i$. At $x=\alpha_i$ apply this
+to the remaining fan after triangle $i$. The triangle itself meets
+the table only at $b$.
+\end{itemize}
+The second fact works with the last edge included at $C$. In particular
+if $z=0$ and $w\ne0$, then $w=w'$ lies on an arc with normal in
+$(0,C]$. Neither the initial rib nor the rib after triangle $i$ at
+$x=\alpha_i$ contributes such a point. These normals are assigned to this fan.
+By uniqueness of the arc normal (Lemma~\ref{lem:partition}), no already
+completed petal on the table can contain $w$. The point is also
+outside $B$.
+At $b$ all incident faces are joined by retained hinges containing $b$.
+
+\paragraph{Why the arc labels suffice.}
+For support points $b'\in B$, $a'\in A$ at a common normal $n_y$ the
+arc goes from $b'$ to $e=a'+(H_y+p(y))n_y$ and then along $n_y$
+to infinity.
+In a completed petal the bottom face off the base has its own
+normal as label. Each fan off its first rib uses only the intervening
+angles allocated to it, including a split angle only on the side
+taking its upper edge. Here we use only petals from Step~1. The
+exceptional hinge triangle of Section~\ref{sec:wide} is still on the solid.
+Thus a moving fan crosses the table only at its own labels or pivot,
+even outside its final triangles.
+
+\subsection{The other fan and the remaining faces}
+\paragraph{Two fans on one bottom face.}
+The other fan may already lie flat in $\Pi_0$. Let its pivot be
+$-l t_0$ where $l>0$ is the base edge length. Here are the two
+estimates that prevent a collision.
+
+\emph{At or below the table}, a nonzero point of the moving fan has
+$u\le0$, so $x+Q\le\omega<C+Q\le\pi$. Hence
+\[
+ t_0\cdot w=v\cos x-\frac{p(x)}{H_x}u\sin x
+       \ \ge\ v\cos x+u\sin x=|w'|\sin\omega>0 .
+\]
+By reflection the opposite fan, flat in $\Pi_0$, has
+$t_0\cdot w<-l$ there except at its pivot.
+
+\emph{Above the table}, suppose $x>0$ and put $f=z/h=u/H_x>0$.
+Off the hinge, $\omega-x$ is in $(-Q,Q)$ and strictly exceeds
+the initial rib angle relative to $n_x$. Comparing tangents gives
+$v>f\,a\cdot t_x$. Therefore
+\[
+ n_0\cdot w=-f p(x)\cos x-v\sin x
+     < f\,a\cdot n_0\le -f p(0) .
+\]
+Thus the point misses $\Pi_0$. On the hinge equality with the plane
+is possible only if the upper endpoint also supports at $0$, so
+the rib is on the original bottom face. Any contact there is prescribed
+by the planar net of that face with the opposite fan. At $x=0$
+the two fans and their bottom face already form a rigid copy of their
+final flat placement.
+
+\paragraph{Accounting for contacts.}
+For clarity, in the final embedded disk a coincidence between faces on
+opposite sides of a tree edge must lie on the corresponding hinge.
+Indeed the chain identifying the points must traverse that edge.
+Also, any connected flat part is congruent to its final placement.
+
+During a fan rotation the plane $\Pi_x$ supports the untouched solid
+precisely on the rotating hinge in the open step. The flat patch meets
+it only there. At the start the patch contains the original triangle
+$i$. At the end the solid meets the plane in the predecessor face.
+The patch meets that face only along the hinge, by their joint flat
+placement. Consequently all contacts
+with faces still on the solid were present at the start of the step.
+The same argument applies to swinging down a flat petal or the lid,
+since the rotating plane supports the solid along the hinge until it
+reaches the table. A flat piece rotating about a line of the table
+can meet the table before landing only on that line, where the points
+are fixed.
+
+In a roll the table supports a rigid copy of the solid along the
+axis until the arriving face lands. At landing every contact with a
+stationary table face lies on the arriving face and hence on the
+axis, by the tree observation. Even a different moving face incident
+there has kept that point fixed throughout the step. On the first
+roll the already flat backward fan is carried rigidly with the root.
+It may pass below the table, but its plane meets the table only on
+the axis until landing. Its final contacts with stationary faces
+are again on the axis. This accounts for every moving--stationary
+pair. The argument on each step proves Theorem~\ref{thm:bloom}.
+\hfill$\square$
+
+\paragraph{Lower-dimensional sections.}
+For an upper segment the same inward procedure applies to every
+bottom face with its ordinary fans. For a single apex swing down
+each triangle. Two skew segments give a tetrahedron, hence a pyramid.
+
+\section{A corrected height bound for every petal choice}\label{sec:height}
+Let $B$ and $A$ be convex polygonal footprints of the base and lid
+of a prismatoid of height $h$. A \emph{petal choice} is a tree of
+face adjacencies retaining all edges of $B$ and exactly one edge
+of $A$. Use the actual facets, with no subdivision. Write
+\[
+ D=\operatorname{diam}(A\cup B),\qquad P=\operatorname{perimeter}(A),
+ \qquad\Delta=\min\{\text{exterior angles of }B\}
+\]
+in radians. Bian, Demaine and Madhukara~\cite[Theorem~1.2]{bdm}
+state that \emph{every} petal choice avoids overlap for
+\begin{equation}\label{tall:eq:old}
+                 h\ge\frac{2D+(3\pi/2)P}{\Delta}.
+\end{equation}
+The qualitative assertion for sufficiently large heights holds.
+The numerical bound fails even for two triangles. Confining each
+petal to a separate region, as in~\cite[Section~4]{bdm}, still
+allows the lid to hit a triangle in its own petal.
+
+\begin{theorem}\label{tall:thm:bound}
+Every petal choice gives an embedded disk, with only the contacts
+prescribed by uncut hinges, if
+\begin{equation}\label{tall:eq:new}
+          h\ge\max\left\{ c_*D,\,\frac{2D+3P}{\Delta}\right\},
+     \qquad c_*=\sqrt{1+\sqrt{3/2}}\simeq1.492 .
+\end{equation}
+Each of these nets can be opened continuously, one hinge at a time.
+The coefficient $c_*$ in this bound is best possible.
+\end{theorem}
+
+The second term separates distinct petals. It dominates for bases
+with at least five sides since $\Delta\le 2\pi/5$ then.
+The first term controls a turn within one petal, sharp for a
+shrinking lid. Appendix~\ref{tall:sec:small} improves the bound for
+small $\Delta$.
+Theorem~\ref{thm:all} gives an embedded choice at every positive height.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small,text=ink,line join=round]
+ \begin{scope}[x=.0051cm,y=.0051cm]
+  \path[poly,fill=cap!23] (0,0)--(310,-180)--(310,180)--cycle;
+  \path[poly,fill=cap!7] (310,-180)--(810,0)--(310,180)--cycle;
+  \foreach \s in {-1,1}{
+    \path[poly,fill=cap!7] (0,0)--(310,180*\s)--(-199.35912,346.78515*\s)--cycle;
+    \draw[cap!35,line width=1pt] (0,0)--(310,180*\s);
+    \draw[hinge] (0,0)--(310,180*\s);
+  }
+  \draw[cap!35,line width=1pt] (310,-180)--(310,180);
+  \draw[hinge] (310,-180)--(310,180);
+  \node at (194,0) {$B$};
+  \node at (481,0) {$B_0$};
+  \node at (56,190) {$B_1$};
+  \node at (56,-190) {$B_2$};
+  \fill[hit] (810,0) circle[radius=1.5pt];
+  \draw[hit] (810,0) circle[radius=4.5pt];
+  \node at (298,-530) {Whole development};
+ \end{scope}
+ \begin{scope}[shift={(6.02,0)},x=.461cm,y=.461cm]
+  \coordinate (e) at (0,0);
+  \coordinate (x) at (3.041967,-2.783242);
+  \coordinate (y) at (6.567979,-4.920353);
+  \coordinate (z) at (.936480,.761743);
+  \coordinate (v) at (6.485954,4.683205);
+  \coordinate (l) at (-500,-180);
+  \coordinate (r) at (-500,180);
+  \begin{scope}
+   \clip (-.95,-5.22) rectangle (7.08,5.22);
+   \path[fill=cap!7] (l)--(e)--(r)--cycle;
+   \path[fill=cap!16] (l)--(e)--(x)--cycle;
+   \path[fill=cap!26] (l)--(x)--(y)--cycle;
+   \path[fill=strip!43] (e)--(v)--(r)--cycle;
+   \path[poly,fill=fan!28] (x)--(y)--(z)--cycle;
+   \draw[poly] (r)--(v)--(e)--(x) (y)--(l);
+   \draw[hinge] (l)--(x)--(y) (l)--(e)--(r);
+   \fill[hit] (z) circle[radius=1.4pt];
+  \end{scope}
+  \node[left=1.8pt,fill=white,inner sep=.55pt] at (e) {$e$};
+  \node at (3.08,-3.50) {$x$};
+  \node[right=1pt] at (y) {$y$};
+  \node[above=4pt] at (z) {$z$};
+  \node[above=1pt] at (v) {$v$};
+  \node at (3.52,-2.37) {$A$};
+  \node at (.44,-1.22) {$A_1$};
+  \node at (2.8,-4.19) {$A_0$};
+  \node at (3.96,4.05) {$A_2$};
+  \node at (3,-5.86) {Near the tip $e$};
+ \end{scope}
+ \begin{scope}[shift={(10.10,-1.62)},x=29cm,y=29cm]
+  % Relative to (.9,.68). The two clipping lines bound the overlap.
+  \begin{scope}
+    \clip (0,0) rectangle (.11,.11);
+    \fill[strip!43] (0,-.030152)--(.11,.049274)--(.11,.11)--(0,.11)--cycle;
+    \path[poly,fill=fan!28] (.0364795,.0817435)--(.15,-.10939)--(.15,-.03282)--cycle;
+    \fill[hit!83] (.0364795,.0817435)--(.0720425,.0218665)--(.0859038,.0318751)--cycle;
+    \draw[poly] (0,-.030152)--(.11,.049274);
+  \end{scope}
+  \draw[ink!35,thin] (0,0) rectangle (.11,.11);
+  \fill[ink] (.06,.05) circle[radius=1.4pt];
+  \node[left=2pt] at (.06,.05) {$w$};
+  \node[above left=-1pt] at (.03648,.08174) {$z$};
+  \node at (.055,-.037) {Overlap};
+ \end{scope}
+\end{tikzpicture}
+\caption{At height $400$ a copy $z$ of the lid vertex $a_2$ lands
+inside $A_2$. The other copy $e$ is the tip of $B_0$. The point $w$
+is strictly inside both shaded triangles. Successive panels magnify
+the marked region.}
+\label{tall:fig:overlap}
+\end{figure}
+
+\subsection{An integer example}\label{tall:sec:example}
+Use the following counterclockwise lists, indexed from zero.
+\[
+ B=((310,-180),(310,180),(0,0)),\qquad
+ A=((2,0),(6,-1),(10,0)),\qquad h=400 .
+\]
+The lid projects strictly inside $B$. Here $D=360$ and
+$P=8+2\sqrt{17}<49/3$. The cosines of the exterior angles
+are $-18/\sqrt{1285}$ twice and $-637/1285$ once. They are
+less than $-49/100<1-2+2/3-4/45<\cos 2$ by the alternating
+series. Thus $\Delta>2$ and the right side of~\eqref{tall:eq:old} is
+less than $360+3(22/7)(49/3)/4=398.5$.
+
+Write $B_i,A_i$ for the lateral faces on the edges starting at
+$b_i,a_i$. The third vertices of the $B_i$ are $a_2,a_0,a_0$,
+and those of the $A_i$ are $b_0,b_0,b_1$, respectively, by
+maximizing the corresponding outward normals. Keep
+\[
+ B\text{--}B_i\ (i=0,1,2),\qquad
+ B_0\text{--}A_1\text{--}A_0\text{--}A,\qquad B_0\text{--}A_2 .
+\]
+These seven hinges form a tree on the eight faces. Equivalently cut
+$a_1a_2$, $a_2a_0$ and all three ribs incident to $a_0$.
+
+\paragraph{The development.}
+Leave $B$ fixed. The tip of $B_0$ lands at $(810,0)$ since
+$300^2+400^2=500^2$. Translate this tip $e$ to zero. Now $b_0,b_1$
+are $p=(-500,-180)$ and $q=(-500,180)$. Use $J$ for the positive
+quarter-turn. In Figure~\ref{tall:fig:overlap}, $x$ represents $a_1$,
+$y$ and $v$ represent $a_0$, and $z$ is the lid copy of $a_2$.
+Straight development gives
+\begin{align*}
+ x&=\frac{-1020p+\sqrt{3760400}\,Jp}{282400},&
+ v&=\frac{-2400q-\sqrt{12313600}\,Jq}{282400},\\
+ u&=\frac{-1395(p-x)+\sqrt{2889744}\,J(p-x)}{284457},&
+ y&=x+u,\qquad z=x+\frac{-15u+8Ju}{17}.
+\end{align*}
+Indeed $x\cdot p=-1020$ and $|x|^2=17$ in $A_1$, whereas
+$v\cdot q=-2400$ and $|v|^2=64$ in $A_2$. In $A_0$,
+$u\cdot(p-x)=-1395$ and $|u|^2=17$. In the lid
+$(z-x)\cdot u=-15$ and $|z-x|^2=17$. The signs put the adjacent
+faces on opposite sides of each hinge.
+
+\paragraph{A strict witness.}
+The following entries have error less than $10^{-5}$.
+\[
+\begin{array}{c|rrrr}
+ &x&y&z&v\\\hline
+ \text{first coordinate}&3.04197&6.56798&0.93648&6.48595\\
+ \text{second coordinate}&-2.78324&-4.92035&0.76174&4.68320
+\end{array}
+\]
+For $w=(24/25,73/100)$ every directed side $ij$ of the two triangles
+$(y,z,x)$ and $(e,v,q)$ satisfies
+$\det(j-i,w-i)>1/100$. Thus the lid and $A_2$ overlap in their
+interiors. To check the bounds use consecutive multiples of
+$10^{-8}$ bracketing each radical. All coordinate expressions are
+affine in each radical separately. For the determinant checks use
+all corner pairs of the endpoint boxes. The smallest lower bound is
+$0.0164931723$. The companion \texttt{verify\_tall\_petals.py}
+also reconstructs both caps' petal choices independently. With
+$B$ as base this is the only failing choice out of eighteen.
+At height $537$ all eighteen give embedded nets.
+Section~\ref{tall:sec:transition} gives the exact transition.
+
+\subsection{The directions in one petal}\label{tall:sec:directions}
+Assume~\eqref{tall:eq:new}. In any petal choice there is exactly one
+cut rib between consecutive bottom faces in the lateral cycle.
+Leaving all the ribs intact gives a cycle through $B$.
+Cutting two ribs disconnects the faces between them, since $A$
+is a leaf. Thus the same petal structure from
+Section~\ref{sec:choose} applies with arbitrary splits and lid
+hinge. Gluing by the tree gives a disk abstractly.
+
+\paragraph{Coordinates.}
+Take the base edge of this petal to have normal $n_0$.
+List its lateral faces in normal order from the backward fan
+through the bottom face to the forward fan. Their normal
+angles $\alpha_i\in(-\pi,\pi)$ increase, with $\alpha_0=0$.
+The base edge runs from $b_-$ to $b_+$ along $t_0$.
+The supports of $A$ at zero run from $a_-$ to $a_+$,
+coincident for a triangle. With $B$ fixed, these supports go to
+$e_\pm$ at outward distance $H=\sqrt{h^2+(s_B(n_0)-s_A(n_0))^2}$
+from the base line, preserving their $t_0$ coordinates.
+
+Let the developed upper edge of face $i$ have length $\ell_i$
+and direction $t_{\gamma_i}$, following $A$ counterclockwise.
+Use $\gamma_0=0$ even if $\ell_0=0$. A rib $r=(a-b,h)$ seen in
+face $i$ develops upward at angle
+\begin{equation}\label{tall:eq:tilt}
+ \rho_r=\gamma_i+\tau_r(\alpha_i),\qquad
+ \tau_r(x)=\arcsin\big((r/|r|)\cdot t_x\big).
+\end{equation}
+Indeed its component along $t_{\gamma_i}$ is $(a-b)\cdot t_{\alpha_i}$
+and its normal component is positive. This convention agrees
+across a rib since neighboring faces develop on opposite sides.
+This determines real lifts starting at $\gamma_0$. Between consecutive
+events interpolate by $\gamma(x)=\rho_r-\tau_r(x)$ using their
+common rib. With
+\[
+ p(x)=s_B(n_x)-s_A(n_x),\qquad H_x=\sqrt{h^2+p(x)^2},
+\]
+we have $p=(b-a)\cdot n_x$ and $p'=(b-a)\cdot t_x$ there. Hence
+\begin{equation}\label{tall:eq:contract}
+ \gamma'(x)=-p(x)/H_x,\qquad
+ \gamma''(x)=-h^2 p'(x)/H_x^3.
+\end{equation}
+Thus $\gamma$ is continuously differentiable, with piecewise
+continuous second derivative. For every $h>0$ it strictly contracts
+differences of angles, since $|\gamma'|<1$ on the closed interval.
+
+\begin{lemma}\label{tall:lem:spread}
+Under~\eqref{tall:eq:new}, $|\gamma'|<4/7$.
+Any two values of $\gamma$ differ by less than $1.9$.
+Every $\gamma(x)$ differs from every rib angle by less than $1.3$.
+\end{lemma}
+\begin{proof}
+Set $d=D/h\le1/c_*<0.672$. Then
+$|\gamma'|\le d/\sqrt{1+d^2}<4/7$ and
+$|\tau_r|\le\arctan d<0.6$ since $\tan x>x+x^3/3$ for $0<x<Q$.
+
+In each fan $\rho$ increases in forward order by the angles of the
+triangles at their common pivot. Each increment is at most $\ell_i/h$,
+by following the upper edge at distance at least $h$.
+Across face zero the rib angles are $\arctan(q_\pm/H)$ with
+$q_\pm=(a_\pm-b_\pm)\cdot t_0$. Since
+$q_+-q_-=\ell_0-|b_+b_-|$, an increase is at most $\ell_0/h$,
+a decrease at most $d$. Thus the spread of $\rho$ is at most
+$\max\{P/h,d\}<0.7$, as $P/h\le\Delta/3\le2\pi/9$.
+Add $0.6$ once or twice using~\eqref{tall:eq:tilt}.
+\end{proof}
+
+\subsection{A sharp estimate over half a turn}\label{tall:sec:halft}
+A backward turn of the developed edge directions can bring the lid
+close to another face. The relevant estimate is one-sided.
+
+\begin{lemma}\label{tall:lem:half}
+If $h\ge c_*D$ and $x<y\le x+\pi$ are in the normal interval
+of one petal, then $\gamma(x)-\gamma(y)\le Q$.
+\end{lemma}
+\begin{proof}
+Scale to $D=1$. Fix any $a\in A$ and let $v_\pm=b_\pm-a$.
+Only $b_-$ and $b_+$ are needed to compute the base support
+on this interval. Thus
+\[
+ p(u)\le m(u)=\max\{0,v_-\cdot n_u,v_+\cdot n_u\},\qquad
+ |v_-|,|v_+|,|v_+-v_-|\le1 .
+\]
+We compare the angular length where $m(u)>t$ on $[x,y]$ to that
+for unit vectors at angles $\pm\pi/6$ on $[-Q,Q]$.
+In this equilateral case the length for $0<t<1$ is
+\[
+         M(t)=\min\{\pi,\,4\alpha,\,\pi/3+2\alpha\},
+                       \qquad \alpha=\arccos t .
+\]
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small,text=ink,line join=round]
+ \begin{scope}[scale=2.15]
+  \path[poly,fill=cap!11] (0,0)--(30:1)--(-30:1)--cycle;
+  \draw[ink!45,thin] (-90:1) arc (-90:90:1);
+  \draw[color=cap,ray] (0,0)--(30:1);
+  \draw[color=cap,ray] (0,0)--(-30:1);
+  \draw[ink!40,dashed] (0,0)--(75:1.09) (0,0)--(-75:1.09);
+  \draw[fan,line width=2.4pt] (-15:1.1) arc (-15:75:1.1);
+  \draw[strip,line width=2.4pt] (-75:1.18) arc (-75:15:1.18);
+  \draw[ink!55,dashed] (0,0)--(1.26,0);
+  \node[left] at (0,0) {$a$};
+  \node[above left=-1pt] at (30:1) {$b_+$};
+  \node[below left=-1pt] at (-30:1) {$b_-$};
+  \node[above right=-1pt] at (75:1.1) {$75^\circ$};
+  \node[below right=-1pt] at (-75:1.18) {$-75^\circ$};
+  \node at (.385,.435) {$v_+$};
+  \node at (.385,-.435) {$v_-$};
+ \end{scope}
+ \begin{scope}[shift={(5.6,-1.57)},x=2.16cm,y=1.19cm]
+  \draw[ink!70,ray] (0,0)--(3.28,0) node[right,text=ink] {$\alpha$};
+  \draw[ink!70,ray] (0,0)--(0,3.58) node[above,text=ink] {$M(\cos\alpha)$};
+  \draw[ink!35,dashed] (0,2)--(1,2)--(1,0) (0,3)--(2,3)--(2,0);
+  \draw[color=cap,line width=1.4pt] (0,0)--(1,2)--(2,3)--(3,3);
+  \node[left] at (0,2) {$2\pi/3$};
+  \node[left] at (0,3) {$\pi$};
+  \node[below left=-1pt] at (0,0) {$0$};
+  \node[below] at (1,0) {$\pi/6$};
+  \node[below] at (2,0) {$\pi/3$};
+  \node[below] at (3,0) {$\pi/2$};
+  \node[above left=-1pt] at (.54,1.08) {$4\alpha$};
+  \node[below right=1pt] at (2.03,2.63) {$\pi/3+2\alpha$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two arcs of normals with projection above $t$ for the
+extremal vectors, shown at $\alpha=\pi/4$. The graph gives their
+union length within a half-turn.}
+\end{figure}
+
+This is an upper bound in general. For $t\le1/2$ it is $\pi$.
+Otherwise each nonempty arc has half-width
+$\alpha_i(t)=\arccos(t/|v_i|)\le\alpha$, so the length is at most
+$4\alpha$. One arc alone suffices for all bounds. If both are
+nonempty, their center separation $\delta\in[0,\pi]$ satisfies
+\[
+          \delta+\alpha_-(1/2)+\alpha_+(1/2)\le\pi .
+\]
+Otherwise reversing one vector gives overlapping open arcs at level
+$1/2$, so some projection of their original difference exceeds one.
+Each half-width shrinks at least as fast as $\arccos t$, by
+differentiation. Thus $\delta+\alpha_-(t)+\alpha_+(t)\le\pi/3+2\alpha$,
+which bounds the union when neither arc contains the other.
+Containment is immediate from the one-arc bound.
+
+Integrate the level lengths against $f'(t)$ for
+$f(t)=t/\sqrt{h^2+t^2}$. By~\eqref{tall:eq:contract},
+\begin{align*}
+ \gamma(x)-\gamma(y)&\le\int_x^y f(m(u))\dd u
+ \le 2\int_{-\pi/6}^{\pi/3} f(\cos u)\dd u\\
+ &=2\left(\arcsin\frac{1}{2R}+\arcsin\frac{\sqrt3}{2R}\right)
+ \le Q,\qquad R=\sqrt{1+h^2}.
+\end{align*}
+The sum in parentheses decreases with $h$. It equals $\pi/4$
+when $\sqrt{R^2-1/4}=1/2+\sqrt{3/2}$, that is, at $h=c_*$.
+\end{proof}
+
+\subsection{Separation}\label{tall:sec:sep}
+\paragraph{Distinct petals.}
+Set $d=D/h$. Every point off the base in the petal of $n_0$ is $b+v$ for
+$b\in[b_-,b_+]$ and $|\ang v|<\Delta/2$. Indeed both initial
+ribs have absolute angles at most $\arctan d<d$. From either tip
+follow the fan's upper chain for length at most $P$ at distance
+at least $h$ from the corresponding pivot. To reach any lid point
+continue from an end of the lid hinge for at most $P/2$ in the lid.
+The pivot is at distance at least $h$ from the hinge line and the
+lid is in the opposite half-plane. This works also for a trapezoid.
+The absolute angle thus stays below
+$(D+3P/2)/h\le\Delta/2$. Convexity fills the faces.
+
+Such a point is exterior to $B$. For two petals with different
+unit normals $n,n'$, the vector $b-b'$ has nonnegative dot
+product with $n-n'$ by support. The vector $v-v'$ has strictly
+positive dot product, since each vector is angularly closer to
+its own normal. This proves separation. All contacts on $B$
+are on the corresponding base edge and prescribed by the hinges.
+
+\paragraph{Lateral faces of one petal.}
+In coordinates $X,Y$ along $n_0,t_0$, put the base edge on $X=0$.
+By Lemma~\ref{tall:lem:spread}, upward ribs strictly increase $X$ and
+upper edges strictly increase $Y$. Each fan is embedded by the
+strict order of the rays from its pivot. The forward fan is above
+the line $b_+e_+$ and the backward fan below $b_-e_-$, with equality
+only on the corresponding rib. For $0<X\le H$ these lines are
+ordered by the ordinates at $0,H$, with equality only at a common
+tip of a bottom triangle. They enclose the bottom face there.
+For $X>H$ the forward fan has $Y>Y(e_+)$, by its bounding line
+if $q_+\ge0$, and otherwise because even the pivot has greater
+ordinate and all subsequent upper vertices do too. Similarly the
+backward fan has $Y<Y(e_-)$. This checks all lateral contacts.
+
+\paragraph{The lid within its own petal.}
+Suppose face $k$ carries the lid, and take a target face $j>k$.
+Write $z_k$ for the forward endpoint of the developed hinge,
+$Y_*=\alpha_j-\alpha_k<2\pi$, and
+\[
+ \phi=\min_{\alpha_k\le u\le\alpha_j}\gamma(u),\qquad
+ G(x)=\gamma(\alpha_k+x)-\phi,\qquad T=G(0).
+\]
+Thus $0\le G<1.9$ and $0\le T<Y_*$ by contraction. The lid
+placement sends $t_{\alpha_k}$ to $t_{\gamma_k}$ and
+$-n_{\alpha_k}$ to $n_{\gamma_k}$. Hence its minimum projection
+on $n_\phi$ equals
+\[
+       n_\phi\cdot z_k-\sum_{0<x_i<T}\ell_i\sin(T-x_i),
+                 \qquad x_i=\alpha_i-\alpha_k .
+\]
+Indeed the original support normal for this minimum is $n_{\alpha_k+T}$.
+Follow the original lid boundary from the hinge to that support.
+All intervening edges occur before $j$ in the petal. On the
+developed upper chain each edge loses $\sin G(x_i)$ per unit
+length in this projection. Define the difference
+\begin{equation}\label{tall:eq:cost}
+ C(x)=\begin{cases}
+     \sin G(x)-\sin(T-x),&0\le x\le T,\\
+     \sin G(x),&T<x\le Y_* .
+ \end{cases}
+\end{equation}
+The lid minimum minus the projection of the first upper endpoint
+of $j$ is exactly $\sum_{k<i<j}\ell_i C(x_i)$. The other endpoint
+projects no higher. Both lower endpoints project strictly below
+their upper ends by Lemma~\ref{tall:lem:spread}.
+
+For $T\le Q$ the sum is nonnegative term by term. Indeed
+$T-x<G(x)<\pi-(T-x)$ for $0<x\le T$, by contraction. This gives
+strict separation if any actual edge occurs in this range. Otherwise
+the minimizing set on the lid is just $z_k$ or, for $T=0$, the hinge.
+Such contacts are prescribed by lateral embedding. For $T>Q$ we
+prove strict positivity of the sum next. Reverse order and reflect
+the coordinates for $j<k$.
+The carrier itself meets the lid just along the hinge.
+
+\subsection{When the tilt exceeds a quarter-turn}\label{tall:sec:comp}
+For $T>Q$ a term in~\eqref{tall:eq:cost} can be negative.
+We use the fact that the edge vectors of the lid sum to zero.
+
+\begin{lemma}\label{tall:lem:comp}
+If $T>Q$, then $\sum_{k<i<j}\ell_i C(x_i)>0$.
+\end{lemma}
+\begin{proof}
+There is a unique $a\in(0,T)$ with $G(a)+T-a=\pi$. The left
+side decreases strictly from $2T>\pi$ to $G(T)<\pi$.
+Since $G(a)>T-a$, write
+\[
+       G(a)=Q+b,\qquad T-a=Q-b,\qquad 0<b<1.9-Q<1/3 .
+\]
+A zero of $G$ occurs after $T$, by contraction. By
+Lemma~\ref{tall:lem:half}, no such zero is at or before $a+\pi$.
+In particular $Y_*>a+\pi$. We claim
+\begin{equation}\label{tall:eq:comp}
+ C(x)\ge \lambda\sin(x-a)\quad(0\le x\le Y_*),\qquad
+ \lambda=C'(a)=(1-G'(a))\sin b\in(0,\tfrac85\sin b).
+\end{equation}
+This suffices. Sum over all lid edges in the original cyclic order,
+measuring their angles $x$ from the hinge in $[0,2\pi)$.
+Closure gives $\sum\ell\sin(x-a)=0$. The omitted edges, at $0$
+and in $[Y_*,2\pi)$, have strictly negative sine, so the retained
+sum is strictly positive. A zero length at the bottom face does
+not matter.
+
+\paragraph{From $0$ to $T$.}
+Here $G(x)\ge(1-4/7)T>3\pi/14>0.6$. By~\eqref{tall:eq:contract},
+with $p,H$ evaluated at $\alpha_k+x$,
+\[
+ C''+C=\frac{h^2}{H^2}
+               \left(\sin G-\frac{p'}{H}\cos G\right)>0
+\]
+between events, since $|\arctan(p'/H)|<0.6$ and $G<1.9$.
+The function is continuously differentiable on this interval.
+Using $C(a)=0$, integration by parts gives
+\[
+ C(x)-\lambda\sin(x-a)
+    =\int_a^x\sin(x-v)\big(C''(v)+C(v)\big)\dd v\ge0 .
+\]
+The inequality holds in both directions because $T<\pi$.
+
+\paragraph{From $T$ to $a+\pi$.}
+Put $u=\pi-(x-a)\in[0,\pi]$. Lemmas~\ref{tall:lem:half}
+and~\ref{tall:lem:spread} give
+\[
+ G(x)\ge b,\qquad G(x)\ge Q+b-\tfrac47(\pi-u)
+                        \ge b+\tfrac12(u-\tfrac12).
+\]
+We show $\sin G(x)\ge\tfrac85\sin b\min(1,u)$, which suffices
+since $\sin(x-a)=\sin u$. For $G(x)\ge Q$ this follows from
+$\cos(1/3)>8/15$. Otherwise sine is increasing. For $u\le1/2$
+use $G(x)\ge b$. For $u\ge1$ use $\sin(b+1/4)>\tfrac85\sin b$,
+by $\sin v\ge v-v^3/6$ and $b+1/4<0.6$. Interpolate for
+$1/2<u<1$ by concavity of sine on $[b,b+1/4]$.
+
+Finally, on $[a+\pi,Y_*]$ the right side of~\eqref{tall:eq:comp}
+is nonpositive and $C(x)\ge0$.
+\end{proof}
+
+This proves embedding. Since $h\ge3P/\Delta>P$,
+Proposition~\ref{prop:more} gives the opening in
+Theorem~\ref{tall:thm:bound}.
+
+\paragraph{A negative summand.}
+Use $B$ of Section~\ref{tall:sec:example}, take $h=540$, and set
+\[
+ A=((2,0),(6,-2),(11,-4),(19,0),(11,4)).
+\]
+All five upper triangles can go on $B_0$ in the order
+$A_0,A_1,A_2,B_0,A_3,A_4$. Put the lid on $A_0$ and compare
+with $A_4$. As $A$ is strictly nested, $\gamma$ decreases.
+Here $T\simeq1.681$. The three nonzero terms in order are
+$-0.0272,2.7098,2.3728$ to four decimal places. The verifier
+certifies the first below $-0.027$ and the sum above $5.055$.
+
+\clearpage
+\appendix
+\section{Why the direction and the split matter}
+Here are three examples at $h=1/2$. Each change keeps all bottom
+hinges. The edge labels use the same convention as in
+Figure~\ref{fig:base}. Coordinates of a witness point refer to the
+net with $B$ in its input position.
+\begin{center}
+\small
+\begin{tabular}{clll}
+ & $B$ & $A$ & Witness\\[2pt]\hline
+I & $(3,6),(14,16),(10,16)$ & $(1,4),(15,17),(5,10)$ & $(4,77/4)$\\
+II & $(3,0),(4,3),(3,7)$ & $(0,0),(1,0),(8,2)$ & $(5/2,-1)$\\
+III & $(2,16),(17,0),(14,10)$ & $(1,14),(2,13),(13,4),(15,16)$ & $(10,2)$
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\renewcommand{\labelenumi}{\Roman{enumi}.}
+\item From $B_0$ take the clockwise walk to $A_2$ and use the
+second split in \eqref{eq:first}. Here $q=42/\sqrt{221}>0$ and
+$P+p(\eta)<0$. The lid meets the interior of $A_1$.
+The rule takes $A_0$ counterclockwise.
+\item From $B_2$ walk counterclockwise to $A_0$ at $\eta=Q$.
+The ordinary split assigns $A_1$ to $B_0$, where it hits
+the lid. The rule attaches $A_1$ to $A_0$.
+\item From $B_0$ walk counterclockwise to $A_0$.
+Giving the whole first gap to the root puts $A_2$ into
+the lid. The rule stops after $A_1$ and gives $A_2$ to $B_1$.
+\end{enumerate}
+In each case the witness lies strictly inside both faces.
+For each of the 19 directed sides $p q$ of these six faces,
+oriented counterclockwise, $\det(q-p,w-p)>1/2$ at the
+corresponding witness $w$. The companion program
+\texttt{verify\_prescribed\_base.py} checks these inequalities
+exactly and verifies all 92 face pairs of the three corrected nets.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+ \node at (-5.12,6.28) {I. Wrong direction};
+ \begin{scope}[shift={(-5.12,4)}]
+  \path[fill=cap!27] (0.34999,0.52588)--(1.08947,0.52588)--(-0.94411,-1.32283)--cycle;
+  \path[fill=fan!39] (-1.26619,-1.74500)--(-0.72342,1.74500)--(-0.76096,-0.51132)--cycle;
+  \path[fill=cap!7] (1.08947,0.52588)--(0.34999,0.52588)--(1.27434,0.73257)--cycle;
+  \path[fill=strip!57] (-0.93546,1.18994)--(1.27434,0.73257)--(0.34999,0.52588)--cycle;
+  \path[fill=cap!7] (0.34999,0.52588)--(-0.94411,-1.32283)--(-0.59996,-0.56544)--cycle;
+  \path[fill=cap!7] (-1.26619,-1.74500)--(-0.76096,-0.51132)--(-0.94411,-1.32283)--cycle;
+  \path[fill=cap!7] (-0.94411,-1.32283)--(1.08947,0.52588)--(-1.26619,-1.74500)--cycle;
+  \path[fill=cap!7] (1.34522,0.63307)--(-1.26619,-1.74500)--(1.08947,0.52588)--cycle;
+  \begin{scope}\clip (-0.93546,1.18994)--(1.27434,0.73257)--(0.34999,0.52588)--cycle;
+   \path[fill=guide!77] (-1.26619,-1.74500)--(-0.72342,1.74500)--(-0.76096,-0.51132)--cycle;\end{scope}
+  \draw[poly,line width=.41pt] (-1.26619,-1.74500)--(-0.72342,1.74500)
+    (-0.72342,1.74500)--(-0.76096,-0.51132)
+    (1.27434,0.73257)--(1.08947,0.52588)
+    (0.34999,0.52588)--(-0.93546,1.18994)
+    (-0.93546,1.18994)--(1.27434,0.73257)
+    (-0.59996,-0.56544)--(0.34999,0.52588)
+    (-0.94411,-1.32283)--(-0.59996,-0.56544)
+    (-0.76096,-0.51132)--(-0.94411,-1.32283)
+    (1.08947,0.52588)--(1.34522,0.63307)
+    (1.34522,0.63307)--(-1.26619,-1.74500);
+  \draw[hinge,line width=.34pt,dash pattern=on 1.25pt off 1pt] (-0.94411,-1.32283)--(0.34999,0.52588)
+    (0.34999,0.52588)--(1.08947,0.52588)
+    (1.08947,0.52588)--(-0.94411,-1.32283)
+    (-0.76096,-0.51132)--(-1.26619,-1.74500)
+    (0.34999,0.52588)--(1.27434,0.73257)
+    (-0.94411,-1.32283)--(-1.26619,-1.74500)
+    (1.08947,0.52588)--(-1.26619,-1.74500);
+  \filldraw[fill=guide,draw=white,line width=.45pt] (-0.75924,1.12671) circle[radius=1.8pt];
+ \end{scope}
+ \begin{scope}[shift={(-5.12,0)}]
+  \path[fill=cap!27] (0.34999,0.52588)--(1.08947,0.52588)--(-0.94411,-1.32283)--cycle;
+  \path[fill=fan!39] (-1.26619,-1.74500)--(1.34522,0.63307)--(-0.09899,-1.10090)--cycle;
+  \path[fill=cap!7] (1.08947,0.52588)--(0.34999,0.52588)--(1.27434,0.73257)--cycle;
+  \path[fill=strip!57] (-0.93546,1.18994)--(1.27434,0.73257)--(0.34999,0.52588)--cycle;
+  \path[fill=cap!7] (0.34999,0.52588)--(-0.94411,-1.32283)--(-0.59996,-0.56544)--cycle;
+  \path[fill=cap!7] (-1.34522,-1.67079)--(-0.59996,-0.56544)--(-0.94411,-1.32283)--cycle;
+  \path[fill=cap!7] (-0.94411,-1.32283)--(1.08947,0.52588)--(-1.26619,-1.74500)--cycle;
+  \path[fill=cap!7] (1.34522,0.63307)--(-1.26619,-1.74500)--(1.08947,0.52588)--cycle;
+  \draw[poly,line width=.41pt] (-0.09899,-1.10090)--(-1.26619,-1.74500)
+    (1.34522,0.63307)--(-0.09899,-1.10090)
+    (1.27434,0.73257)--(1.08947,0.52588)
+    (0.34999,0.52588)--(-0.93546,1.18994)
+    (-0.93546,1.18994)--(1.27434,0.73257)
+    (-0.59996,-0.56544)--(0.34999,0.52588)
+    (-0.94411,-1.32283)--(-1.34522,-1.67079)
+    (-1.34522,-1.67079)--(-0.59996,-0.56544)
+    (-1.26619,-1.74500)--(-0.94411,-1.32283)
+    (1.08947,0.52588)--(1.34522,0.63307);
+  \draw[hinge,line width=.34pt,dash pattern=on 1.25pt off 1pt] (-0.94411,-1.32283)--(0.34999,0.52588)
+    (0.34999,0.52588)--(1.08947,0.52588)
+    (1.08947,0.52588)--(-0.94411,-1.32283)
+    (-1.26619,-1.74500)--(1.34522,0.63307)
+    (0.34999,0.52588)--(1.27434,0.73257)
+    (-0.94411,-1.32283)--(-0.59996,-0.56544)
+    (1.08947,0.52588)--(-1.26619,-1.74500);
+ \end{scope}
+ \node at (0.0,6.28) {II. Short prefix};
+ \begin{scope}[shift={(0.0,4)}]
+  \path[fill=cap!27] (0.34205,1.68302)--(0.67526,0.35019)--(0.34205,-0.64942)--cycle;
+  \path[fill=fan!39] (-0.67135,-0.64942)--(-0.34268,-0.70420)--(1.84847,-1.74500)--cycle;
+  \path[fill=cap!7] (0.67526,0.35019)--(0.34205,1.68302)--(2.01914,0.01975)--cycle;
+  \path[fill=cap!7] (-0.67135,-0.64942)--(-2.01914,1.74500)--(0.34205,1.68302)--cycle;
+  \path[fill=cap!7] (0.34205,1.68302)--(0.34205,-0.64942)--(-0.67135,-0.64942)--cycle;
+  \path[fill=cap!7] (-0.34268,-0.70420)--(-0.67135,-0.64942)--(0.34205,-0.64942)--cycle;
+  \path[fill=strip!57] (2.01766,0.01380)--(-0.09385,-1.18032)--(0.34205,-0.64942)--cycle;
+  \path[fill=cap!7] (0.34205,-0.64942)--(0.67526,0.35019)--(2.01766,0.01380)--cycle;
+  \begin{scope}\clip (2.01766,0.01380)--(-0.09385,-1.18032)--(0.34205,-0.64942)--cycle;
+   \path[fill=guide!77] (-0.67135,-0.64942)--(-0.34268,-0.70420)--(1.84847,-1.74500)--cycle;\end{scope}
+  \draw[poly,line width=.41pt] (1.84847,-1.74500)--(-0.67135,-0.64942)
+    (-0.34268,-0.70420)--(1.84847,-1.74500)
+    (2.01914,0.01975)--(0.67526,0.35019)
+    (0.34205,1.68302)--(2.01914,0.01975)
+    (-0.67135,-0.64942)--(-2.01914,1.74500)
+    (-2.01914,1.74500)--(0.34205,1.68302)
+    (0.34205,-0.64942)--(-0.34268,-0.70420)
+    (2.01766,0.01380)--(-0.09385,-1.18032)
+    (-0.09385,-1.18032)--(0.34205,-0.64942)
+    (0.67526,0.35019)--(2.01766,0.01380);
+  \draw[hinge,line width=.34pt,dash pattern=on 1.25pt off 1pt] (0.34205,-0.64942)--(0.34205,1.68302)
+    (0.34205,1.68302)--(0.67526,0.35019)
+    (0.67526,0.35019)--(0.34205,-0.64942)
+    (-0.67135,-0.64942)--(-0.34268,-0.70420)
+    (0.34205,1.68302)--(-0.67135,-0.64942)
+    (0.34205,-0.64942)--(-0.67135,-0.64942)
+    (0.34205,-0.64942)--(2.01766,0.01380);
+  \filldraw[fill=guide,draw=white,line width=.45pt] (0.17545,-0.98263) circle[radius=1.8pt];
+ \end{scope}
+ \begin{scope}[shift={(0.0,0)}]
+  \path[fill=cap!27] (0.34205,1.68302)--(0.67526,0.35019)--(0.34205,-0.64942)--cycle;
+  \path[fill=fan!39] (-0.67135,-0.64942)--(-0.34268,-0.70420)--(1.84847,-1.74500)--cycle;
+  \path[fill=cap!7] (0.67526,0.35019)--(0.34205,1.68302)--(2.01914,0.01975)--cycle;
+  \path[fill=cap!7] (-0.67135,-0.64942)--(-2.01914,1.74500)--(0.34205,1.68302)--cycle;
+  \path[fill=cap!7] (0.34205,1.68302)--(0.34205,-0.64942)--(-0.67135,-0.64942)--cycle;
+  \path[fill=cap!7] (-0.34268,-0.70420)--(-0.67135,-0.64942)--(0.34205,-0.64942)--cycle;
+  \path[fill=strip!57] (1.98262,-1.39511)--(-0.34268,-0.70420)--(0.34205,-0.64942)--cycle;
+  \path[fill=cap!7] (0.34205,-0.64942)--(0.67526,0.35019)--(2.01766,0.01380)--cycle;
+  \draw[poly,line width=.41pt] (1.84847,-1.74500)--(-0.67135,-0.64942)
+    (-0.34268,-0.70420)--(1.84847,-1.74500)
+    (2.01914,0.01975)--(0.67526,0.35019)
+    (0.34205,1.68302)--(2.01914,0.01975)
+    (-0.67135,-0.64942)--(-2.01914,1.74500)
+    (-2.01914,1.74500)--(0.34205,1.68302)
+    (0.34205,-0.64942)--(1.98262,-1.39511)
+    (1.98262,-1.39511)--(-0.34268,-0.70420)
+    (2.01766,0.01380)--(0.34205,-0.64942)
+    (0.67526,0.35019)--(2.01766,0.01380);
+  \draw[hinge,line width=.34pt,dash pattern=on 1.25pt off 1pt] (0.34205,-0.64942)--(0.34205,1.68302)
+    (0.34205,1.68302)--(0.67526,0.35019)
+    (0.67526,0.35019)--(0.34205,-0.64942)
+    (-0.67135,-0.64942)--(-0.34268,-0.70420)
+    (0.34205,1.68302)--(-0.67135,-0.64942)
+    (0.34205,-0.64942)--(-0.67135,-0.64942)
+    (0.34205,-0.64942)--(-0.34268,-0.70420);
+ \end{scope}
+ \node at (5.12,6.28) {III. Long prefix};
+ \begin{scope}[shift={(5.12,4)}]
+  \path[fill=cap!27] (0.84750,0.24812)--(1.40398,-1.60683)--(-1.37844,1.36109)--cycle;
+  \path[fill=fan!39] (-1.57189,0.98264)--(-1.38663,0.79691)--(0.28022,-1.24566)--(-1.94619,-1.61381)--cycle;
+  \path[fill=cap!7] (1.40398,-1.60683)--(0.84750,0.24812)--(1.04120,1.36355)--cycle;
+  \path[fill=cap!7] (0.84750,0.24812)--(-1.37844,1.36109)--(1.03477,1.36465)--cycle;
+  \path[fill=cap!7] (-1.56080,1.74500)--(1.03477,1.36465)--(-1.37844,1.36109)--cycle;
+  \path[fill=cap!7] (-1.37844,1.36109)--(1.40398,-1.60683)--(-1.57189,0.98264)--cycle;
+  \path[fill=cap!7] (-1.38663,0.79691)--(-1.57189,0.98264)--(1.40398,-1.60683)--cycle;
+  \path[fill=cap!7] (0.54420,-0.99818)--(-1.38663,0.79691)--(1.40398,-1.60683)--cycle;
+  \path[fill=strip!57] (-1.58528,-1.74500)--(0.54420,-0.99818)--(1.40398,-1.60683)--cycle;
+  \begin{scope}\clip (-1.58528,-1.74500)--(0.54420,-0.99818)--(1.40398,-1.60683)--cycle;
+   \path[fill=guide!77] (-1.57189,0.98264)--(-1.38663,0.79691)--(0.28022,-1.24566)--(-1.94619,-1.61381)--cycle;\end{scope}
+  \draw[poly,line width=.41pt] (-1.94619,-1.61381)--(-1.57189,0.98264)
+    (-1.38663,0.79691)--(0.28022,-1.24566)
+    (0.28022,-1.24566)--(-1.94619,-1.61381)
+    (1.04120,1.36355)--(1.40398,-1.60683)
+    (0.84750,0.24812)--(1.04120,1.36355)
+    (1.03477,1.36465)--(0.84750,0.24812)
+    (-1.37844,1.36109)--(-1.56080,1.74500)
+    (-1.56080,1.74500)--(1.03477,1.36465)
+    (-1.57189,0.98264)--(-1.37844,1.36109)
+    (0.54420,-0.99818)--(-1.38663,0.79691)
+    (1.40398,-1.60683)--(-1.58528,-1.74500)
+    (-1.58528,-1.74500)--(0.54420,-0.99818);
+  \draw[hinge,line width=.34pt,dash pattern=on 1.25pt off 1pt] (-1.37844,1.36109)--(0.84750,0.24812)
+    (0.84750,0.24812)--(1.40398,-1.60683)
+    (1.40398,-1.60683)--(-1.37844,1.36109)
+    (-1.57189,0.98264)--(-1.38663,0.79691)
+    (-1.37844,1.36109)--(1.03477,1.36465)
+    (1.40398,-1.60683)--(-1.57189,0.98264)
+    (1.40398,-1.60683)--(-1.38663,0.79691)
+    (1.40398,-1.60683)--(0.54420,-0.99818);
+  \filldraw[fill=guide,draw=white,line width=.45pt] (0.10552,-1.23584) circle[radius=1.8pt];
+ \end{scope}
+ \begin{scope}[shift={(5.12,0)}]
+  \path[fill=cap!27] (0.84750,0.24812)--(1.40398,-1.60683)--(-1.37844,1.36109)--cycle;
+  \path[fill=fan!39] (-1.57189,0.98264)--(-1.38663,0.79691)--(0.28022,-1.24566)--(-1.94619,-1.61381)--cycle;
+  \path[fill=cap!7] (1.40398,-1.60683)--(0.84750,0.24812)--(1.04120,1.36355)--cycle;
+  \path[fill=cap!7] (0.84750,0.24812)--(-1.37844,1.36109)--(1.03477,1.36465)--cycle;
+  \path[fill=cap!7] (-1.56080,1.74500)--(1.03477,1.36465)--(-1.37844,1.36109)--cycle;
+  \path[fill=cap!7] (-1.37844,1.36109)--(1.40398,-1.60683)--(-1.57189,0.98264)--cycle;
+  \path[fill=cap!7] (-1.38663,0.79691)--(-1.57189,0.98264)--(1.40398,-1.60683)--cycle;
+  \path[fill=cap!7] (0.54420,-0.99818)--(-1.38663,0.79691)--(1.40398,-1.60683)--cycle;
+  \path[fill=strip!57] (1.04120,1.36355)--(1.94619,-0.70368)--(1.40398,-1.60683)--cycle;
+  \draw[poly,line width=.41pt] (-1.94619,-1.61381)--(-1.57189,0.98264)
+    (-1.38663,0.79691)--(0.28022,-1.24566)
+    (0.28022,-1.24566)--(-1.94619,-1.61381)
+    (0.84750,0.24812)--(1.04120,1.36355)
+    (1.03477,1.36465)--(0.84750,0.24812)
+    (-1.37844,1.36109)--(-1.56080,1.74500)
+    (-1.56080,1.74500)--(1.03477,1.36465)
+    (-1.57189,0.98264)--(-1.37844,1.36109)
+    (1.40398,-1.60683)--(0.54420,-0.99818)
+    (0.54420,-0.99818)--(-1.38663,0.79691)
+    (1.04120,1.36355)--(1.94619,-0.70368)
+    (1.94619,-0.70368)--(1.40398,-1.60683);
+  \draw[hinge,line width=.34pt,dash pattern=on 1.25pt off 1pt] (-1.37844,1.36109)--(0.84750,0.24812)
+    (0.84750,0.24812)--(1.40398,-1.60683)
+    (1.40398,-1.60683)--(-1.37844,1.36109)
+    (-1.57189,0.98264)--(-1.38663,0.79691)
+    (1.04120,1.36355)--(1.40398,-1.60683)
+    (-1.37844,1.36109)--(1.03477,1.36465)
+    (1.40398,-1.60683)--(-1.57189,0.98264)
+    (1.40398,-1.60683)--(-1.38663,0.79691);
+ \end{scope}
+\end{tikzpicture}
+\caption{The three changes above cause overlaps (top).
+The dots mark the certified points. The rule in
+Section~\ref{sec:choose} gives the nets
+below. Within each column the base (blue) stays fixed. The lid
+is green, and the triangle involved in the overlap is orange.}
+\label{fig:variants}
+\end{figure}
+
+\section{Starting from spatial vertices}\label{app:vertices}
+Suppose we are given an unordered list of the $N$ vertices in
+$\mathbb R^3$, without the two planes. All pairs of suitable planes
+can be found in $O(N)$ time. For each pair, planar convex hulls
+then give the two lists for the construction in $O(N\log N)$ time.
+We count arithmetic operations and comparisons.
+
+\paragraph{Finding the planes.}
+Take four affinely independent vertices $p_0,p_1,p_2,p_3$. One scan
+suffices, adding a point whenever it increases the affine span.
+For each nonzero $(\epsilon_1,\epsilon_2,\epsilon_3)\in\{0,1\}^3$ solve
+\[
+                  n\cdot(p_i-p_0)=\epsilon_i,\qquad i=1,2,3.
+\]
+Keep the pair of planes $n\cdot(p-p_0)=0,1$ precisely when every
+vertex passes this binary test. Indeed any suitable pair has a unique
+affine height function taking value zero on the plane through $p_0$
+and one on the other plane. It must be one of the seven tested.
+
+\paragraph{Rational computation.}
+For a rational normal $n\ne0$ at levels $c<d$, choose a nonzero
+rational $u\perp n$ and put $v=n\times u$, $D=n\cdot n$. Send $p$ to
+\[
+           (x,y)=(p\cdot u,\,p\cdot v/D).
+\]
+On either plane the squared length in the metric $x^2+D y^2$ is the
+original squared length multiplied by $u\cdot u$. Both planes have
+the same chart, with points on common normal lines identified.
+Use the corresponding inner product throughout. The positive
+quarter-turn on rays is $(x,y)\mapsto(-Dy,x)$, up to positive scale.
+The determinant test keeps its sign. Thus all choices still use only
+rational arithmetic. The original squared height is $(d-c)^2/D$.
+
+For example the six points
+\[
+  (2,0,0),\ (0,3,0),\ (0,0,6),\ (6,0,0),\ (0,9,0),\ (0,0,18)
+\]
+give normal $(3,2,1)$ at levels $6,18$, with squared height $72/7$.
+The program \texttt{unfold\_vertices.py} returns the cuts as pairs
+of original input indices.
+
+\paragraph{How many pairs?}
+The sharp upper bounds, including point and segment sections, are
+\[
+\begin{array}{c|rrrrrr}
+ N&4&5&6&7&8&\ge9\\ \hline
+ \text{plane pairs}&7&5&4&3&3&1
+\end{array}
+\]
+Two independent directions put the vertices on four lines, with
+at most two extreme points per line. This proves the last column.
+For the others let $S$ consist of the accepted normals in the
+binary test together with $0$. If $\dim\operatorname{span}S\le2$,
+at most four binary triples occur, since at most two of the
+coordinates determine the triple on this subspace. Otherwise apply
+the binary scalar product theorem of Kupavskii and Weltge~\cite{kw}
+to $S$ and the vertices translated by $-p_0$. Both sets span and all
+cross scalar products are binary, so $N|S|\le(3+1)2^3=32$.
+Subtracting the zero normal gives the bounds.
+A tetrahedron allows all seven assignments. For a square pyramid
+either separate the apex or use opposite base edges, with either
+choice for the apex. A regular octahedron has four pairs of opposite
+faces. A cube, with or without one vertex, allows all three coordinate
+directions. For $N\ge9$ take a pyramid.
+
+\section{Other embedded petal nets}\label{app:other-petal}
+Take any \emph{embedded} petal net. It keeps all base edges
+and one lid edge, and only points identified along hinges coincide.
+The connection and splits can be arbitrary.
+
+Use the petal structure of Section~\ref{tall:sec:directions}.
+At the root take the fan carrying the lid as forward, or
+choose either if the lid is on the root. In Step~3 roll as many
+times as necessary to reach the face carrying the lid.
+
+\begin{proposition}\label{prop:more}
+This order gives the motion of Theorem~\ref{thm:bloom} if either
+\begin{enumerate}
+\item every fan flattened inward has normal span at most $Q$, or
+\item throughout those inward rotations every moving point except
+the pivot stays strictly above the table.
+\end{enumerate}
+In particular, every embedded petal net blooms if all interior
+angles of the base are at least $Q$, or if the height is at least
+the lid perimeter.
+\end{proposition}
+\begin{proof}
+In the first case the preceding argument applies verbatim. Use
+the last event of each inward fan as its far comparison direction. In the
+second case the two-fan estimate above the table still works, since
+$0\le x\le C<\pi$. Indeed the lifted angles satisfy
+$-Q<\omega-x<C+Q-x<3Q$, so $u>0$ implies $|\omega-x|<Q$.
+The table can meet a moving fan only at its pivot. The proofs for
+the rolls and the lid use only the embedded final position.
+
+The gaps are the exterior angles of the base, giving the first
+special case. For the second, start at the attached rib tip of
+the moving patch in~\eqref{eq:dev}, with $u=H_x\ge h$. Its upper
+chain has length less than the perimeter, since its normals span
+less than $\pi$. So all upper vertices have $u>0$. In fact it
+suffices that each inward fan has total upper edge length less than $h$.
+\end{proof}
+
+\paragraph{An exact test using at most two positions per fan.}
+For the second condition let $F(x)$ be the angle of the last
+developed rib relative to $n_x$ in~\eqref{eq:dev}. During step $i$,
+with $a$ the upper endpoint of the rotating hinge in footprint
+coordinates, write $\phi_j$ for the angle at $b$ of triangle $j$.
+Then
+\[
+ F(x)=\arcsin\frac{a\cdot t_x}{\sqrt{|a|^2+h^2}}+
+       \sum_{j=i}^k\phi_j,\qquad
+ F'(x)=\frac{p(x)}{H_x}\qquad(\alpha_{i-1}<x<\alpha_i).
+\]
+At events the arcsine gains the angle dropped from the sum,
+so $F$ is continuous. The rib angles increase from a value in
+$(-Q,Q)$ to $F(x)<3Q$. Thus we need exactly $F(x)<Q$ everywhere.
+
+With $b$ at the origin, $p(x)>0$ means $a'\cdot n_x<0$ for every
+$a'\in A$. These strict inequalities hold simultaneously on at
+most one interval of $[0,C]$, since $C<\pi$. Thus test $F$ at
+zero and at the right endpoint of that interval, if present.
+At $C$ the test is automatic. At an interior endpoint the supporting
+line of $A$ passes through $b$. At either test position it suffices
+to check that the last rib tip has $u>0$, so sums of radicals
+suffice on rational input with rational $h^2$.
+
+\paragraph{Why check the second position?}
+At $h=2$ take $B=((1,-3),(4,-1),(0,0))$ and
+$A=((-8,-5),(-1,-4),(-7,-1))$. Flatten $A_2$ onto $B_1$.
+The two ribs have dot product $65$ and cross product of length
+$\sqrt{797}$. Thus the free tip starts above the table and finishes
+above it ($65\sqrt{189}>27\sqrt{797}$, using normal $(1,4)$).
+At the intervening common support normal $(-1,7)$ it dips below
+($65\sqrt{200}<50\sqrt{797}$). At $h=3$ the tip just touches
+the plane there, since $70\sqrt{450}=50\sqrt{882}$.
+\section{Sharpness of the diameter coefficient}\label{tall:sec:limit}
+A triangular base and a lid close to its opposite vertex yield a
+whole interval of counterexamples. The perimeter term in a height
+bound can be made arbitrarily small.
+
+\begin{proposition}\label{tall:prop:sharp}
+For any fixed $0<h<c_*$ take
+\[
+ B=\big((\sqrt3/2,-1/2),(\sqrt3/2,1/2),(0,0)\big),\qquad
+ A=\big((s,0),(2s,-s^2),(3s,0)\big).
+\]
+For all sufficiently small $s>0$ the petal choice of
+Section~\ref{tall:sec:example} overlaps. Here $D=1$ and $\Delta=2\pi/3$.
+\end{proposition}
+\begin{proof}
+The lid lies strictly inside the equilateral base for small $s$.
+The normals of $A_0,A_1,A_2$ have angles
+$-Q-\arctan s,-Q+\arctan s,Q$, respectively. They give the
+same supporting vertices and order as in Section~\ref{tall:sec:example}.
+Continue to use the letters of Figure~\ref{tall:fig:overlap} with $e=0$.
+Then $p=(-H,-1/2)$ and $q=(-H,1/2)$ with
+$H=\sqrt{h^2+(\sqrt3/2-3s)^2}$.
+
+Put $R=\sqrt{1+h^2}$ and
+\[
+           g=\arcsin\frac{1}{2R}+\arcsin\frac{\sqrt3}{2R}.
+\]
+The angles $\gamma$ of $A_0,A_1,A_2$ tend to $g,g,-g$ respectively.
+Indeed the rib angles at the native tip tend to
+$\pm\arcsin(1/(2R))$, and the tilts on the two adjacent upper
+faces tend to $\mp\arcsin(\sqrt3/(2R))$ in~\eqref{tall:eq:tilt}.
+The remaining turn tends to zero by~\eqref{tall:eq:contract}.
+Both formulas are independent of the height hypothesis.
+As in Lemma~\ref{tall:lem:half}, $\pi/4<g<Q$.
+
+Write $\gamma_{A_i}$ for the developed angle of $A_i$,
+$\ell=s\sqrt{1+s^2}$ and $\delta=2\arctan s$.
+The reflection placing the lid gives
+\begin{align*}
+ x&=-\ell t_{\gamma_{A_1}},\qquad
+ z=x+\ell t_{\gamma_{A_0}-\delta}\\
+  &=2\ell\sin\left(\frac{\gamma_{A_1}-\gamma_{A_0}+\delta}{2}\right)
+       n_{(\gamma_{A_1}+\gamma_{A_0}-\delta)/2}.
+\end{align*}
+The scalar multiplying the normal is positive by~\eqref{tall:eq:contract}
+and is $o(s)$. Thus the direction of $z$ tends to $g$, strictly
+between the limiting direction $Q-g$ of $v=2s t_{\gamma_{A_2}}$
+and the obtuse limiting direction of $q$. In particular $z$
+lies strictly inside $(e,v,q)$ for small $s$. To see this,
+truncate $eq$ at distance $s$ and rescale by $1/s$. The triangle
+has a nondegenerate limit and $z/s$ approaches its origin strictly
+inside the limiting angular sector. Since $z$ is a lid corner,
+the interiors overlap.
+\end{proof}
+
+The right side of~\eqref{tall:eq:old} tends to $3/\pi$.
+Thus every $h\in(3/\pi,c_*)$ gives violations for small enough $s$.
+Any bound of the form~\eqref{tall:eq:new} with $c_*$ replaced by $c$
+must have $c\ge c_*\simeq1.492$.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small,text=ink,line join=round]
+ \foreach \x/\g/\t/\hh in
+   {0/58.466/159.295/1,4.8/45/163.833/c_*,9.6/35.707/167.079/2}{
+   \begin{scope}[shift={(\x,0)},scale=1.31]
+    \path[poly,fill=strip!30] (0,0)--({90-\g}:2)--(\t:1)--cycle;
+    \node[right=1pt] at ({90-\g}:2) {$v/s$};
+    \node[above left=-2pt] at (\t:1) {$\widehat q$};
+    \node[below left=-1pt] at (0,0) {$e$};
+    \draw[hit,ray,line width=1pt] (0,0)--(\g:1.30);
+    \node at (.25,-.56) {$h=\hh$};
+   \end{scope}
+ }
+\end{tikzpicture}
+\caption{Limiting triangles after truncating $eq$ and rescaling.
+Red shows the limiting direction of $z$, which approaches the tip
+even after rescaling. At $h=c_*$ this direction agrees with that of
+$v$. The argument for overlap uses the strict angle on the left.}
+\end{figure}
+
+\section{Critical height of the counterexample}\label{tall:sec:transition}
+Return to $B,A$ of Section~\ref{tall:sec:example}, varying $h$ and keeping
+$B$ as base. There are eighteen petal choices. The two successive
+upper triangles $A_0,A_1$ can be split three ways, $A_2$ can go to
+either side, and the lid has three possible hinges.
+
+\begin{proposition}\label{tall:prop:transition}
+There is a unique $h_0$ with
+\[
+                 420.0415924923<h_0<420.0415924924
+\]
+at which $z$ of Figure~\ref{tall:fig:overlap} lies on the open edge $ev$.
+The indicated choice overlaps for every $0<h<h_0$ and gives an
+embedded disk for every $h>h_0$. At $h_0$ the only extra contact
+is $z$. All seventeen other choices embed for every $h\ge375$.
+\end{proposition}
+\begin{proof}
+Measure the three developed normal angles $\gamma_{A_i}$ on the
+petal of $B_0$ with all three upper triangles attached.
+Since the lid is strictly nested, $p>0$. By~\eqref{tall:eq:contract}
+the angle function decreases strictly in the normal angle, and
+each nonzero value moves strictly toward zero as $h$ increases.
+Put $\beta=\arctan(1/4)$. The original upper normals have angles
+$-Q-\beta,-Q+\beta,Q$. Just as in Proposition~\ref{tall:prop:sharp},
+\[
+ \psi=\ang z=\tfrac12(\gamma_{A_0}+\gamma_{A_1})-\beta,\qquad
+ \nu=\ang v=Q+\gamma_{A_2}.
+\]
+Here $e=0$ and $0<|z|<2\sqrt{17}\sin\beta=2$ by contraction
+and strict decrease in the normal angle. Thus $\psi$ decreases
+strictly from $Q-\beta$ to $-\beta$, while $\nu$ increases strictly
+from $0$ to $Q$. The limits follow from $p/H_x\to1$ at zero
+height and $p/H_x\to0$ at infinity.
+
+The equality $\psi=\nu$ defines $h_0$. The signs of $\det(v,z)$
+at the displayed bounds are respectively positive and negative,
+checked by exact radicals in \texttt{verify\_tall\_petals.py}.
+The limiting directions and monotonicity make these signs conclusive.
+For $\psi>\nu$ we have $\nu<\psi<Q<\ang q$, with $q$ the
+developed $b_1$. The distance from $e$ to the line $vq$ is
+\[
+           \frac{8\sqrt{h^2+180^2}}{\sqrt{h^2+180^2+308^2}}>4 .
+\]
+Hence $z$ lies strictly inside $(e,v,q)$.
+
+\paragraph{Checking all other pairs.}
+For $h\ge375$, the distinct-petal argument in Section~\ref{tall:sec:sep}
+applies since $\Delta>2.06$ by $\cos(2.06)\ge\cos 2-0.06>-0.49$
+and $2D+3P<769$. The rib angles of each petal have spread less than
+$Q/2$. Indeed the increases total at most $P/h$, and the possible
+drop across $B_0$ is at most $2\arctan(180/\sqrt{375^2+300^2})$.
+Across either other bottom face it is at most
+$\arctan(360/375)+\arctan(2/375)$ since one rib goes from $b_2$
+to $a_0$. Both bounds are below $Q/2$.
+
+Since $|\tau|<Q/2$, all rib-to-normal differences within a petal
+are below $Q$ and all developed normal differences below $3Q/2$.
+Every developed normal differs from its own bottom normal by less
+than $Q$. Indeed from a fan's pivot the initial rib differs by less
+than $Q/2$, and the rib angles increase while $\gamma$ decreases in
+forward order. Thus the lateral proof of Section~\ref{tall:sec:sep} applies,
+as does the lid argument for any comparison on one side of the
+bottom normal or with the bottom face itself.
+
+Only $B_0$ has upper triangles on opposite sides. Looking from
+$A_2$ toward either other edge, or from $A_1$ toward $A_2$,
+the first actual edge after the hinge is at least $\pi-\beta>3Q/2$
+away. The correction sum is empty and the lid minimum is just the
+hinge endpoint. This leaves only $A_0$ toward $A_2$, requiring the
+entire choice in Figure~\ref{tall:fig:overlap}. Both $x$ and $y-x$ point
+in $(-Q,0)$, so $x,y$ are strictly below the line $ev$.
+For $\psi\le\nu$ the same is true of $z$, except for equality at $h_0$.
+\end{proof}
+
+\section{Nearly parallel base edges}\label{tall:sec:small}
+The dependence on the least turn $\Delta$ in~\eqref{tall:eq:new}
+can be improved. Set $D_A=\operatorname{diam} A$.
+\begin{theorem}\label{tall:thm:small}
+Every petal choice embeds and opens as in Theorem~\ref{tall:thm:bound} if
+\begin{equation}\label{tall:eq:small}
+                 h\ge\max\{7D,\,2D+D_A/\Delta\}.
+\end{equation}
+For any fixed limiting ratio $0<D_A/D\le1$, the coefficient of
+$D_A/\Delta$ is asymptotically best possible as $\Delta\to0$.
+\end{theorem}
+
+\paragraph{Separating two petals.}
+Write $d=D/h\le1/7$. We have $P\le\pi D_A$ by integrating
+the projected boundary variation, twice the width, over a half-turn.
+Thus $P/h<0.7$ and $h>P$. These and the bound on $d$ suffice for
+all the previous arguments except the separation of distinct petals.
+
+Take two bottom faces at normal angles $0,\delta$ with
+$\Delta\le\delta\le\pi$, putting the one with the lid first if
+necessary by reflection. For each petal let $L_i$ be the total length
+of its upper edges and put $\eta_i=(D+L_i+D_i)/h$, where $D_i=D_A$
+if this petal carries the lid and zero otherwise.
+As in Section~\ref{tall:sec:sep}, off-base directions from suitable
+base-edge points deviate from the corresponding normal by less than
+$\eta_i<Q$. If $\delta\ge\eta_0+\eta_\delta$, choose
+\[
+ m\in[\eta_0,\delta-\eta_\delta]\cap[\delta-Q,Q].
+\]
+Along $t_m$ the two base edges project in order, since every base
+edge in between advances weakly. Each off-base point of the first petal projects
+below some point of its base edge, and conversely for the second.
+This proves separation.
+
+\paragraph{The close pair.}
+Now $\delta<\eta_0+\eta_\delta\le(3+\pi)d$, since $L_0+L_\delta\le P$.
+Choose angles $c\le c'$ in the open intervals exposing the first
+and last cut ribs between
+the two faces, equal for one cut. Let $z_0,z_\delta$ be the developed
+upper ends of these ribs on the first and second petal respectively.
+Join them by a path $Z(s)$ indexed by the normal angle $0\le s\le\delta$.
+\begin{itemize}
+\item From $c$ to $c'$ follow the native tips
+$E(s)=a+(H_s+p(s))n_s$ for $a$ supporting $A$ at $s$.
+At upper events traverse the supporting edge along $t_s$.
+Between events direct differentiation gives
+$E'=(1+p/H_s)J(E-b)$ with $b$ supporting $B$ at $s$.
+\item From $0$ to $c$ join $z_0$ to $E(c)$ on the circle about the
+first fan pivot $b$ with angular speed $1+p/H_s$. Indeed the native
+angle of $E(s)-b$ is $s+\tau_r(s)$ on each intervening rib,
+with exactly this derivative. Its jumps are the triangle angles
+at the pivot. Development from zero keeps all the jumps and removes
+the continuous turns. Restoring just those turns gives the indicated
+circle arc. Likewise join $E(c')$ to $z_\delta$ about the last pivot.
+\end{itemize}
+On each smooth piece $Z-b$ has length at least $h$ and angle in
+$[-d,\delta+d]$. This is immediate on native pieces by~\eqref{tall:eq:tilt}. The first
+arc begins at least at $-d$ since the fan jumps are positive, and
+ends at a native direction. The last arc ends at most at $\delta+d$
+by the reverse argument.
+
+Take $\theta$ to be that last rib direction at $z_\delta$.
+All jumps in the path have nonnegative projection on $t_\theta$,
+and the smooth velocity in this direction is at least
+$(h-D)\cos(\delta+2d)$ since $1+p/H_s\ge1-d$. Therefore
+\begin{equation}\label{tall:eq:proj}
+        (z_\delta-z_0)\cdot t_\theta
+             \ge(h-D)\delta\cos(\delta+2d)> D_A .
+\end{equation}
+
+For the strict inequality when $\delta\le2d$, use
+\[
+ (h-D)\cos(4d)\ge(h-D)(1-8d^2)> h-2D
+\]
+since $8d(1-d)\le48/49$. Now apply~\eqref{tall:eq:small}.
+Otherwise $2<r=\delta/d<7$. The function $r\cos((r+2)/7)$
+is concave on $[2,7]$ and exceeds $3/2$ at both endpoints.
+Thus $(h-D)\delta\cos(\delta+2d)\ge D(1-d)r\cos((r+2)/7)>D$.
+
+Every upper edge in both petals advances along $t_\theta$. Indeed
+each developed angle differs from its own bottom normal by at most
+$\pi d$ by~\eqref{tall:eq:contract}, so its difference from $\theta$
+is at most $\delta+d+\pi d\le(4+2\pi)/7<Q$.
+Thus $z_0$ gives the largest upper projection in the first petal,
+and $z_\delta$ the smallest in the second. The latter projects
+exactly onto its own pivot. The base edges and those between also
+advance strictly. Hence the line through $z_\delta$ parallel to
+$n_\theta$ separates the lateral faces, with the first petal strictly
+on its side off the base. By~\eqref{tall:eq:proj} the whole lid stays
+strictly on that side, since each point is within $D_A$ of a hinge
+endpoint. This proves the upper bound.
+
+\paragraph{The matching obstruction.}
+Fix $0<\kappa<L<r\le1$ and put $q=1+L-r$. For $s>0$ small take
+\begin{align*}
+ B&=((0,-1),(0,0),(-s^2,s)),\qquad h=\kappa/s,\\
+ A&=((0,-1),(0,-q),(-Ls^2,r-1)).
+\end{align*}
+Here $A\subset B$ since $L<r/(1+s)$. The least base turn
+is $\delta=\arctan s$ at $b_1=0$. We have $D\to1$, $D_A\to r$ and
+$h\Delta\to\kappa$. Keep the lid on the trapezoid at normal zero,
+and put $A_1$ on $B_1$ at normal $\delta$.
+Indeed $A_1$ has normal $\ve=\arctan(s^2)\in(0,\delta)$.
+The remaining upper triangle may go on either adjacent bottom face.
+
+\paragraph{Where the free rib meets the lid.}
+In the original base frame the trapezoid and lid meet at $X=h$.
+The native tip of $B_1$ is $e=a_2+(H_\delta+p(\delta))n_\delta$,
+where $p(\delta)=(q-L)s+O(s^2)$. On $[\ve,\delta]$ we have
+$p=O(s)$, so the developed normal angle $\gamma$ of $A_1$ differs
+from $\delta$ by $O(s^3)$ by~\eqref{tall:eq:contract}. Thus the free tip is
+\[
+ z=e-L\sqrt{1+s^4}\,t_\gamma
+      =\big(h+(q-\kappa/2)s+O(s^2),\ -q+\kappa+O(s^2)\big).
+\]
+In coordinates $((X-h)/s^2,Y)$ the lid is exactly the triangle
+$((0,-1),(0,-q),(L,r-1))$. Choose
+\[
+                \kappa<\mu<L(1-q+\kappa)/r ,
+\]
+possible since $(1-q)(L-\kappa)>0$.
+The free rib $[0,z]$ crosses $X=h+\mu s^2$ at a point tending in
+the new coordinates to $(\mu,-q+\kappa)$, strictly inside the lid.
+This gives interior overlap for small $s$.
+
+Even strict nesting with triangular lateral faces is possible.
+For each fixed $s$ perturb $a_0,a_1$ arbitrarily little into the
+interior of $B$, with $a_0$ farther left than $a_1$. This splits
+the trapezoid at $b_0a_1$. Keep that new hinge and the lid on $A_0$.
+The developments converge to the indicated one so strict overlap
+persists. Taking the perturbations to zero and $\kappa$ arbitrarily
+close to $r$ proves sharpness in Theorem~\ref{tall:thm:small}.
+\hfill$\square$
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{orourke}
+J.~O'Rourke.
+\href{https://arxiv.org/abs/1205.2048}{Unfolding prismatoids as convex
+patches: Counterexamples and positive results}.
+arXiv:1205.2048, 2012.
+\bibitem{bdm}
+V.~Bian, E.~D.~Demaine and R.~Madhukara.
+\href{https://erikdemaine.org/papers/Prismatoids_CCCG2021/paper.pdf}{Edge-unfolding prismatoids:
+Tall or rectangular base}. CCCG, 2021.
+\bibitem{radons}
+M.~Radons.
+\href{https://doi.org/10.1016/j.comgeo.2023.102033}{Edge-unfolding
+nested prismatoids}. \emph{Computational Geometry}, 116:102033, 2024.
+\bibitem{kw}
+A.~Kupavskii and S.~Weltge.
+\href{https://arxiv.org/abs/2008.07153}{Binary scalar products}.
+arXiv:2008.07153, 2020.
+\bibitem{bloom} E.~D.~Demaine, M.~L.~Demaine, V.~Hart, J.~Iacono,
+S.~Langerman and J.~O'Rourke.
+\href{https://erikdemaine.org/papers/Blooming_GC/}{Continuous blooming
+of convex polyhedra}. \emph{Graphs and Combinatorics} 27, 363--376, 2011.
+\bibitem{eppstein} D.~Eppstein.
+\href{https://11011110.github.io/blog/2025/02/24/blooming-caterpillars.html}{Blooming caterpillars}.
+February 24, 2025.
+\end{thebibliography}
+\endgroup
+\end{document}

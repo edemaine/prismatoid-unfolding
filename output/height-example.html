@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does the lid clear the triangle?</title>
+<style>
+:root {
+ color-scheme: light dark;
+ --ink:var(--foreground,#233a50); --rule:var(--border,#c6d2de); --sheet:var(--card,#f7f9fb);
+ --mutedText:color-mix(in srgb,var(--ink) 76%,var(--sheet));
+ --lid:#90d2c3; --side:#d6e3ef; --target:#f4c188; --edge:#344960;
+ --hit:#b22950; --safe:#096950; --dot:#a3214a; --chartLine:#356289;
+ --marker:#a22469; --mono:var(--font-mono,ui-monospace,Consolas,monospace);
+}
+@media(prefers-color-scheme:dark) {
+ :root {--ink:var(--foreground,#e2ebf7);--rule:var(--border,#465872);--sheet:var(--card,#1a2735);
+ --lid:#216659;--side:#2c4460;--target:#794d20;--edge:#cfdeed;--hit:#be365b;
+ --safe:#60d8ad;--dot:#ff99ad;--chartLine:#88b6e4;--marker:#ff9bdb}
+}
+*{box-sizing:border-box}
+body{max-width:880px;margin:0 auto;font:14px/1.43 var(--font-sans,system-ui,sans-serif);color:var(--ink)}
+main{margin:12px 0}
+header,.set,.quick,.key,figcaption,.metric{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,figcaption,.metric{justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid var(--rule)}
+header b{font-size:16px;font-weight:620}
+p{margin:10px 0}
+strong{font-weight:620}
+input,button{font:inherit;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:inherit}
+button{cursor:pointer;padding:6px 10px;min-height:32px}
+button:hover,button:focus-visible{border-color:var(--ink)}
+button[aria-pressed=true]{border-color:var(--chartLine);background:color-mix(in srgb,var(--chartLine) 13%,var(--sheet))}
+input[type=number]{font-family:var(--mono);width:168px;padding:5px}
+input[type=range]{min-width:90px;flex:1;accent-color:var(--chartLine);border:0;margin:0}
+.set{margin:14px 0 8px}
+.quick{font-size:13px;gap:6px;margin-bottom:14px}
+.frames{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:var(--radius,12px);background:var(--sheet);overflow:hidden}
+figure{margin:0;min-width:0;padding:12px}
+figure+figure{border-left:1px solid var(--rule)}
+figcaption{font-size:13px;font-weight:600;margin:0 0 6px 2px}
+figcaption span,.value{font:12px var(--mono);color:var(--mutedText)}
+svg{display:block;width:100%;overflow:hidden}
+.face{height:260px}
+#curve{height:112px;touch-action:pan-y;cursor:crosshair}
+svg text{fill:var(--ink);font:12px var(--mono);text-anchor:middle;dominant-baseline:middle}
+.face text{font-size:14px}
+line,polygon,polyline,path,circle{stroke-linejoin:round;stroke-linecap:round}
+.key{justify-content:center;color:var(--mutedText);gap:8px 16px;margin:9px 0 13px;font-size:12px}
+.key i{display:inline-block;width:12px;height:10px;margin-right:5px;border-radius:2px}
+.metric{border-top:1px solid var(--rule);padding-top:12px}
+#status{font-weight:620}
+small,details{color:var(--mutedText);font-size:12px}
+summary{font-size:13px;font-weight:620;cursor:pointer;margin:8px 0}
+code{font:12px/1.6 var(--mono);white-space:normal}
+@media(max-width:530px){
+ .frames{grid-template-columns:1fr}
+ figure+figure{border-left:0;border-top:1px solid var(--rule)}
+ .face{height:222px}
+ .quick{display:grid;grid-template-columns:1fr 1fr}
+ input[type=number]{width:146px;font-size:12px}
+ header{gap:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>The lid and its neighboring triangle</b><span id="status" aria-live="polite"></span></header>
+<p>One petal carries the lid <strong>A</strong> and the triangle <strong>A₂</strong>. Move the height slider to watch the lid corner <i>z</i> cross the edge <i>ev</i>. The other 17 choices work throughout this range.</p>
+<div class="set">
+<label for="h">Height</label><input id="h" type="number" min="375" max="550" value="400" step="any">
+<input aria-label="Height" id="slide" type="range" min="375" max="550" value="400" step="0.01">
+</div>
+<div class="quick" id="options">
+<button>Published bound</button><button>Example · 400</button>
+<button>Contact · 420.04159…</button><button>New bound</button>
+</div>
+<div class="frames">
+<figure><figcaption>Near the tip of B₀ <span>e = (0, 0)</span></figcaption>
+<svg class="face" id="petal" role="img" aria-label="Developed triangles near the tip of the bottom face, with the lid hinged along xy."></svg></figure>
+<figure><figcaption>At the lid corner <span id="zoom"></span></figcaption>
+<svg class="face" id="corner" role="img" aria-label="Magnification of the area where the lid meets the edge of A2."></svg></figure>
+</div>
+<div class="key"><span><i style="background:var(--lid)"></i>Lid A</span><span><i style="background:var(--target)"></i>Triangle A₂</span><span><i style="background:var(--hit)"></i>Overlap</span><span><i style="border-top:2px dashed var(--marker);height:4px"></i>Lid hinge</span></div>
+<div class="metric"><strong>Signed distance from z to line ev, by height</strong><span id="measure" class="value"></span></div>
+<svg id="curve" role="img" aria-label="Signed distance versus height. The lid moves clear at approximately 420.04159249. Positive values mean overlap."></svg>
+<small>Positive values mean overlap. The zero is between 420.0415924923 and 420.0415924924 by exact arithmetic. This display uses floating point.</small>
+<details><summary>Footprints and retained hinges</summary>
+<p><code>B = ((310, −180), (310, 180), (0, 0))<br>A = ((2, 0), (6, −1), (10, 0))</code></p>
+<p>Keep the three bottom edges, B₀–A₁–A₀–A and B₀–A₂. Each side face is named after the starting vertex of its cap edge, numbered from zero. The origin is the developed tip at (310 + √(h² + 300²), 0). At height 400, the point w = (0.96, 0.73) lies strictly inside both faces in these translated coordinates.</p>
+<p>For this solid the published bound is about 381.227. The new general bound is about 536.961. The threshold for this particular choice is smaller. See Figure 1 and Proposition 6 of <i>The height needed for every petal unfolding</i>.</p></details>
+</main>
+<script>
+"use strict";
+const plus=([x,y],[u,v])=>[x+u,y+v], sub=([x,y],[u,v])=>[x-u,y-v];
+const scale=([x,y],k)=>[x*k,y*k], cross=([x,y],[u,v])=>x*v-y*u;
+function turn([x,y],a,b,d){return [(a*x-b*y)/d,(a*y+b*x)/d]}
+function place(h){
+  const H=Math.hypot(h,300), p=[-H,-180], q=[-H,180], e=[0,0], D=122400+h*h;
+  const x=turn(p,-1020,Math.sqrt(17*D-1020**2),D);
+  const v=turn(q,-2400,-Math.sqrt(64*D-2400**2),D);
+  const u=turn(sub(p,x),-1395,Math.sqrt(17*(D+2057)-1395**2),D+2057);
+  const y=plus(x,u), z=plus(x,turn(u,-15,8,17));
+  const gap=cross(v,z)/8;
+  return {p,q,e,x,y,z,v,gap};
+}
+const $=id=>document.getElementById(id);
+const ring="var(--edge)", paper="var(--sheet)", dot="var(--dot)", mark="var(--marker)";
+const choices=[(720+1.5*Math.PI*(8+2*Math.sqrt(17)))/Math.acos(-637/1285),400,
+               420.0415924923753,360*Math.sqrt(1+Math.sqrt(1.5))];
+const buttons=Array.from($("options").children);
+function frame(svg){
+  const w=svg.clientWidth,h=svg.clientHeight;
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  svg.replaceChildren();
+  function el(type,attrs,value){
+    const node=document.createElementNS("http://www.w3.org/2000/svg",type);
+    for(let [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+    if(value!==undefined)node.textContent=value;
+    svg.append(node);
+    return node;
+  }
+  const points=arr=>arr.map(p=>p.join(",")).join(" ");
+  function line(a,b,c=ring,width=1.3,dash=""){
+    el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,"stroke-width":width,"stroke-dasharray":dash||"none"});
+  }
+  function label(p,s,anchor="middle",bg=null){
+    el("text",{x:p[0],y:p[1],style:"text-anchor:"+anchor+(bg?";stroke:"+bg+";stroke-width:3px;paint-order:stroke":"")},s);
+  }
+  function circle(p,r,c,b="none"){el("circle",{cx:p[0],cy:p[1],r,fill:c,stroke:b,"stroke-width":1.4})}
+  return {w,h,line,label,circle,el,points};
+}
+function drawPetal(d,detail){
+  const {w,h,line,label,circle,el,points}=frame(detail?$("corner"):$("petal"));
+  const {e,p,q,x,y,z,v,gap}=d;
+  const normal=[-v[1]/8,v[0]/8], foot=sub(z,scale(normal,gap));
+  const center=detail?scale(plus(z,foot),.5):[2.45,-.1];
+  const full=Math.min(h/13.6,w/11.6);
+  const unit=detail?Math.min(w,h)/Math.max(.015,4.4*Math.abs(gap)):full;
+  const to=([a,b])=>[w/2+(a-center[0])*unit,h/2-(b-center[1])*unit];
+  function face(ps,c){el("polygon",{points:points(ps.map(to)),fill:c,stroke:"none"})}
+  function edge(a,b,c,width,dash){line(to(a),to(b),c,width,dash)}
+  function key(k,s,u,v,bg=null){label(plus(to(k),[u,v]),s,"middle",bg)}
+  if(!detail){
+    face([p,e,q],"var(--side)");face([p,x,e],"var(--side)");face([p,y,x],"var(--side)");
+    edge(e,q,ring,1,"4 4");edge(e,p,ring,1,"4 4");edge(x,p,ring,1,"4 4");edge(x,e);edge(p,y);
+  }
+  face([e,q,v],"var(--target)");
+  face([x,y,z],"var(--lid)");
+  if(gap>1e-10){
+    function cut(a){
+      const t=8*gap/(8*gap-cross(v,a));
+      return plus(z,scale(sub(a,z),t));
+    }
+    face([z,cut(y),cut(x)],"var(--hit)");
+  }
+  edge(v,q); edge(e,v); edge(z,x); edge(z,y);edge(x,y,mark,2,"5 3");
+  circle(to(z),3,dot,ring);
+  if(detail){
+    $("zoom").textContent=(unit/full).toFixed(1)+"×";
+    if(Math.abs(gap)>1e-10){
+      edge(z,foot,ring,1.1,"3 3");circle(to(foot),2.3,paper,ring);
+    }
+    key(z,"z",gap<0?16:-14,-12);
+    if(Math.abs(height-400)<1e-9){
+      const w0=[.96,.73];circle(to(w0),2.9,ring,paper);key(w0,"w",-19,9);
+    }
+    line([13,h-15],[13+unit*bar(unit),h-15],paper,5);
+    line([13,h-15],[13+unit*bar(unit),h-15],ring,2);
+    label([13,h-30],bar(unit).toString(),"start",paper);
+  } else {
+    key(z,"z",-8,-15);key(e,"e",-14,0,paper);key(v,"v",11,0);
+    key(x,"x",0,14);key(y,"y",11,0);key([2.3,4.1],"A₂",0,0);
+    key([-.72,-1.83],"A₁",0,0);key([.83,-4.91],"A₀",0,0);
+    key(scale(plus(plus(x,y),z),1/3),"A",0,0,"var(--lid)");
+    const u=to(z);el("circle",{cx:u[0],cy:u[1],r:9,stroke:dot,"stroke-width":1.4,fill:"none"});
+  }
+}
+function bar(unit){
+  let s=10**Math.floor(Math.log10(70/unit));
+  if(unit*s<13)s*=5;else if(unit*s<30)s*=2;
+  return +s.toPrecision(2);
+}
+function plot(d){
+  const {w,h,line,label,circle,el,points}=frame($("curve"));
+  const left=52,right=w-21;
+  const X=v=>left+(v-375)*(right-left)/175,Y=s=>8+(.2-s)*(h-35)/.7;
+  const base=Y(0);
+  for(const g of [.15,0,-.4]){
+    line([left,Y(g)],[right,Y(g)],g?"var(--rule)":"var(--mutedText)",1,g?"3 4":"");
+    label([left-8,Y(g)],!g?"0":g>0?"+0.15":"−0.40","end");
+  }
+  for(const v of [375,420,475,550]) label([X(v),h-12],v.toString());
+  for(const v of [choices[0],choices[2],choices[3]])line([X(v),5],[X(v),h-29],"var(--mutedText)",1,"3 4");
+  function draw(lo,hi,c){
+    let ps=[[X(lo),base]];
+    for(let i=0;i<=100;i++){
+      let u=lo+(hi-lo)*(i/100);
+      ps.push([X(u),Y(place(u).gap)]);
+    }
+    ps.push([X(hi),base]);
+    el("polygon",{points:points(ps),fill:c,"fill-opacity":.13});
+    el("polyline",{points:points(ps.slice(1,-1)),fill:"none",stroke:c,"stroke-width":2});
+  }
+  draw(375,choices[2],dot);draw(choices[2],550,"var(--safe)");
+  line([X(height),4],[X(height),h-26],"var(--ink)",1.2);
+  circle([X(height),Y(d.gap)],4.3,"var(--ink)",paper);
+}
+let height=400;
+function setHeight(v,editor=false){
+  if(!Number.isFinite(v)||v<375||v>550)return;
+  height=v;
+  const d=place(v), contact=height===choices[2];
+  const state=contact?"Point contact":Math.abs(d.gap)<1e-14?"Near contact":d.gap>0?"Interior overlap":"Clear";
+  $("status").textContent=state; $("status").style.color=contact?"var(--ink)":d.gap>0?dot:"var(--safe)";
+  $("measure").textContent=contact?"≈ 0":(d.gap>0?"+":"−")+Math.abs(d.gap).toPrecision(6);
+  if(!editor)$("h").value=String(+v.toFixed(10));
+  $("slide").value=v;
+  buttons.forEach((b,i)=>b.setAttribute("aria-pressed",choices[i]===height));
+  drawPetal(d,false);drawPetal(d,true);plot(d);
+}
+buttons.forEach((b,i)=>b.onclick=()=>setHeight(choices[i]));
+$("h").oninput=e=>setHeight(e.target.valueAsNumber,true);
+$("h").onchange=()=>setHeight(height);
+$("slide").oninput=e=>setHeight(e.target.valueAsNumber);
+$("curve").onclick=e=>{
+ const rect=$("curve").getBoundingClientRect();
+ setHeight(Math.min(550,Math.max(375,Math.round((375+175*(e.clientX-rect.left-52)/(rect.width-73))*100)/100)));
+};
+window.addEventListener("resize",()=>setHeight(height));
+setHeight(height);
+</script>
+</body>
+</html>
+

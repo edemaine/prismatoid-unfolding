@@ -1,0 +1,458 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=.94in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Moving the neighboring base triangles}\\[4pt]
+{\large A clearance theorem and an obstruction for longer prismatoid bridges}\\[5pt]
+Research note, December 11, 2026
+\end{center}
+
+A longer bridge can cross the very next triangle left hinged to the
+base. This can happen in both directions from the unique minimizing
+edge, even for disjoint, symmetric footprints with all corners obtuse.
+Changing the attachments of the upper triangles alone cannot fix
+this overlap.
+
+There is a constructive repair. Keep following the band across the
+obstructing face, and cut at a bottom face where the enlarged strip
+can be separated from the untouched petals. Theorem~\ref{t:arbitrary-gate}
+gives such a separation using two angular inequalities at the cut.
+A particularly simple version works for all heights. It gives
+one all-height tree for the counterexample and one for the disjoint
+nonagons of the \href{curvature-and-petals.pdf}{previous note}.
+There are examples requiring arbitrarily many consecutive releases
+even though the cap-to-cap bridge has just three lateral faces.
+
+Let the prismatoid have upper footprint $A$, bottom footprint $B$
+and height $h>0$. We treat distinct cap-edge normals, so the lateral
+faces are triangles. A net has disjoint face interiors. Sweep the
+outward normals $n_\theta=(\cos\theta,\sin\theta)$ counterclockwise,
+with $t_\theta=Jn_\theta$ the forward tangent. An event gives one
+cap-edge triangle, the gaps expose the lateral edges (ribs).
+The two cap-edge chains of a lateral strip are its rails.
+Write $s_C(n)=\max_{x\in C}x\cdot n$ and $g=s_A-s_B$.
+The \emph{native} placement of a bottom triangle is its development
+across its own bottom edge, keeping $B$ in its original plane.
+If the top vertex there is $a$, its developed tip is
+$a+(\sqrt{h^2+g^2}-g)n_\theta$.
+
+\section{Why the neighboring triangle must sometimes move}
+Index the following counterclockwise vertex lists from zero. An
+indexed face $B_i$ or $A_i$ stands on the edge from vertex $i$ to
+the next vertex of that cap. Take
+\begin{align*}
+ B={}&((0,-1),(0,1),(-6,20),(-9,28),(-18,27),\\[-2pt]
+     &\hspace{8mm}(-18,-27),(-9,-28),(-6,-20)),\\
+ A={}&((-22,0),(-23,3),(-33,29),(-36,30),(-40,27),\\[-2pt]
+     &\hspace{8mm}(-43,0),(-40,-27),(-36,-30),(-33,-29),(-23,-3)).
+\end{align*}
+The footprints are disjoint. Their corners are strictly obtuse.
+The edge $B_0$ uniquely minimizes the combined list of $g$ at bottom
+normals and $-g$ at top normals, with value $-22$. These assertions
+are also checked in the companion certificate using integer dot
+products. In the forward direction the first four faces are
+$B_0,B_1,A_0,B_2$. Retain the bridge $B$--$B_0$--$B_1$--$A_0$--$A$.
+Its first bottom edge has outward normal $(1,0)$. The active
+endpoint is $(0,1)$, and $((-22,0)-(0,1))\cdot(0,1)=-1$,
+the favorable sign for the longer walk. The reverse walk is its
+mirror image.
+
+\begin{theorem}\label{t:obstruction}
+For this bridge, keeping $B_2$ on its own bottom edge produces
+interior overlap between $B_1$ and $B_2$ for $0<h\le8$.
+The reverse bridge forces the same release at $B_6$.
+\end{theorem}
+\begin{proof}
+The obstruction is visible by elementary reflections at $h=0$.
+The two triangles in the limiting development, in original base
+coordinates, have vertices
+\begin{align*}
+ B_1 &: (0,1),\ (6,20),\ (22,0),\\
+ B_2 &: (-6,20),\ (-9,28),\ (1313/73,1341/73).
+\end{align*}
+For $B_1$, the original two bottom triangles reflect together in
+$x=0$. For $B_2$, reflect $(-23,3)$ in its own edge line, with
+normal $(8,3)$. The point $w=(6,39/2)$ is strictly inside both
+triangles. With inward signs, the three edge determinants at $w$ are
+$(3,8,413)$ for $B_1$ and $(189/2,6200/73,1105/146)$ for $B_2$.
+This strict overlap persists for positive heights near zero.
+The two placements relative to $B$ are fixed by the displayed hinges,
+independently of every other cut.
+
+For the stated range, \texttt{certificates/verify\_moved\_petals.py}
+encloses these six determinants by outward-rounded interval
+arithmetic in $h^2$. They certify the same $w$ throughout the
+range. Reflection in the $x$ axis proves the other direction.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,line join=round,line cap=round]
+\foreach \shift/\repaired in {0/0,8.7/1}{
+  \begin{scope}[shift={(\shift,0)},x=.159cm,y=.159cm]
+  \coordinate (a) at (22.023,0);
+  \coordinate (b) at (0,1);
+  \coordinate (p) at (5.994,20.002);
+  \coordinate (c) at (23.022,3);
+  \draw[fill=teal!17,draw=teal!70!black] (a)--(b)--(p)--cycle;
+  \draw[fill=black!8,draw=black!70] (p)--(a)--(c)--cycle;
+  \ifnum\repaired=0
+    \coordinate (v) at (-6,20);
+    \coordinate (u) at (-9,28);
+    \coordinate (e) at (18.008,18.378);
+    \draw[fill=orange!13,draw=orange!80!black] (v)--(u)--(e)--cycle;
+    \begin{scope}
+       \clip (a)--(b)--(p)--cycle;
+       \fill[purple!80] (v)--(u)--(e)--cycle;
+    \end{scope}
+    \draw[very thick] (v)--(u);
+    \draw[black,densely dashed] (4.7,18.6) rectangle (7.3,20.4);
+    \node at (-1,22.3) {$B_2$};
+    \node at (9,7.5) {$B_1$};
+    \node[below] at (6,-1) {Native neighbor};
+  \else
+    \draw[fill=orange!13,draw=orange!80!black]
+       (p)--(8.991,28.003)--(c)--cycle;
+    \draw[very thick] (p)--(c);
+    \node at (12.5,18.5) {$B_2$};
+    \node at (9,7.5) {$B_1$};
+    \node[below] at (11,-1) {Reattached neighbor};
+  \fi
+  \end{scope}
+}
+\begin{scope}[shift={(5.75,2.42)},x=1cm,y=1cm]
+  \begin{scope}
+    \clip (-1.3,-.9) rectangle (1.3,.9);
+    \begin{scope}[shift={(-6,-19.5)}]
+      \path[fill=teal!17,draw=teal!70!black]
+        (22.023,0)--(0,1)--(5.994,20.002)--cycle;
+      \path[fill=orange!13,draw=orange!80!black]
+        (-6,20)--(-9,28)--(18.008,18.378)--cycle;
+      \begin{scope}
+        \clip (22.023,0)--(0,1)--(5.994,20.002)--cycle;
+        \fill[purple!65] (-6,20)--(-9,28)--(18.008,18.378)--cycle;
+      \end{scope}
+    \end{scope}
+    \fill (0,0) circle[radius=1.2pt];
+    \node[above left,inner sep=2pt] at (0,0) {$w$};
+  \end{scope}
+  \draw[black!65] (-1.3,-.9) rectangle (1.3,.9);
+  \node[below] at (0,-.98) {Overlap detail};
+\end{scope}
+\end{tikzpicture}
+\caption{The same bridge at $h=1$. The point $w$ lies in the
+overlap of the two colored triangles on the left. Transferring the
+bottom triangle $B_2$ to the gray triangle $A_0$ gives the placement
+on the right. Heavy segments mark the old and new hinges of $B_2$.}
+\end{figure}
+
+\section{A local repair that preserves both cap hinges}
+Let the bottom hinge have normal zero. As in the previous note, the
+developed heading in the original bottom plane has angular parameter
+\[
+    \psi(x)=\int_0^x\frac{g(v)}{\sqrt{h^2+g(v)^2}}\,dv,\qquad
+                 |\psi'(x)|<1 .
+\]
+Here $t_{\psi(x)}$ is the developed forward direction at event $x$.
+For example, on a gap with fixed support vertices the upward rib has
+tangential component $g'$ and normal component $\sqrt{h^2+g^2}$ in
+the developed frame. Differentiating its fixed absolute direction
+gives this heading law, with the sign reversed in a reflected frame.
+
+\begin{lemma}\label{l:local}
+Let $\eta$ be the first top normal on the chosen walk, with
+$0<\eta\le\pi/2$ and $\psi(\eta)\le0$. Extend the strip across
+\emph{every} intermediate rib, keeping the lid on the face at $\eta$.
+If the last included normal is at most $\eta+\pi/2$, the enlarged
+strip and both caps form an embedded patch with the original cap hinges.
+\end{lemma}
+\begin{proof}
+Use the reflected band frame of the finite strip lemma in the
+\href{curvature-and-petals.pdf}{previous note, Lemma~2}. Put the
+forward direction of the upper hinge at $\eta$ horizontal.
+Every actual rail edge has positive horizontal component by strict
+bearing contraction, since its normal lies within $\pi/2$ of $\eta$.
+The first bottom edge has bearing $\psi(\eta)\le0$ in this frame
+and the first upper edge has bearing zero. Thus the first-edge
+choices in that lemma give exactly the required hinges. In detail,
+the two rails extend to ordered graphs over the horizontal axis.
+On the lower cap the forward clockwise boundary after its hinge has
+bearing $\beta-\Theta$ at cumulative turn $\Theta$, with
+$\beta=\psi(\eta)\le0$. Up to its rightmost vertex the corresponding
+rail gains at least as much $x$ and $y$, by contraction. The upper
+cap satisfies the reflected comparison. The two caps therefore
+occupy the two exterior sides of the strip.
+\end{proof}
+In particular, if the last bottom face before $\eta$ and the next
+bottom face after $\eta$ have normal gap at most $\pi/2$, the latter
+can always be released from $B$ and joined to the strip. All upper
+triangles between them can move with it. Clearance of the remaining
+native petals depends on where this strip ends.
+
+\section{Releasing further petals up to a separating rib}
+\label{s:arbitrary-gate}
+Continue the strip past its intended lid hinge if its next native
+bottom triangle would obstruct the development. The strip may now
+include both kinds of lateral face in any order. We give a test at
+the first bottom triangle which is to remain in its native position.
+
+Use counterclockwise normals $n_\theta$, $t_\theta=Jn_\theta$ and the
+original base plane. Keep the bottom-edge face at normal zero on its
+bottom hinge. Develop successive lateral faces across all their ribs
+up to, but excluding, the bottom-edge face with normal $r$, where
+$0<r\le\pi/2$. Let $m<r$ be the last included bottom normal and $b$
+the base vertex between $m$ and $r$. Denote the native tip of the
+face at $r$ by $e_R$, and its spatial upper support vertex by $a_R$.
+Thus
+\[
+ e_R-b=H_R n_r+q t_r,\qquad H_R=\sqrt{h^2+g(r)^2},
+ \qquad q=(a_R-b)\cdot t_r .
+\]
+Write $\psi(\theta)=\int_0^\theta g/\sqrt{h^2+g^2}$ for the developed
+normal bearing from the starting bottom triangle. Set
+\[
+ \mu=\min_{0\le\theta\le r}\psi(\theta),\quad
+ \lambda=(m+\psi(m))/2,\quad
+ D=r-\psi(r),\quad \xi=r+\arctan(q/H_R).
+\]
+At $m=0$ use $\lambda=0$. The exterior of $B$ is partitioned by the
+native bottom triangles and the altitude regions at the bottom
+vertices, as in \href{https://arxiv.org/abs/1205.2048}{O'Rourke's altitude partition}.
+The boundary at a retained triangle consists of its side rib from
+the base vertex to the native tip, followed by the outward ray
+from that tip parallel to the base-edge normal.
+
+\begin{theorem}\label{t:arbitrary-gate}
+If $\xi\ge\lambda$ and $\xi-D\le\mu+\pi/2$, the entire moved strip
+lies in the closure of the union of the native bottom triangles
+from zero through $m$ and their intervening and terminal altitude
+regions. Thus it clears the unconsumed native bottom triangles and
+any petals placed in the interiors of the other altitude regions.
+This assertion permits further upper and lower faces after the
+selected lid hinge.
+\end{theorem}
+\begin{proof}
+The last real rib of the moved strip has endpoints $p,z$, in order
+from bottom to top. Comparing the native bottom chain with its
+developed copy gives
+\[
+ p-b=\sum_{0<\theta_j\le m}\ell_j(t_{\psi(\theta_j)}-t_{\theta_j}).
+\]
+Each nonzero summand has argument $(\theta_j+\psi(\theta_j))/2$.
+These bisector angles increase strictly from zero by bearing
+contraction. In particular $p-b$ has argument in $[0,\lambda]$
+if nonzero. To calculate the other endpoint, continue the development
+virtually across that last rib to the face at $r$. The rotation from
+its native position to this one is $\psi(r)-r=-D$, so
+\[
+           z=p+R_{-D}(e_R-b),\qquad 0<D<2r\le\pi .
+\]
+
+We have $\lambda\le\mu+\pi/2$. Indeed, if $\mu$ occurs at $s\le m$,
+contraction gives $\mu\ge-s$ and $\psi(m)-\mu\le m-s$, hence
+$\lambda-\mu\le m$. Otherwise $\mu\ge\psi(m)-(r-m)$, giving
+$\lambda-\mu\le(m-\psi(m))/2+r-m\le r$. Choose
+\[
+                      \omega=\min(\xi,\mu+\pi/2).
+\]
+All rail edges have nonnegative projection on $t_\omega$, since
+$0\le\lambda\le\omega\le\mu+\pi/2$ and
+$\psi(\theta)\le\theta\le r\le\pi/2$. Both terminal vertices satisfy
+$t_\omega\cdot(p-b)\le0$ and $t_\omega\cdot(z-b)\le0$. The first
+follows from the argument of the bottom displacement. For the
+second, $z-p$ has argument $\xi-D$, which belongs to
+$[\omega-\pi,\omega]$ by the hypotheses and $0<D<\pi$.
+Since $p,z$ are the respective last rail vertices, the whole strip
+is on the clockwise side of the oriented line through $b$ at angle
+$\omega$. Its interior therefore misses the native rib $be_R$:
+$0\le\xi-\omega<\pi$.
+
+If $\omega\le r$, the outward ray $e_R+\mathbb R_+ n_r$ is on the
+other side of this same line. If $\omega>r$, then $\xi>r$ and
+$\mu>r-\pi/2$, so $q>0$ and both rails advance in $t_r$. Also
+$t_r\cdot(p-b)\le0$ by $\lambda\le m<r$. In this frame the terminal
+top vertex satisfies
+\[
+ t_r\cdot(z-b)=t_r\cdot(p-b)+q\cos D-H_R\sin D\le q.
+\]
+Both rails everywhere have $t_r$ coordinate at most that of $e_R$,
+and their faces therefore miss the open right altitude ray in their
+interiors. This proves clearance of the whole right boundary arc.
+
+At the initial end, the native initial rib is an actual edge of the
+embedded strip. Indeed all rails advance along $t_0$ by contraction
+and $r\le\pi/2$. The graph lemma for a finite strip, extended by the
+parallel end-face rays, puts the whole strip between its two rails
+in this frame. At the $t_0$ coordinate of the initial tip $e_0$
+the outer rail has $n_0$ coordinate $n_0\cdot e_0$. Thus its outward
+altitude ray also misses the strip interior. The base cap clears the
+strip by the central-hinge lemma: each actual bearing is strictly
+within $\pi/2$ of the initial hinge. These two boundary arcs and the
+consumed base-edge chain bound the chosen union of cells in the
+exterior of $B$. The connected interior of the developed strip meets
+its initial native triangle and cannot leave that union.
+\end{proof}
+
+In particular, if $g\le0$ on the entire arc, $\psi(r)=\mu$ makes the
+second gate inequality automatic. If also $q\ge0$, then
+$\xi\ge r>m\ge\lambda$, so both tests pass at every height. This
+permits walking beyond an obstructing native triangle and releasing
+all the intervening faces until a favorable gate occurs.
+
+For a height-free test when the sign varies, put $S=|\{\theta\in[0,r]:g(\theta)>0\}|$ and
+$G=|g(r)|$. Sufficient footprint-only bounds are
+\[
+  \arctan(q/H_R)\ge -(r-m),\qquad
+  \arctan(q/H_R)\le\pi/2-S
+  \qquad\text{for all }h>0.
+\]
+They can be checked at $h\downarrow0$ for the restrictive sign of
+$q$: use $\arctan(q/G)$, interpreted by limits when $G=0$ (take zero
+if $q=0$). Indeed the lower bound gives $\xi\ge m$ and the upper
+bound uses $\psi(r)-\mu\le S$. 
+
+For a complete net, suppose zero minimizes $g$ on the bottom normals
+and the first encountered top edge has normal $\eta\in(0,r)$ with
+$\psi(\eta)\le0$. Attach the lid there. Every rail direction of the
+moved strip is within $\pi/2$ of its hinge by contraction; hence the
+lid also clears the whole strip by the central-hinge lemma. The bottom
+and lid are separated by the native supporting level through $e_0$:
+the normal cone at the top vertex there contains $\eta+\psi(\eta)$,
+as in \href{curvature-and-petals.pdf}{Theorem~9 of the previous note}. Assume the remaining altitude
+fans satisfy the endpoint angle hypotheses of the lid and altitude
+lemmas in the preceding note. Split those fans by the usual two
+semicircles from zero. All untouched bottom triangles stay below the
+support level by minimality of $g(0)$. The oblique-line lid comparison
+for the untouched upper fans applies without change: on the positive
+semicircle their roots now come after $\eta$; on the opposite
+semicircle the reflected parameter $-(\eta+\psi(\eta))$ is negative.
+The selected cells have disjoint interiors from these remaining
+petals by Theorem~\ref{t:arbitrary-gate}. Together the retained
+hinges connect every face in a tree.
+
+\section{A separating direction between two true face normals}
+The endpoint $r$ of the separation test can also be a direction inside
+an open event gap. Use this when its bottom support vertex is $b$,
+the retained strip ends immediately before that gap, and the next
+event is a bottom triangle. Truncate $b$ by a new bottom edge with
+normal $n_r$, at support value $s_B(n_r)-\epsilon$. For all
+sufficiently small $\epsilon>0$ the original two incident bottom edges
+remain and the new one sits between them. The top support vertex at
+$r$ remains $a_R$. The artificial bottom triangle stays on its own
+edge. No other triangle is hinged to it: its earlier upper neighbors
+are in the moved strip and its following gap is empty of upper events.
+
+It suffices for the hypotheses of the preceding theorem and the
+cap comparisons to persist for small $\epsilon$. In particular,
+strict $g<0$ on the compact swept interval and $q>0$ at $r$ persist.
+Truncation only increases $g$, leaving the minimizing root unchanged
+if its support is untouched and the new root has larger value.
+In the limit the new triangle collapses to a rib. Deleting this
+leaf leaves a connected tree of the original faces on full original
+edges. Their placements converge by rigid development. Strict
+interior overlap of two positive-area faces at the limit would persist
+under small perturbation, so the limiting tree is a genuine net.
+This argument fixes $h>0$ arbitrarily; all the prescribed hinges
+are independent of $h$.
+
+In particular a sign change can locate a separating direction without
+computing a development. Suppose $g<0$ up to its first upward zero
+$\tau\le\pi/2$ after the chosen lid hinge. If this zero lies inside
+a gap whose next event is a bottom face, the virtual construction
+applies just before $\tau$. Indeed $g=(a_R-b)\cdot n_\theta$ on that
+gap, so $q=g'(\theta)>0$ near the crossing. This gives $g<0$ and
+$q>0$ at a virtual endpoint in the same gap.
+
+\paragraph{The symmetric obstruction has an all-height repair.}
+In the integer example retain the side strip
+\[
+               B_0,\ B_1,\ A_0,\ B_2,\ A_1,\ A_2
+\]
+and keep the top cap on $A_0$. Relative to the original semicircle
+assignment, the sole additional change is to hinge $B_2$ to $A_0$.
+Choose $n_r=(1,4)/\sqrt{17}$ between $A_2$ and $B_3$, so
+$r=\arctan 4<\pi/2$. Here $a_R=(-36,30)$ and $b=(-9,28)$, giving
+\[
+       g(r)=-19/\sqrt{17},\qquad q=110/\sqrt{17}>0.
+\]
+The unnormalized support gaps at $B_1,A_0,B_2,A_1,A_2$, in the
+integer outward normals obtained by rotating their edge vectors, are
+$-424,-68,-187,-614,-21$, respectively. Along a gap shorter than
+$\pi$ the support difference $g$ interpolates its endpoint values
+with positive sine weights. Hence $g<0$ throughout $[0,r]$.
+Every remaining bottom gap has width at most $\pi/2$. The separation
+theorem with this virtual endpoint proves that the repaired tree is a
+net at every height. As a check, the certificate also develops and
+separates all $190$ face pairs for a finite interval of heights.
+
+\paragraph{The disjoint nonagons from the previous note.}
+Use the root at $180^\circ$, and move the $186^\circ$ bottom
+triangle and the $195^\circ$ upper triangle with it. The next bottom
+face, at $240^\circ$, stays native. In root coordinates $m=6^\circ$,
+$\eta=15^\circ$, $r=60^\circ$. The preceding note gives $g(0)<0$
+at this root and the estimate in original coordinates
+$g(\theta)\le1.10\cos\theta+0.02\sec30^\circ-1$, which is negative
+throughout $[180^\circ,240^\circ]$. To check $q\ge0$, put
+$\delta=r-m$. Since $a_R$ is no farther than the initial top
+vertex in the $n_m$ direction,
+\[
+ q\sin\delta\ \ge\ g(r)\cos\delta-g(m)
+          \ \ge\ g(0)(\cos\delta-\cos m)\ \ge\ 0 .
+\]
+The middle bound uses minimality of $g(0)$ at bottom events and
+$g(m)\le g(0)\cos m$ from the favorable root endpoint.
+The final inequality uses $\delta\ge m$ and $g(0)<0$.
+All other bottom gaps satisfy the angle hypothesis. This proves a
+fixed all-height net; the earlier interval certificate used a
+different assignment for the faces away from the bridge.
+
+\section{An unbounded number of forced releases}
+For every $k$ there are disjoint, strictly obtuse-angled examples
+for which keeping either of the two three-face extremal bridges
+forces at least $k$ additional consecutive bottom edges on its chosen
+side to be cut. The examples admit an all-height completion.
+
+To see this, start with the symmetric integer example. At $h=0$ the
+midpoint of the native rib from $b_2=(-6,20)$ to the unfolded tip of
+$B_2$ is $(875/146,2801/146)$, strictly inside the moved $B_1$.
+The certificate proves this strict containment also at $h=1$ (indeed
+throughout $0\le h\le4$). Replace the bottom edge of $B_2$ by a
+shallow outward convex chain with $k$ short subedges clustered near
+$b_2$ and a final subedge reaching its old far endpoint; reflect
+the construction on the opposite side. One explicit construction
+displaces the subdivision point at fraction $t$ of the old edge by
+$\epsilon t(1-t)$ along the outward unit normal, keeping both original
+endpoints. Choose the cluster short, and then choose $\epsilon$ small.
+All new outward normals approach the old one and still expose $a_1$.
+The $k$ native rib midpoints at the near ends of the short subedges
+remain strictly inside $B_1$ by continuity. A point of a rib in the
+interior of $B_1$ implies interior overlap with its positive-area
+triangle. The margins can be taken uniform on $0\le h\le4$ by
+compactness. Thus every one of those $k$ hinges must be released
+for $0<h\le4$, regardless of the other attachments. The reflected
+chain does the same on the reverse walk.
+
+For these refinements $B_0$ and its bridge faces persist. The
+separating direction $(1,4)/\sqrt{17}$ and its support points persist
+for small $\epsilon$, as do the strict negative gaps, strict minimum
+at the root, and the angle conditions on the remaining fans. Absorb
+the entire refined $B_2$ fan into the strip. The same endpoint proof
+therefore gives a net at every height. The number of needed releases
+on the obstructed side is unbounded even among bridges that can be
+completed.
+
+\paragraph{Remaining question.}
+The proof gives a way to stop extending a bridge when its final rib
+and altitude ray separate it from the untouched petals. The existence
+of a suitable stopping direction or a different completion for every
+pair of nonnested footprints remains open.
+\end{document}

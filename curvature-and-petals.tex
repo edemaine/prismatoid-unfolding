@@ -1,0 +1,804 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=.94in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\per}{per}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Choosing cap hinges on a prismatoid}\\[4pt]
+{\large Band nets from curvature and petal nets from edge normals}\\[5pt]
+Research note, December 11, 2026
+\end{center}
+
+Let $P$ be the convex hull of two convex polygons in parallel planes
+at distance $h>0$. Write $A$ for the top footprint and $B$ for the
+bottom footprint, both in their original horizontal positions.
+At each vertex $v$ let $\kappa_v$ be $2\pi$ minus the sum of the
+incident face angles. Put $K_A=\sum_{v\in A}\kappa_v$ and
+$K_B=\sum_{v\in B}\kappa_v$. A net uses true polyhedral edges
+and has disjoint face interiors.
+
+\begin{theorem}\label{t:main}
+If $K_A,K_B\ge\pi$, the prismatoid has a net obtained by cutting
+one lateral edge and retaining one hinge to each cap.
+\end{theorem}
+
+The criterion permits arbitrary footprints, including disjoint ones,
+and includes equality. Its proof gives a choice of the seam and both
+hinges. A second construction uses a two-triangle bridge, retains
+every edge of the selected base, and works with one tree at
+\emph{all} positive heights (Theorem~\ref{t:petal}). For instance,
+suppose all cap interior angles are at least $90^\circ$. If the
+distinct edge normals in circular order form runs of length at most
+two from the same cap, the construction always succeeds.
+This includes a pair of arbitrarily rotated rectangles. The more
+general test allows any number of top edges in an individual bottom
+gap, as in Figure~\ref{f:finite}.
+
+The general existence question for the original finite polygons
+remains open. The results here concern the whole closed prismatoid.
+O'Rourke's \href{https://arxiv.org/abs/1205.2048}{topless petal theorem}
+unfolds an arbitrary prismatoid with one cap removed.
+\href{https://arxiv.org/abs/2106.14262}{Bian, Demaine and Madhukara}
+give, among other cases, a petal net for sufficiently tall prismatoids.
+\href{https://doi.org/10.1016/j.comgeo.2023.102033}{Radons} treats
+nested footprints. For smooth surfaces,
+\href{https://arxiv.org/abs/cs/0407063}{Benbernou, Cahn and O'Rourke}
+prove a volcano unfolding using a continuum of ribs.
+
+\section{Choosing the cap hinges on a finite strip}
+Sweep the outward horizontal unit normal $n(\theta)=(\cos\theta,\sin\theta)$
+once around the footprints. An \emph{event} is an edge normal of either
+cap. A common normal gives one lateral trapezoid, otherwise the face
+is a triangle. Two consecutive events bound an open gap exposing a
+single lateral edge, or \emph{rib}. Let $s_C(n)=\max_{x\in C}x\cdot n$
+and set $g=s_A-s_B$. In a development, orient the bottom and top
+chains of cap edges (the rails) in sweep order, with the strip to
+the left of the bottom rail and to the right of the top rail.
+For a lift $\phi$ of the developed forward heading,
+\begin{equation}\label{e:turn}
+  \phi'(\theta)=-\frac{g(\theta)}{\sqrt{h^2+g(\theta)^2}},
+  \qquad |\phi'|<1 .
+\end{equation}
+Indeed, for fixed support vertices $a,b$ on a gap, $r=a-b$ has
+components $g=r\cdot n$, $g'=r\cdot Jn$ where $J$ is positive
+quarter-turn. The angle of the fixed developed rib relative to $\phi$
+is $\arccos(g'/\sqrt{h^2+|r|^2})$. Differentiation using $g''=-g$
+gives \eqref{e:turn}. At an event both ribs have the tangential
+components prescribed by the support vertices and equal positive
+normal component $\sqrt{h^2+g^2}$ relative to the cap edge. This
+matches headings through a triangle or a true trapezoid.
+
+\begin{lemma}\label{l:capping}
+In a consecutive strip of at most one lap, suppose the developed
+forward headings of all actual rail edges lie in one open semicircle.
+If the strip includes an edge of each cap, it admits a hinge for each
+entire cap, with disjoint interiors for all faces.
+\end{lemma}
+\begin{proof}
+Choose horizontal so every actual heading lies in $(-\pi/2,\pi/2)$.
+Successive event gaps are shorter than $\pi$, since every vertex of a
+convex polygon has exterior turn less than $\pi$. Thus \eqref{e:turn}
+uses the same lift as these bearings. Extend each rail at each end
+parallel to the heading of its end face, adding a semi-infinite
+parallelogram. Both extended rails are graphs. They bound an embedded
+strip with the bottom graph below the top graph. Indeed parameterize
+the two rails by $b(s),a(s)$, linearly face by face and holding the
+absent rail constant in a triangle. For fixed $0<u<1$,
+$X=(1-u)b+ua$ has strictly increasing $x$ covering $\mathbb R$.
+At fixed $x$ its height increases with $u$ since the derivative on each
+face is $\det(X_s,X_u)/(X_s)_x>0$. At a vertical rib the slice runs
+upward along the rib. Continuity gives the asserted order.
+
+For the bottom cap, choose the first bottom edge if its bearing is
+nonpositive, or the last if its bearing is nonnegative. Otherwise
+there is a pair of successive bottom edges with bearings
+$\beta\ge0\ge\beta'$; choose the first of this pair. Use reversed
+signs for the top. We check the bottom independently on the right and
+left of its hinge. In the base frame just chosen, its rigid boundary
+turns clockwise. To handle the left branch, reflect the horizontal
+coordinate and traverse backwards. This negates the hinge bearing
+and preserves the clockwise-turn convention.
+
+First consider a branch whose starting hinge bearing is $\beta\le0$.
+For a subsequent edge at cumulative native turn $\Theta$, its rigid
+bearing is $\theta=\beta-\Theta$ and its developed bearing satisfies
+$|\psi|\le-\beta+\Theta$ by \eqref{e:turn}. Compare up to the first
+rightmost vertex, while $-\pi/2\le\theta\le0$. At every partial edge
+the rail gains at least the native $x$ and $y$ components. Since the
+native upper boundary is nonincreasing there, the rail stays above it
+at the same abscissa. After passing the extreme abscissa the rail
+continues to the right.
+
+For a crossing hinge the forward branch starts with $\beta\ge0$.
+If $\Delta$ is the native turn to the next bottom edge,
+$\beta+|\beta'|\le\Delta$. Every following edge at $\Theta\ge\Delta$
+therefore satisfies
+\[
+       |\psi|\le |\beta'|+\Theta-\Delta\le\Theta-\beta .
+\]
+The comparison starts at the hinge endpoint and works as above. The
+backward branch has favorable initial bearing $-\beta\le0$.
+
+If a branch is truncated, consider the next native edge. If it goes
+vertically or back to the left, the extremal abscissa has already
+been reached. Otherwise let its bearing be $\theta_{\rm next}$.
+The end-face event occurs no later than this next native event.
+Equation~\eqref{e:turn} bounds its bearing $\gamma$ from below by
+$\theta_{\rm next}$, starting at the hinge (or at $\beta'$ on the
+crossing branch). The terminal ray is at least as steep as the next
+native edge. Its starting point componentwise dominates the native
+vertex, and the remaining upper boundary is concave and nonincreasing.
+This also treats a branch with no real edge beyond the hinge:
+the ray starts at the hinge endpoint itself, so the slope bound and
+concavity suffice even if the next native slope is positive. The
+bottom cap lies below its extended rail. Reflection in the horizontal
+axis gives the upper cap above its extended rail. The two exterior
+regions have disjoint interiors.
+\end{proof}
+
+\section{Choosing the seam}
+Write $\Omega=\phi(2\pi)-\phi(0)$ and $V=\int_0^{2\pi}|\phi'|<2\pi$.
+At a bottom vertex of exterior turn $\Delta$, the band angle is
+$2\pi-\kappa_v-(\pi-\Delta)$. The forward rail turns through
+$\kappa_v-\Delta$. Summing around the rail and using total
+polyhedral curvature $4\pi$ gives
+\begin{equation}\label{e:curvature}
+       \Omega=K_B-2\pi=2\pi-K_A .
+\end{equation}
+
+\begin{lemma}\label{l:seam}
+If $|\Omega|\le\pi$, there is an event gap in which cutting the rib
+puts all actual forward headings in an open semicircle.
+\end{lemma}
+\begin{proof}
+Replace $\phi$ by $-\phi$ if necessary and write $w=|\Omega|$.
+Let $Q=(V-w)/2<\pi$ be the total negative variation. No arc of a
+single sweep can decrease $\phi$ by $\pi$. Call an oriented arc
+between two distinct events bad if its increment is at least $\pi$.
+A cut in the interior of every bad arc suffices, since no bad arc
+then occurs in the ordered list of surviving headings. If there are
+no bad arcs, choose any gap.
+
+Otherwise consider the closed complementary arcs $I$ of the bad arcs.
+If they covered the circle, take an inclusion-minimal subcover of
+size $m\ge2$. Its multiplicity is one or two away from endpoints:
+among three arcs containing the same interior point lift each to an
+interval containing a chosen lift of that point. Intervals reaching
+farthest to either side together cover the third, making it redundant.
+Since $\int_I\phi'\le w-\pi$, summing yields
+\[
+          w-Q\ \le\ \sum_I\int_I\phi'\ \le\ m(w-\pi).
+\]
+The left inequality integrates once over the circle and counts at
+worst the entire negative variation once more on its doubly covered
+part. Hence $Q\ge w+m(\pi-w)\ge\pi$, a contradiction. The complement
+of the finite union is open and contains a nonevent cut. In its
+traversal every pair of actual bearings differs by less than $\pi$.
+\end{proof}
+
+Equations~\eqref{e:turn}--\eqref{e:curvature} and
+Lemmas~\ref{l:capping}--\ref{l:seam} prove Theorem~\ref{t:main}.
+The seam can also be found directly. List the actual event bearings
+over two consecutive laps and slide a window of one lap over the list.
+Choose any window whose maximum minus minimum is less than $\pi$.
+
+\paragraph{Finite number of faces.}
+If $N$ is the number of distinct events, the same argument works for
+\[
+          |\Omega|\ \le\ \pi+\frac{\pi}{2N-3}.
+\]
+Indeed, in a minimal cover each member contains a private open gap
+between events, so $m\le N$. For $w>\pi$ failure would require
+$w-Q\le N(w-\pi)$, whereas $Q=(V-w)/2<\pi-w/2$. Combining the two
+inequalities gives $w>2(N-1)\pi/(2N-3)$. In particular the smaller
+cap curvature of an $N$-face band obstruction is strictly below
+$\pi-\pi/(2N-3)$.
+
+\begin{corollary}\label{c:halves}
+For every prismatoid a pair of antipodal nonevent normals splits its
+band into two strips each of which, considered separately, can carry
+both caps.
+\end{corollary}
+\begin{proof}
+Every open normal semicircle includes an edge of each cap because
+every exterior turn is less than $\pi$. On either half-sweep the
+heading range is less than $\pi$ by \eqref{e:turn}. Apply
+Lemma~\ref{l:capping} to each strip.
+\end{proof}
+Joining the two strips in a single development still requires control
+of their relative positions.
+
+\section{Bounds using only the footprints}
+Write $M=\|g\|_\infty=d_H(A,B)$ and $f_h(x)=x/\sqrt{h^2+x^2}$.
+Equation~\eqref{e:turn} gives $\Omega=-\int f_h(g)$. In particular
+$h\ge\sqrt3\,M$ suffices for Theorem~\ref{t:main}. The case $M=0$
+is immediate in the bounds below.
+
+\begin{corollary}\label{c:per}
+If $\per A=\per B$, then $h\ge M/6$ suffices for a full band net.
+\end{corollary}
+\begin{proof}
+Set $G=g/M$, $k=h/M$, $f(x)=x/\sqrt{k^2+x^2}$, $c=f(1)$.
+The mean of $G$ is zero by the perimeter formula $\per C=\int s_C$.
+Define $b=\max_{0\le x\le1}(f(x)-cx)/(1+x)$.
+For $-1\le x\le1$, $f(x)\le b+(b+c)x$.
+For negative $x$ this follows by oddness and $f(|x|)\ge c|x|$.
+Average this bound for $G$ and $-G$ to obtain $|\Omega|\le2\pi b$.
+For fixed $x\in[0,1]$, $f(x)-cx$ is nonincreasing in $k$:
+its derivative is $-kx((k^2+x^2)^{-3/2}-(k^2+1)^{-3/2})$.
+It suffices to show $b<1/2$ at $k=1/6$. There $1/2+c>7/5$ and,
+by differentiation,
+\[
+  \max_{x\ge0}\bigl(f(x)-(7/5)x\bigr)
+       =\bigl(1-(7/30)^{2/3}\bigr)^{3/2}
+       <(5/8)^{3/2}<1/2 .
+\]
+This gives $f(x)-cx<(1+x)/2$ as required.
+\end{proof}
+
+\begin{corollary}\label{c:width}
+If $w_A,w_B$ are the directional widths, then
+$h\ge(\sqrt3/2)\|w_A-w_B\|_\infty$ suffices at every relative
+translation. At every positive height and translation a band net
+exists if neither strict sign of $w_A-w_B$ occupies more than
+$\pi/2$ of the unoriented directions $[0,\pi)$.
+\end{corollary}
+\begin{proof}
+Put $d=g(n)+g(-n)=w_A(n)-w_B(n)$. For $d\ge0$ the sum
+$f_h(x)+f_h(d-x)$ lies between zero and $2f_h(d/2)$:
+the lower bound is odd monotonicity, and the maximum is at $d/2$
+since $f_h'$ is even and decreases with $|x|$. Reverse signs
+for $d<0$. Integrate the paired bounds on $[0,\pi)$.
+Under the height hypothesis $2 f_h(|d|/2)\le1$. For the second
+assertion its value is strictly less than two and its contribution to
+each sign occupies measure at most $\pi/2$.
+\end{proof}
+For example the angular condition holds for any polygon and a
+translated reflection or quarter-turn of it: the corresponding map
+of unoriented normals interchanges the two discrepancy signs.
+
+\begin{corollary}\label{c:far}
+For any $z\in\mathbb R^2$, if $|z|\ge2d_H(A-z,B)$ then every
+positive height admits a full band net.
+\end{corollary}
+\begin{proof}
+Write $D=d_H(A-z,B)$, $L=|z|$. Then $g=z\cdot n+e$, $|e|\le D$.
+Let $\theta$ be uniform on $[0,2\pi)$ and $T$ independent with
+symmetric density $f'_h(t)/2$. Thus $f_h(x)=\mathbb E\,
+\operatorname{sgn}(x-T)$. By monotonicity and symmetry, the absolute
+mean of $f_h(g)$ is bounded by $\mathbb E f_h(L\cos\theta+D)
+=\Pr(|L\cos\theta-T|\le D)$. Conditional on $T$ the interval for
+$L\cos\theta$ has length $2D\le L$. Its probability is at most
+$1/2$: on $[-L,L]$ the arcsine density is even and increases with
+distance from zero, so among intervals of length $L$ contained in
+the support an end interval maximizes mass. If $D=0$ the mean is
+zero directly. Hence $|\Omega|\le\pi$.
+\end{proof}
+
+\section{How to reattach the petals}
+In this section the two caps have distinct edge normals (no
+trapezoids). Attach every bottom-edge triangle to $B$. Its native
+unfolded tip at a bottom normal $n_i$ is
+\[
+     e_i=a_i+u_i n_i,\qquad
+     u_i=\sqrt{h^2+g(n_i)^2}-g(n_i)>0,
+\]
+where $a_i$ is the top support vertex. Indeed unfolding preserves
+the coordinate along the bottom edge, and its perpendicular distance
+to the tip becomes $\sqrt{h^2+g(n_i)^2}$. Use the original bottom
+plane for this construction. This frame is the reflection of the
+one used in \eqref{e:turn}, so the signed bearing derivative is now
+$g/\sqrt{h^2+g^2}$. The contraction bound is the same.
+
+Between two bottom-edge triangles, all upper-edge triangles share the
+same bottom vertex $b$. List this fan in their circular order. One
+cut from $b$ to the top rail assigns a prefix to the preceding bottom
+triangle and the complementary suffix to the following one.
+
+
+\begin{lemma}\label{l:whole-fan-altitude}
+Consider consecutive bottom normals $n_L,n_R$ separated by $\Delta$.
+Suppose neither is a top normal, and each top normal in their gap
+lies within $\pi/2$ of both ends. At their common
+bottom vertex $b$, every prefix of the upper-edge triangles can be
+assigned to the left bottom-edge triangle and the complementary suffix
+to the right one. Both portions then lie in $b$'s altitude region with
+disjoint interiors, at every positive height. All such choices may be
+made independently in different altitude regions.
+\end{lemma}
+\begin{proof}
+Set $b=0$, $n_R=(1,0)$, $t_R=(0,1)$, and $t_L=Jn_L$. The native
+tips of the left and right bottom triangles are $e_L,e_R$. Write
+$e_R=(L,q)$, where $L>0$. O'Rourke's altitude region of $b$ is
+bounded by $be_L,be_R$ and the two outward rays in directions
+$n_L,n_R$ at their respective tips
+\href{https://arxiv.org/abs/1205.2048}{(Lemma~1)}.
+Develop the entire upper fan from the left, with successive top
+vertices $p_0=e_L,\ldots,p_m$. At $b$ the triangles occupy consecutive
+counterclockwise sectors. The available exterior sector between the
+two bottom triangles has opening $\pi+\Delta-\beta_L-\beta_R$,
+where $\beta_L,\beta_R$ are their respective face angles at $b$.
+It exceeds the total upper-fan angle by exactly $\kappa_b>0$.
+If $m=0$ there is no triangle to place, so assume $m>0$.
+
+Every forward upper edge has positive projection on $t_L$. Indeed
+its normal at angle $\eta$ strictly inside the bottom gap has
+developed bearing strictly less than $\eta-\theta_L\le\pi/2$ from $t_L$ by
+\eqref{e:turn}, where $\theta_L$ denotes the angle of $n_L$.
+If $e_L\cdot t_L\le0$, the upper vertices after $e_L$ have strictly
+larger $t_L$ coordinate, and $b\cdot t_L=0$. Thus the fan misses the
+left altitude ray beyond its endpoint. In the equality case the
+segment $be_L$ lies behind that endpoint. If $e_L\cdot t_L>0$,
+measure arguments temporarily from $n_L$. The open altitude ray
+at $e_L$ has arguments strictly between zero and $\arg e_L<\pi/2$.
+The available sector starts at $\arg e_L$ and ends before
+$\Delta+\pi/2<3\pi/2$. It misses every lift of the open ray.
+
+Measure arguments henceforth from $n_R$. The available sector starts
+at $-\Delta-\pi/2+\beta_L>-3\pi/2$ and ends at
+$\arg e_R=\pi/2-\beta_R<\pi/2$. If $q<0$, the open right altitude
+ray has arguments between $\arg e_R$ and zero. Every lift misses the
+fan. At $q=0$ the fan stops strictly before angle zero and cannot
+reach its lift at $-2\pi$. It remains to check $q>0$.
+
+For an interior upper vertex, choose a
+normal $n_\alpha$ strictly between its two incident top normals. For
+the last vertex choose $\alpha=\theta_R$. In each case $n_\alpha$
+exposes the original top endpoint $a_j$. Its \emph{native} tip if the
+fan were rooted at this normal would be
+\[
+    e(\alpha)=a_j+u(\alpha)n_\alpha,\qquad
+    u(\alpha)=\sqrt{h^2+g(\alpha)^2}-g(\alpha)>0 .
+\]
+The same formula holds for $p_0=e_L$ with $\alpha=\theta_L$.
+For every such $\alpha$ we have
+\[
+                   e(\alpha)\cdot t_R\le a_j\cdot t_R
+                    \le a_m\cdot t_R=q .
+\]
+The first inequality uses $n_\alpha\cdot t_R\le0$. The second uses
+the original top chain from $a_j$ to $a_m$, every edge of which
+has nonnegative projection on $t_R$. For $p_0=e_L$ the first
+inequality is strict since $n_L\cdot t_R=-\sin\Delta<0$.
+
+The upper rays advance counterclockwise and stop short of $\arg e_R$.
+For each $j>0$,
+we have $\arg p_j<\arg e(\alpha)$ in these lifts. Indeed, replace the
+lower footprint temporarily by the triangle with vertices
+$-t_L,0,t_\alpha$. At $0$ its bottom normals are precisely
+$n_L,n_\alpha$, and the upper faces through $a_j$ form the same
+prefix. The direction of the native left rib is unchanged, as are
+all angles at $0$ in the prefix. The defect of the auxiliary vertex
+is exactly $\arg e(\alpha)-\arg p_j>0$, by the exterior-sector angle
+formula. The lift on the right is
+$\alpha-\theta_R+\pi/2-\beta_\alpha<\pi/2$, where $\beta_\alpha$
+is the auxiliary right-face angle. Both ribs have the same length.
+
+A triangle meeting the open right altitude ray must contain a
+direction $\gamma\in(0,\arg e_R)$. Only this lift is in the sector.
+The triangle's angle at $b$ is less than $\pi$, so the arguments of
+its two upper vertices exceed $-\pi$. For either vertex with
+$(p_j)_y>0$ the argument is therefore in $(0,\pi/2)$. For $j>0$,
+increasing it to $\arg e(\alpha)<\pi/2$ gives
+$(p_j)_y<e(\alpha)_y\le q$. The same strict bound at $p_0$ was
+just proved. Thus all vertices of the proposed triangle are strictly
+below the open ray at level $q$, a contradiction.
+
+The whole fan stays in the angular sector between the two bounding
+ribs and misses both altitude rays except for allowable boundary
+contacts. Thus its interior stays in the altitude region. Reflection
+proves the statement with the whole fan attached to the right.
+A prefix and the complementary suffix are subsets of these two
+placements. Their angular sectors at $b$ are separated by the defect
+$\kappa_b$, so their interiors are disjoint. The altitude regions
+themselves have disjoint interiors.
+\end{proof}
+
+\begin{theorem}\label{t:petal}
+Suppose the cap normals are distinct, and choose which cap to call
+the base. In every gap between successive base normals, assume that
+each top normal in the gap lies within $\pi/2$ of both endpoints.
+Let $0$ be an edge normal minimizing $g=s_A-s_B$ among its edge
+normals. If the next event on one side is a top normal $\eta_0$
+with $g(0)+g(\eta_0)\le0$, a fixed petal tree unfolds the whole
+prismatoid at every positive height. The bridge comprises just the
+bottom and top triangles at the specified normals. Other bottom
+gaps may contain any number of top normals.
+\end{theorem}
+\begin{proof}
+Use angular coordinate zero at the chosen base normal and orient
+the sweep toward the chosen upper edge, at $\eta_0\in(0,\pi/2]$.
+Write $n(\theta)=(\cos\theta,\sin\theta)$ and $t(\theta)=Jn(\theta)$.
+Keep every base triangle attached to the base. Within each base gap,
+attach the upper triangles with normals in $(0,\pi]$ as a fan to the
+preceding base triangle, and the triangles in $(\pi,2\pi)$ as a fan
+to the following one. Thus a gap straddling $\pi$ may be split into
+two fans. Lemma~\ref{l:whole-fan-altitude} gives an embedded topless net:
+each portion lies in the region for its base vertex, and when the
+fan is split, the two portions are separated at that vertex by its
+positive defect. Attach the lid to the edge at $\eta_0$.
+
+Let $a_0$ be the native top vertex of the base triangle at zero and
+$e_0=a_0+u_0 n(0)$ its developed tip, where at a base normal
+$\theta_i$ we write $u_i=\sqrt{h^2+g(\theta_i)^2}-g(\theta_i)$.
+Then $0<u_i\le u_0$. In the native base coordinate frame the chosen
+upper edge has developed tangent $t(\beta)$ with
+\[
+   \beta=\int_0^{\eta_0}\frac{g}{\sqrt{h^2+g^2}}\,d\theta,
+   \qquad -\eta_0<\beta\le0,
+\]
+because of the endpoint-sum condition. Indeed the two support vertices
+are fixed on this gap, so $g$ is a linear combination of sine and
+cosine. Pairing points symmetric about its midpoint $m=\eta_0/2$
+gives $g(m+x)+g(m-x)=2g(m)\cos x$. This has the sign of
+$g(0)+g(\eta_0)=2g(m)\cos m$. Odd monotonicity preserves the sign
+of a pair's sum under $v\mapsto v/\sqrt{h^2+v^2}$. Set
+$\sigma=\eta_0+\beta\in(0,\eta_0]$.
+The lid is exactly $e_0+S(A-a_0)$, where $S$ is reflection in the
+line through the origin parallel to $t(\sigma/2)$: this is the
+orientation-reversing isometry taking $a_0$ to $e_0$ and the
+native hinge direction $t(\eta_0)$ to $t(\beta)$.
+Thus $S n(\phi)=-n(\sigma-\phi)$, and the minimum support
+coordinate of the lid in direction $n(\phi)$ is
+\[
+    n(\phi)\cdot e_0-\bigl(s_A(n(\sigma-\phi))
+                               -n(\sigma-\phi)\cdot a_0\bigr).
+\]
+Both $n(\sigma)$ and $n(\sigma/2)$ support $A$ at $a_0$.
+In particular, the lid lies in $n(0)\cdot x\ge H=n(0)\cdot e_0$.
+Every base triangle lies in the opposite closed half-plane, since
+its tip is $a_i+u_i n(\theta_i)$ and its base is strictly below
+$H=s_B(n(0))+\sqrt{h^2+g(0)^2}$.
+
+Consider either semicircle in a coordinate frame where the sweep
+advances from zero to $\pi$. On the reverse semicircle reflect the
+frame in the $n(0)$ axis and traverse all upper edges backwards.
+With this convention the tangent again reads $t(\alpha)=Jn(\alpha)$
+in the new coordinates, and the parameter $\sigma$ changes sign.
+The support identities just proved still apply; on the reverse
+semicircle $-\eta_0\le\sigma<0$, and $n(\sigma),n(\sigma/2)$
+still support $A$ at $a_0$.
+
+Take any one fan in this traversal. Write $\theta\ge0$ for the
+normal of its root base triangle, $\Delta$ for the full
+base gap, and $a_i$, $e_i=a_i+u_i n(\theta)$ for its native upper
+vertex and developed tip. For an upper edge in this fan let
+$\alpha\in(\theta,\theta+\Delta)$ be its native normal and
+$t(\psi_\alpha)$ its forward developed tangent. We have
+$\alpha-\theta\le\pi/2$. Bearing contraction
+gives $|\psi_\alpha-\theta|<\alpha-\theta$ and
+$|\psi_\alpha-\psi_{\alpha'}|<|\alpha-\alpha'|$ for distinct
+edges of the same fan. In addition
+\[
+                       \alpha+\psi_\alpha\ge\sigma .
+\]
+For every root other than zero this follows from
+$\alpha+\psi_\alpha>2\theta\ge\sigma$, because on the positive
+semicircle the next root comes after $\eta_0$, and on the reverse
+semicircle $\sigma<0$. The same inequality works at root zero
+on the reverse semicircle. At root zero on the positive semicircle
+$\alpha+\psi_\alpha$ is strictly increasing by contraction, and
+equals $\sigma$ at the first upper edge $\eta_0$.
+
+We separate each triangle of this fan from the lid. Fix its index
+$j$ in forward order and put $\phi=\min(0,\psi_1,\ldots,\psi_j)$,
+where the $\psi_r$ are the successive developed upper bearings.
+If $\phi=0$, all upper edges up to $j$ have nonpositive increment
+in the $n(0)$ direction, since $0\le\psi_r<\alpha_r\le\pi$.
+The tip $e_i$ and the common base pivot lie below $H$, proving
+the claim. Otherwise let $k\le j$ attain $\phi<0$ and set
+$\rho=\sigma-\phi$. Then $\sigma<\rho\le\alpha_k$ by the
+preceding inequality. For all $r\le j$,
+\[
+          0\le\psi_r-\phi<\pi/2,
+\]
+because the native normals in the prefix lie in
+$(\theta,\theta+\pi/2]$ and their bearing differences contract.
+Thus successive developed upper vertices through edge $j$ have
+nonincreasing $n(\phi)$ coordinates. We will show that the start
+of edge $k$ already has coordinate at most the minimum of the lid.
+
+Let $a_*$ be a support vertex of $A$ at $n(\rho)$, choosing
+the starting vertex in this traversal if $\rho$ is an edge normal.
+Since $\rho>\sigma$, take $a_0$ while $\rho$ is in its normal
+cone, and otherwise follow the forward native upper chain from
+$a_0$. The selected vertex is no farther than the start of edge
+$k$, since $\rho\le\alpha_k$. If $a_*$ is at or before $a_i$,
+each native upper edge from $a_*$ to $a_i$ has
+$0<\alpha-\phi\le\alpha_k-\phi<2(\alpha_k-\theta)\le\pi$.
+Consequently $n(\phi)\cdot(a_i-a_*)\le0$. Together with
+$[n(\phi)+n(\rho)]\cdot(a_*-a_0)\le0$, this yields
+\[
+        n(\phi)\cdot(a_i-a_0)+n(\rho)\cdot(a_*-a_0)\le0 .
+\]
+Here $n(\phi)+n(\rho)$ is a positive multiple of the supporting
+direction $n(\sigma/2)$. Indeed $\sigma/2-\phi>-\pi/2$ since
+$\sigma\ge-\eta_0$ and $\phi<0$. Its upper bound is
+$\sigma/2-\phi\le\theta-\phi<\pi/2$ except at root zero on
+the positive semicircle, where it is at most
+$\alpha_k-\sigma/2<\pi/2$ by $\rho\le\alpha_k$.
+
+If $a_*$ lies after $a_i$, use the support inequality
+$[n(\phi)+n(\rho)]\cdot(a_i-a_0)\le0$ instead.
+The native edges from $a_i$ to $a_*$ all occur before edge $k$.
+Pair each such edge, of length $\ell$ and normal $\alpha\le\rho$,
+with its developed copy. Their contributions satisfy
+\[
+ n(\rho)\cdot \ell t(\alpha)+n(\phi)\cdot\ell t(\psi_\alpha)
+ =\ell\bigl(\sin(\rho-\alpha)-\sin(\psi_\alpha-\phi)\bigr)\le0,
+\]
+since $0\le\rho-\alpha\le\psi_\alpha-\phi<\pi/2$.
+All remaining developed edges up to $k$ have nonpositive
+$n(\phi)$ increment.
+
+In either case, let $d$ be the sum of the developed edge vectors
+from $e_i$ to the start of edge $k$. We have proved
+\[
+    n(\phi)\cdot(a_i+d-a_0)+n(\rho)\cdot(a_*-a_0)\le0 .
+\]
+Since $0<-\phi\le\theta-\phi<\pi/2$,
+$u_i\cos(\theta-\phi)\le u_0\cos\phi$. Adding gives
+\[
+        n(\phi)\cdot(e_i+d)
+          \le n(\phi)\cdot e_0-
+                 \bigl(s_A(n(\rho))-n(\rho)\cdot a_0\bigr),
+\]
+the required bound. Both upper vertices of triangle $j$ satisfy
+it by monotonicity from edge $k$. The common base pivot lies
+strictly below the line of the developed upper edge $k$ in the
+$n(\phi)$ direction: its perpendicular distance on the inward
+side is $\sqrt{h^2+g(\alpha_k)^2}>0$. The entire triangle $j$
+therefore clears the lid. This includes the first and last fans
+at the chosen root and proves the all-height claim.
+
+\end{proof}
+
+\begin{corollary}\label{t:regular-grids}
+Record $g(n)$ at every bottom-edge normal and $-g(n)$ at every
+top-edge normal. Suppose one least record borders an event of the
+other cap and its own cap has exterior angles at most $\pi/2$.
+Then one edge tree works for all heights.
+For strictly alternating normals it suffices that every consecutive
+gap in the merged list is at most $\pi/2$. The result also holds
+when every exterior angle of both caps
+is at most $\pi/2$ and the merged list of distinct normals contains
+at most two consecutive entries from either cap, cyclically.
+\end{corollary}
+\begin{proof}
+Make the owner of the least record the base. Its record is now
+$g(0)$, which is minimal among base normals. At the adjacent
+top normal $\eta_0$, its minimality says $g(0)\le-g(\eta_0)$.
+Apply Theorem~\ref{t:petal}, which needs only the endpoint-distance
+test on the selected base. Under strict alternation each top normal
+has two immediate bottom neighbors. Under the run-length hypothesis every
+event has a neighbor belonging to the other cap.
+\end{proof}
+
+\paragraph{Shared normals.}
+If bottom gaps incident to shared normals have width at most $\pi/2$,
+the construction also permits common normals away from the bridge
+of Theorem~\ref{t:petal}. Keep each resulting trapezoid on its
+bottom edge. Its upper endpoints are $a+u_i n_i$ for the two endpoints
+of the upper edge. Both satisfy the same bound by $H$. On either side,
+the starting upper tip for the fan proof is the endpoint incident to
+its base vertex. To verify topless separation, perturb each shared
+upper supporting line by a small rotation, preserving all its other
+supporting lines and the circular orders away from ties. Assign its
+new upper triangle to its matching bottom triangle. Place the other
+triangles in each gap according to the original split. The matching
+pairs can be placed at the corresponding ends of the prefixes and
+suffixes. Lemma~\ref{l:whole-fan-altitude} gives disjoint interiors
+before taking the limit; in the limit the matched pair shares its
+diagonal and forms the single original trapezoid. This limiting
+argument uses only the topless lemma. The oblique line comparisons
+for the lid use the original geometry.
+
+Under the same angular bounds, if the minimizing base normal is
+itself shared, the trapezoid there
+serves as a one-face bridge, with the lid hinged directly to its
+upper edge. In the cap comparison take $\sigma=0$. Choose $a_0$ to
+be the forward endpoint of that upper edge in each traversal. Both
+choices give the same isometry because $S$ fixes the edge direction.
+For the initial fan, $\alpha+\psi_\alpha>0$ follows directly from
+bearing contraction from the shared root. There is no signed-gap
+test for this one-face bridge.
+
+\paragraph{Sharp corners away from the bridge.}
+One can keep O'Rourke's original topless split at some base corners
+with exterior angle greater than $\pi/2$. For such a fan let
+$\ell$ be the total length of its upper edges and let $i$ range
+over its two neighboring bottom triangles. A sufficient all-height
+test for leaving that fan untouched is, at both roots,
+\[
+ \ell\ \le\ s_A(n_0)-n_0\cdot a_i+
+    \max(0,-2g(0))\bigl(1-\max(0,n_0\cdot n_i)\bigr).
+\]
+Here $n_0=n(0)$. Every upper vertex assigned at $i$ has distance
+at most $\ell$ along the upper chain from $e_i$. The displayed
+bound is at most $H-n_0\cdot e_i$, by $u_i\le u_0$ and
+$u_0\ge\max(0,-2g(0))$. Thus the whole fan stays below the lid's
+support line. At the other corners use Theorem~\ref{t:petal},
+retaining the prescribed bridge in a gap of width at most $\pi/2$.
+O'Rourke's construction chooses the untouched splits at zero height
+and proves their containment in their altitude regions at all
+positive heights. The regions have disjoint interiors, so both
+types of choice coexist.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[line join=round,line cap=round]
+\begin{scope}[x=.88cm,y=.88cm]
+\path[draw=teal!90!black,fill=teal!12] (2.0000,-1.0000)--(2.0000,1.0000)--(-2.0000,1.0000)--(-2.0000,-1.0000)--cycle;
+\path[draw=orange!80!black,fill=orange!12,fill opacity=.6] (2.1973,0.1033)--(2.0264,0.9070)--(1.7097,1.3429)--(1.3946,1.5105)--(1.0757,1.5610)--(0.5302,1.3625)--(0.0428,0.3631)--(0.4002,-0.7366)--(0.8896,-1.0307)--(1.3771,-1.0992)--(1.8974,-0.6778)--cycle;
+\draw[black,very thick] (-2.0000,1.0000)--(-2.0000,-1.0000);
+\draw[black,very thick] (0.0428,0.3631)--(0.4002,-0.7366);
+\node at (-1.25,0) {$B$};
+\node at (1.5,.6) {$A$};
+\end{scope}
+\begin{scope}[shift={(8.7,0)},x=.84cm,y=.84cm]
+\path[fill=black!4,draw=black!65,thin] (2.0000,1.0000)--(2.0000,-1.0000)--(2.6793,-0.1033)--cycle;
+\path[fill=black!4,draw=black!65,thin] (2.2635,-1.6020)--(3.0565,-1.3865)--(2.0000,-1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (1.7449,-1.7478)--(2.2635,-1.6020)--(2.0000,-1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (1.3971,-1.8284)--(1.7449,-1.7478)--(2.0000,-1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (1.0757,-1.8586)--(1.3971,-1.8284)--(2.0000,-1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (2.0000,-1.0000)--(-2.0000,-1.0000)--(1.0757,-1.8586)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-4.6110,-1.3720)--(-5.1302,-1.6317)--(-2.0000,-1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-4.1438,-0.3631)--(-4.6110,-1.3720)--(-2.0000,-1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-2.0000,-1.0000)--(-2.0000,1.0000)--(-4.1438,-0.3631)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-4.4871,0.7410)--(-4.1438,-0.3631)--(-2.0000,1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-4.9614,1.0590)--(-4.4871,0.7410)--(-2.0000,1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-5.4351,1.1929)--(-4.9614,1.0590)--(-2.0000,1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (-2.0000,1.0000)--(2.0000,1.0000)--(1.3771,1.6575)--cycle;
+\path[fill=black!4,draw=black!65,thin] (2.0425,1.7314)--(1.3771,1.6575)--(2.0000,1.0000)--cycle;
+\path[fill=black!4,draw=black!65,thin] (2.8392,1.9871)--(2.0425,1.7314)--(2.0000,1.0000)--cycle;
+\path[fill=teal!16,draw=teal!70!black] (-2.0000,1.0000)--(-2.0000,-1.0000)--(2.0000,-1.0000)--(2.0000,1.0000)--cycle;
+\path[fill=orange!24,draw=orange!80!black] (-6.2947,-0.0760)--(-6.1341,-0.8818)--(-5.8230,-1.3217)--(-5.5100,-1.4932)--(-5.1917,-1.5478)--(-4.6438,-1.3562)--(-4.1438,-0.3631)--(-4.4871,0.7410)--(-4.9728,1.0413)--(-5.4593,1.1160)--(-5.9850,0.7013)--cycle;
+\draw[black,very thick] (-2.0000,-1.0000)--(-2.0000,1.0000);
+\draw[black,very thick] (-4.1438,-0.3631)--(-4.4871,0.7410);
+\end{scope}
+\end{tikzpicture}
+\caption{A rectangle and a crossing $11$-gon (left) with their petal net at $h=0.65$ (right). Four consecutive top normals occur within a single bottom gap. The heavy edges mark the two cap hinges on the bridge chosen at the left edge of the rectangle.}
+\label{f:finite}
+\end{figure}
+
+Every pair of convex equiangular $n$-gons with $n\ge4$ admits an
+all-height petal tree. Equal normal spacing forces strict alternation
+or alignment of the two normal sets. The shared-root argument covers
+alignment, also a case of the prismoid volcano theorem. In particular
+two rectangles may have arbitrary aspect ratios, offsets and relative
+rotation. More generally, one equiangular cap with $n\ge8$ and one
+upper normal inside each bottom gap suffice: two successive upper
+normals are separated by less than $4\pi/n\le\pi/2$.
+For two equilateral triangles, strict alternation and the merged-gap
+test give relative rotations from $30^\circ$ through $90^\circ$
+modulo $120^\circ$, at arbitrary scales and translations.
+
+For any two smooth strictly convex footprints, circumscribing them by
+these staggered grids therefore gives triangular-sided polygonal
+approximations with a single petal tree for all heights, already at
+$n=8$. The smooth volcano theorem motivates this construction. The
+finite result gives two genuine hinges and a rule for every individual
+triangle. Any two polygonal footprints can also be approximated this
+way, taking fine support samples and smoothing first if necessary to
+ensure that each sampled line carries an edge. In the limit a retained
+edge may shrink to a point. Thus the approximation need not give an
+edge-connected development of the input polygons.
+
+For an example beyond the curvature criterion, take a regular bottom
+pentagon of apothem $1$ centered at the origin with an edge normal
+$(1,0)$. Take a regular top pentagon of apothem $0.4$, centered at
+$(0.52,0)$, with a vertex pointing in the positive $x$ direction.
+That vertex has $x=0.52+0.4/\cos(\pi/5)>1$, and the larger pentagon
+also has vertices outside the smaller one. Their normals interleave.
+At $h=0.05$, the support gap satisfies
+$g(\theta)\le0.52\cos\theta+0.4/\cos(\pi/5)-1<0.015$ everywhere,
+and $g<-0.13$ when $\pi/4\le\theta\le7\pi/4$. Thus
+$-g/\sqrt{h^2+g^2}>-0.3$ everywhere and exceeds $0.9$ on an arc
+of length $3\pi/2$. The total developed turn exceeds $1.2\pi$,
+while Corollary~\ref{t:regular-grids} supplies the same full petal net
+at this and every other positive height.
+
+\section{A disjoint pair requiring more than one band cut}
+Take the following counterclockwise vertex lists and $h=14$:
+\begin{align*}
+ B &= ((-78,-123),(0,-127),(-11,148)),\\
+ A &= ((1,-7),(14,-15),(16,-16),(13,-2),(11,1),(3,-5)).
+\end{align*}
+Index vertices from zero. The vertical line $x=1/2$ separates the
+footprints. In each of the nine one-rib cuts the top cap overlaps a
+lateral face at each of its six possible hinges. A different net
+retains every cap edge and just one rib, $b_2a_2$.
+
+The companion program \texttt{certificates/verify\_disjoint\_band.py}
+checks this using outward-rounded dyadic interval arithmetic. It
+verifies the hull incidences, then certifies strict overlap in each of
+the $54$ seam/top-hinge placements by the separating-axis test. A
+bottom hinge changes only the common rigid placement of band and top.
+For the successful tree it checks all $\binom{11}{2}=55$ face pairs.
+The certificate permits an independent change of $2^{-30}$ in every
+coordinate and in the height. Running it requires only Python.
+
+\section{When the minimizing edge is inside a run}
+The obstruction to choosing a two-face bridge can occur even when
+all cap angles are obtuse. Circumscribe $B$ about the unit disk at
+the origin and $A$ about the disk with center $(1.10,0)$ and radius
+$0.02$. Use these outward normal angles in degrees:
+\begin{align*}
+ B:\quad &15,60,120,174,180,186,240,300,345,\\
+ A:\quad &0,5,65,115,165,195,245,295,355 .
+\end{align*}
+The rightmost point of $B$ is $(b,0)$, $b=\sec15^\circ$, and
+the leftmost point of $A$ is $(a,0)$, $a=1.10-0.02\sec15^\circ>b$.
+At bottom normals, $g(\theta)\ge a\cos\theta-1$, with the unique
+minimum at $180^\circ$. Both neighboring events are bottom edges.
+At upper normals,
+\[
+ g(\theta)\le0.02+(1.10-b)\cos\theta ,
+\]
+with equality at zero and a unique maximum there because $1.10>b$.
+Both neighbors of zero are upper edges. Thus neither possible base
+has a minimizing edge with a mixed neighbor.
+
+At $h=0.02$ the curvature test also misses this example.
+Every upper normal gap is at most $60^\circ$, so
+$g(\theta)\le1.10\cos\theta+0.02\sec30^\circ-1$. On
+$36^\circ\le\theta\le324^\circ$ this is below $-0.086$.
+Thus $-g/\sqrt{h^2+g^2}>0.97$ there and is greater than $-1$
+elsewhere. Consequently $\Omega>(1.6\cdot0.97-0.4)\pi>1.15\pi$.
+These strict failures concern the sufficient tests. For the actual
+nonagons the bridge
+\[
+ B\;--\;B_{180^\circ}\;--\;B_{186^\circ}\;--\;A_{195^\circ}\;--\; A
+\]
+works throughout $0.019\le h\le0.021$. Here the indexed faces are
+lateral triangles named by their cap and its edge normal. Reattach
+$B_{174^\circ}$ to $B_{180^\circ}$ along their shared rib and retain
+each remaining lateral face on its own cap. The standard-library
+verifier \texttt{certificates/verify\_long\_bridge.py} encloses the
+trigonometric vertices using rational Taylor bounds and certifies
+all $190$ face pairs over the height interval. With \texttt{--bands}
+it also checks the $1{,}458$ one-rib seam and cap-hinge choices at
+$h=0.02$: $1{,}044$ work and $414$ have interior overlap.
+
+There is still a supported placement for the lid across a longer
+bridge. In general let $g(0)<0$ at a minimizing bottom edge and
+suppose the upper support vertex $a_0$ there has exterior angle
+at most $\pi/2$. Walk to the first upper event on a side chosen as
+follows. The one-sided derivatives of $g$ at zero satisfy
+$g'_--g'_+=|E_B|>0$, since the bottom support point switches ends of
+the edge $E_B$. Choose the forward walk if $g'_+\le0$, and the reverse
+walk otherwise. Let $b$ be the active endpoint of $E_B$ at the start
+of this walk. For angular distance $x$ up to its first upper event,
+the upper support remains $a_0$, hence
+\[
+       g(x)\le(a_0-b)\cdot n(x)
+          =g(0)\cos x+q\sin x<0,
+\]
+in the traversal frame, where $q\le0$ and $x<\pi/2$.
+Retain all ribs along this bridge and keep only its first bottom
+hinge. The whole bridge shares the same top vertex. Its total turn
+has the favorable sign by \eqref{e:turn}, and magnitude less than
+the angle to the upper event. The lid therefore has the same
+support line at $e_0$ as in Theorem~\ref{t:petal}. The intervening
+bottom-edge triangles have now moved away from their native positions.
+Separating this moved block from the neighboring petals is an
+additional geometric condition.
+
+\paragraph{What remains.}
+Any counterexample must have more than $3\pi$ of angle defect on
+one cap and less than $\pi$ on the other. Such imbalance can occur
+with crossing or disjoint footprints. The petal construction gives
+finite nets on both sides of this threshold. For arbitrary edge
+normals the extremal base edge can be flanked by other edges of
+the same cap, and a fan at a sharp base corner can cross its altitude
+region. Neither the petal argument nor the two separately capped
+strips of Corollary~\ref{c:halves} settle these remaining cases.
+\end{document}

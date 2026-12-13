@@ -1,0 +1,842 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=.94in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\per}{\operatorname{per}}
+\definecolor{capA}{HTML}{116D78}
+\definecolor{capB}{HTML}{A24728}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Edge unfolding at intermediate heights}\\[4pt]
+{\large A bound from the distance between the caps, and all-height families}\\[5pt]
+Research note, December 11, 2026
+\end{center}
+
+Let $A,B\subset\RR^2$ be the footprints of two convex polygonal caps.
+Put $A$ at height $h>0$ and $B$ at height zero. Their convex hull is
+the prismatoid. In a \emph{band unfolding} we cut one lateral edge,
+keep the lateral faces in a single strip, and attach each cap along
+one of its true edges. A net has pairwise disjoint face interiors.
+Use the genuine corners of each polygon, omitting redundant collinear
+points in its edge list.
+
+\begin{theorem}\label{t:bound}
+Let $M=d_H(A,B)$ be the Euclidean Hausdorff distance between the two
+footprints in their given positions. Let $\Delta$ be the smallest
+exterior turn of either polygon, in radians. A band unfolding exists if
+\[
+                        h\ \ge\ \frac{3M}{\sin(\Delta/4)} .
+\]
+\end{theorem}
+
+In particular the sufficient height tends to zero with $M$ if the
+exterior turns are bounded below, even for caps of fixed positive
+diameter. The \href{tall-petals.pdf}{corrected height bound
+for every petal unfolding} uses a cap perimeter and
+the diameter of $A\cup B$. Either bound can be used.
+
+Section~\ref{s:near} closes the height gap throughout a neighborhood of
+every right prism. For each fixed convex $n$-gon with strictly convex
+corners, its two caps can be perturbed independently within a single
+vertexwise tolerance valid at \emph{every} height. The proof chooses
+how to attach the lateral cells on either side of a bridge between
+the caps. Sections~\ref{s:parallel} and~\ref{s:regular} give other
+all-height families by unrolling the band. Section~\ref{s:cert}
+certifies a fixed petal unfolding for a nonnested example where every
+band unfolding overlaps at one height.
+
+\section{Direction of the developed band}\label{s:directions}
+Write $n(\theta)=(\cos\theta,\sin\theta)$, $t(\theta)=Jn(\theta)$
+for its positive quarter-turn, and $s_C(\theta)=\max_{p\in C}p\cdot
+n(\theta)$. Set $g=s_A-s_B$. The support-function characterization of
+Hausdorff distance gives $|g|\le M$. Sweep $\theta$ counterclockwise
+through one turn. At each outward edge normal of either cap the
+maximizing vertex changes. In an open interval between two consecutive
+distinct normal directions the maximizing pair $a,b$ is fixed. It
+exposes the true lateral edge $ba$ of the prismatoid. Put $r=a-b$ for
+its \emph{horizontal} difference. Then $g=r\cdot n$ and $g'=r\cdot t$
+on this interval.
+
+Orient the two developed cap boundaries in the order of the sweep,
+with the band to the left of the bottom boundary and to the right of
+the top. The direction angle $\phi$ of the cap edges in this development
+can be continuously interpolated between edge normals so that
+\begin{equation}\label{eq:phi}
+ \phi'(\theta)=-\frac{g(\theta)}{\sqrt{h^2+g(\theta)^2}} .
+\end{equation}
+Indeed, let $u=(\cos\phi,\sin\phi)$. The developed vector of the rib from
+$b$ to $a$ is
+\begin{equation}\label{eq:rib}
+                g' u+\sqrt{h^2+g^2}\,Ju .
+\end{equation}
+Its length is $\sqrt{h^2+|r|^2}$. Its angle relative to $u$ is
+$\arccos(g'/\sqrt{h^2+|r|^2})$, whose derivative is
+$g/\sqrt{h^2+g^2}$ because $g''=-g$. Thus \eqref{eq:phi} keeps the rib
+fixed between normals. At an edge normal, $g$ is continuous while $g'$
+jumps by the advancing top edge length minus the advancing bottom edge
+length, counting a missing edge as zero. Advancing the appropriate cap
+vertices by those lengths in direction $u$ produces exactly the next
+rib in \eqref{eq:rib}. The resulting triangle is isometric to the
+spatial face by its three side lengths and has the prescribed orientation.
+At a shared normal both edges advance and give the true planar
+trapezoid, with altitude $\sqrt{h^2+g^2}$. This verifies the development
+without introducing cuts across true faces.
+
+Over any single traversal the total variation of $\phi$ is bounded by
+\begin{equation}\label{eq:w}
+       w=\frac{2\pi M}{h}.
+\end{equation}
+Between two consecutive normals separated by $\delta$, the directional
+change is at most $M\delta/h$.
+
+\section{Keeping the band and the caps disjoint}
+If $M=0$ the solid is a right prism with its usual rectangular band
+net. Henceforth put $R=M/\sin(\Delta/4)>0$. Call a gap between consecutive
+distinct edge normals wide if it has width at least $\Delta/2$.
+Every gap has width less than $\pi$. In a wide gap the rib's
+horizontal difference has $|r|\le R$. Indeed $|r\cdot n|\le M$
+throughout the gap, while the maximum absolute projection of $r$ on
+any interval of width $\Delta/2$ is at least $|r|\sin(\Delta/4)$.
+
+Two gaps narrower than $\Delta/2$ cannot be consecutive, because
+three successive normals in an interval of width less than $\Delta$
+would include two normals of one cap. Each narrow gap has one normal
+from each cap at its ends. Merge the two triangles across that gap into
+a single cell for purposes of analyzing the development. The other
+cells are single triangles and true trapezoids. The lateral sides
+between cells are precisely the ribs from wide gaps. Each cell
+contains at most one edge from each cap, so there are at least three
+such ribs. We cut along one of them. The common rib inside a merged
+cell remains an uncut hinge.
+
+\paragraph{The band embeds.}
+Choose the developing plane's $x$-axis to bisect the range of the cap
+edge directions on the cut band. All forward cap edges point into a
+cone $C$ of angles in $[-w/2,w/2]$. For a cell side, \eqref{eq:rib}
+gives tangential component of magnitude at most $R$ and perpendicular
+component at least $h$. Write $\alpha=\arctan(h/R)$. The cell sides
+from bottom to top point into a cone $U$ with angles in
+$[\alpha-w/2,\pi-\alpha+w/2]$. Under $h\ge3R$, since
+$\Delta\le 2\pi/3$,
+\[
+ w\le(2\pi/3)\sin(\Delta/4)\le\pi/3<\arctan 3\le\alpha,
+ \qquad w<\Delta .
+\]
+Thus $U$ is strictly between $C$ and $-C$. A merged quadrilateral
+is convex: its boundary directions are in $C,U,-C,-U$ in that cyclic
+order, with positive turn less than $\pi$ at each corner. Its two
+triangles occupy exactly that quadrilateral.
+
+Parameterize the lower and upper boundaries by $b(s),a(s)$, linearly
+on each cell using the same unit parameter interval; a missing cap edge
+is a constant vertex. The cell is filled by
+$X(s,t)=(1-t)b(s)+ta(s)$, $0\le t\le1$. Increasing $s$ at fixed
+$0<t<1$ gives displacements in $C$. Increasing $t$ at fixed $s$
+gives displacements in $U$, since $a(s)-b(s)$ interpolates two cell
+sides. Such displacements cannot cancel, even if one direction is
+reversed. Comparing any two parameter pairs by changing $s$ and then
+$t$ proves injectivity, with only the prescribed repetition of a
+triangle's single vertex at $t=0$ or $1$.
+
+\paragraph{Each cap clears the band.}
+Attach the bottom cap to any of its edges $LR$, directed at angle
+$\psi$. Its interior is below the directed line. For stations $s$
+preceding the hinge cell, $X(s,t)-L$ is a sum of a vector in $-C$
+and one in $U$, allowing either summand to vanish. The resulting
+nonzero directions lie between $\alpha-w/2$ and $\pi+w/2$. This
+sector misses the cap's tangent wedge at $L$: its lower angular bound
+is greater than $\psi$, and its upper bound is less than
+$\psi+\pi+\Delta$. For stations after the hinge cell use $R$ instead.
+Now $C+U$ lies between $-w/2$ and $\pi-\alpha+w/2$, strictly inside
+the angular gap $(\psi-\Delta,\psi+\pi)$ outside the cap at $R$.
+In the hinge cell itself every transverse vector points above the hinge.
+Reflection gives the same separation for the top cap.
+
+\paragraph{Choosing two mutually compatible hinges.}
+If the polygons have a shared edge normal, use the two cap edges of
+that trapezoid. Their developed lines are parallel, separated by a
+positive altitude, and the caps lie on opposite exterior sides.
+Otherwise choose consecutive normals of opposite caps, separated by
+$\delta$, and retain their two cap edges. Their triangles share a rib.
+Cut at a wide gap other than this rib, so the two headings differ by
+at most $M\delta/h$ along this gap. Measured perpendicular to the
+bottom hinge, the upper endpoint of their common rib is at height at
+least $h$, by \eqref{eq:rib} at the bottom edge normal. Write
+$D=\diam(A\cup B)$. The top cap is on the upper side of its own hinge,
+and $w<\pi/2$. Relative to the bottom hinge it can dip below the rib's
+upper endpoint by at most $D|\sin(\phi_A-\phi_B)|\le DM\delta/h$.
+Thus $h^2>DM\delta$ suffices.
+
+Let $\ell$ be the longest bottom edge. The bottom polygon has at most
+$2\pi/\Delta$ sides. Its diameter is at most half its perimeter, giving
+$D\le\pi\ell/\Delta+2M$. When $\ell\le2R$, any change of cap in the
+cyclic normal list works. Since $\delta<\pi$ and
+$M/R=\sin(\Delta/4)\le\min(\Delta/4,1/2)$,
+\[
+                DM\delta\ \le\ (\pi^2/2+\pi/2)R^2<9R^2 .
+\]
+When $\ell>2R$, its event must be in a merged cell. Otherwise the two
+wide-gap ribs at its ends would reach the same top apex with horizontal
+lengths at most $R$. Use the two cap edges of that merged cell.
+Projecting their lower edge on the normal to the upper edge gives
+$\ell\sin\delta\le2R$, since both corresponding endpoint differences
+have horizontal length at most $R$. As $\delta<\Delta/2<\pi/2$ this
+gives $\delta\le\pi R/\ell$, whence
+\[
+                  DM\delta\ \le\ (\pi^2/4+\pi/4)R^2<9R^2 .
+\]
+Both cases prove Theorem~\ref{t:bound}. \hfill$\square$
+
+\section{Bands with translated boundaries}\label{s:parallel}
+\begin{theorem}\label{t:par}
+Suppose the two caps have vertices $b_i,a_i$, $i$ modulo $n$, in
+counterclockwise order. Suppose the lateral faces are precisely
+$b_i b_{i+1}a_i$ and $a_i a_{i+1}b_{i+1}$. If corresponding cap
+edges have equal lengths and all horizontal distances $|a_i-b_i|$
+are equal, one fixed band cut and fixed cap hinges work at every
+positive height.
+\end{theorem}
+
+The two triangles in cell $i$ have all three side lengths in common.
+The half-turn about the midpoint of their developed diagonal
+$a_i b_{i+1}$ therefore takes $b_i$ to $a_{i+1}$. Each cell develops
+as a parallelogram. All ribs $b_i a_i$ are translates of one vertical
+vector $(0,L)$, where $L=\sqrt{h^2+|a_i-b_i|^2}$. Choose the horizontal
+axis so the first cell advances to the right. Each subsequent cell is on
+the opposite side of its shared rib from the preceding cell and hence
+also advances strictly to the right. Extend the band periodically.
+Its boundaries are the graph of a piecewise linear function $f(x)$
+and the graph of $f(x)+L$, with periodically repeating slopes. Write
+$(X,Y)$ for the translation over one period, where $X>0$.
+
+Choose a cell of maximum slope $m$ and cut its \emph{diagonal}
+$a_i b_{i+1}$. Begin the development with the triangle containing this
+cell's top edge and end it with the translate of the triangle containing
+its bottom edge. The intervening cells embed in the strip between the
+two graphs. The first and last triangles occupy disjoint $x$-intervals.
+On either boundary $y-mx$ is nonincreasing in $x$. Thus the first top
+edge maximizes $y-mx$ over the cut band and the last bottom edge minimizes
+it. Their lines are parallel and their vertical separation is
+$L+mX-Y\ge L>0$. Attach the two convex caps beyond these lines.
+Even with equal slopes in adjacent cells, the band meets a cap only
+along its hinge, since each cap is strictly convex at its vertices and
+each boundary advances strictly in $x$.
+
+To fix the same cell for all $h$, let $t_i$ be the unit tangent of
+$b_i b_{i+1}$ in the footprint. The vertical component of its unit
+tangent in the development is
+$(a_i-b_i)\cdot t_i/L$, by the spatial dot product with the rib.
+The slope is increasing in this component, and the denominator is common
+to all cells. \hfill$\square$
+
+\begin{center}
+\begin{tikzpicture}[x=1.17cm,y=.87cm,font=\small]
+ \fill[capA!10] (0,1.2)--(1,.4)--(2,.15)--(3,.2)--(4,-.1)--(5,.3)
+    --(4,1.1)--(3,1.4)--(2,1.35)--(1,1.6)--cycle;
+ \draw[gray] (0,1.2)--(1,.4)--(2,.15)--(3,.2)--(4,-.1)--(5,.3)
+    --(4,1.1)--(3,1.4)--(2,1.35)--(1,1.6)--cycle;
+ \draw[gray!65] (1,.4)--(1,1.6)--(2,.15)--(2,1.35)--(3,.2)--(3,1.4)
+    --(4,-.1)--(4,1.1);
+ \draw[capA,dashed] (-.8,.88)--(3.1,2.44);
+ \draw[capB,dashed] (1.75,-1)--(5.65,.56);
+ \draw[very thick,capA] (0,1.2)--(1,1.6);
+ \draw[very thick,capB] (4,-.1)--(5,.3);
+ \node[above left] at (1,1.6) {top hinge};
+ \node[below right] at (4.7,.16) {bottom hinge};
+\end{tikzpicture}\\[-1pt]
+{\small Cutting a diagonal exposes a maximum-slope edge at each end of the strip.}
+\end{center}
+
+\paragraph{An irregular family with arbitrarily many crossings.}
+Inscribe any strictly convex polygon $B$ in a circle and rotate it
+about that circle's center through $0<\tau<\min_i\delta_i$, where
+$\delta_i$ are the counterclockwise arc gaps of consecutive vertices.
+Then its rotated copy has $a_i$ strictly on the arc $b_i b_{i+1}$,
+and $b_{i+1}$ strictly on the arc $a_i a_{i+1}$. Each cap edge
+therefore exposes the unique opposite vertex specified in
+Theorem~\ref{t:par}. Corresponding edges have equal lengths and the
+horizontal ribs are chords of equal angle $\tau$. This gives an
+all-height net, with no regular-spacing assumption. With circle radius
+$r$, the dot product just used is
+$2r\sin(\tau/2)\cos((\delta_i-\tau)/2)$, so one may cut at the
+\emph{smallest} arc gap.
+
+The conclusion also holds throughout an open neighborhood of each
+such pair, allowing independent movements of all cap vertices.
+Indeed all limiting lateral triangles at $h=0$ have positive area.
+The same parallelogram construction at zero gives an embedded
+triangulated disk. The cut tree is fixed, and all face placements depend
+continuously on the vertices and height. Embeddings of this finite
+triangulated disk are open in its vertex positions (nonincident simplices
+have clearance, and incident fans retain their order). Compactness on
+$[0,H]$ gives one neighborhood working throughout that interval.
+Choose $H$ above the bound of Theorem~\ref{t:bound} throughout a small
+footprint neighborhood. This covers the remaining heights, allowing
+a change of cut tree.
+
+\paragraph{A straight strip from unequal caps.}
+There is a different direct corollary of \eqref{eq:phi}. Suppose that
+at the successive distinct cap-edge normals the support differences
+$g$ alternate between $+d$ and $-d$ for some $d>0$. On each intervening
+arc $g=r\cdot n$ is a sinusoid odd about the midpoint of the arc.
+Consequently the integral of \eqref{eq:phi} is zero on each arc at
+\emph{every} height. All developed cap edges point in the same direction.
+The two boundaries are straight, at perpendicular distance
+$\sqrt{h^2+d^2}$ by \eqref{eq:rib}. A section at any fixed fraction of
+that distance advances from rib to rib by the same convex combination
+of the two advancing edge lengths. The cut strip embeds and the caps
+can be attached outside on any pair of boundary edges.
+
+\newpage
+\section{An all-height neighborhood of every right prism}\label{s:near}
+
+\begin{theorem}\label{t:aligned-neighborhood}
+For each strictly convex, cyclically labeled polygon
+$P=(p_0,\ldots,p_{n-1})$, there is a neighborhood of $(P,P)$ in the
+space of pairs of labeled convex $n$-gons such that every pair in the
+neighborhood admits an edge unfolding at every positive height.
+\end{theorem}
+
+We allow arbitrary displacements of the corresponding vertices, including
+tangencies and coincidences of their projections. Suppose, toward a
+contradiction, that $A,B\to P$ vertexwise along a sequence of failures.
+By Theorem~\ref{t:bound} their heights $h$ tend to zero. Indeed,
+the Hausdorff distance tends to zero and all cap exterior angles stay
+bounded below. We will construct a net for all sufficiently late terms
+of a subsequence.
+
+\paragraph{The cells in the limit.}
+Write $a_j,b_j$ for the corresponding spatial vertices. Their common
+lateral rib is a true edge because their two planar normal cones
+overlap in an open interval. Between successive such ribs the two
+corresponding cap edges delimit a cell $Q_j$. The normal directions
+of this pair of cap edges converge to one side normal of $P$, and
+the other cap normals stay outside this pair. The cell therefore
+consists of one trapezoid or two triangles sharing a diagonal. Its
+development is a simple quadrilateral, possibly with a reflex corner.
+In the two-triangle case the interiors of the triangles are on
+opposite sides of their uncut diagonal.
+
+The two forward rails of a developed cell differ in bearing by $o(1)$.
+For the triangular pair, take their common diagonal directed from
+bottom to top. The two forward rail directions lie on the same side of
+this directed diagonal in the development, since one diagonal endpoint
+is a rail head and the other a rail tail. Their respective angles with
+it are preserved. The difference between these angles is at most the
+angle between the original horizontal rail directions, by the triangle
+inequality on the unit sphere. For a trapezoid the rails are parallel.
+Also all matching ribs tend to zero length, whereas the lengths of
+both rails converge to the length of the corresponding side of $P$.
+
+At one end of a cell let its two corner angles be $v,w$. Then
+\begin{equation}\label{e:reflex-pairsum}
+                         v+w=\pi+o(1).
+\end{equation}
+Indeed $v+w-\pi$ is the signed difference in bearings of the two
+outgoing rail rays, modulo $2\pi$ and up to sign. Since $Q_j$ is a
+simple quadrilateral with positive corner angles summing to $2\pi$,
+$v+w-\pi\in(-\pi,\pi)$, which determines the lift for small bearing
+difference. In particular each individual corner angle is at most
+$\pi+o(1)$, including a reflex corner.
+
+\paragraph{Choosing the cut tree.}
+Attach one fixed bridge cell $Q_i$ to both caps. Each of its two
+neighboring cells will attach to just one cap. Attach every other cell
+to $B$. Each cell keeps its internal diagonal when it has one. The
+uncut face adjacency graph is a tree. All the cuts are actual edges.
+In the development with $B$ fixed, the bridge converges to its side
+of $P$, and $A$ converges to the reflection of $P$ in that side.
+This follows by aligning the two directed rails, which coalesce in
+the limit. The caps attach on opposite local sides of the oriented
+rails. Every other cell converges to its attachment edge. There are only finitely
+many attachment choices, and each has these limits.
+
+We check the two ends of the bridge independently. Put $b=(0,0)$,
+$a=(L,0)$ for its rib, where $L>0$ at every actual height. Reflect so
+the interior side of the directed boundary segment $ba$ of the bridge
+is the upper side. At $b$ write $\beta$ for the counterclockwise angle
+from $ba$ to its outgoing rail ray, taken through the bridge; it is
+the intrinsic corner angle. At $a$ the outgoing rail ray has bearing
+$\alpha$, chosen so that its intrinsic corner angle is $\pi-\alpha$.
+Thus $\beta>0$, $\alpha<\pi$, and
+$\beta-\alpha=o(1)$ by \eqref{e:reflex-pairsum}. Both approach the
+interval $[0,\pi]$, even at a reflex end. Let
+$t_B=(\cos\beta,\sin\beta)$, $t_A=(\cos\alpha,\sin\alpha)$.
+The side containing the interior of the bridge locally along the top
+rail is the positive side of $t_A$; along the bottom rail it is the
+negative side of $t_B$. These signs describe the side opposite the
+corresponding attached cap even when some of the bridge crosses the
+rail's infinite line.
+
+Write $\gamma_j\in(0,\pi)$ for the interior angle of $P$ at $p_j$, $\kappa_B,\kappa_A>0$ for the two polyhedral angle defects and
+$g_B,g_A$ for the cap angles at $b,a$. Attaching the neighbor to $B$
+traverses a fan of angle $2\pi-\kappa_B$ from one copy of $ba$ to the
+other. Thus the neighbor's copy of $a$ is $a'=L(\cos\kappa_B,
+-\sin\kappa_B)$. Attaching it to $A$ gives
+$b'=L(1-\cos\kappa_A,-\sin\kappa_A)$; see Figure~\ref{f:bridge}.
+Consequently
+\begin{align}
+ \det(t_A,a'-a)&=-2L\sin(\kappa_B/2)\cos X,
+       &X&=\alpha+\kappa_B/2,\\
+ \det(t_B,b'-b)&=-2L\sin(\kappa_A/2)\cos Y,
+       &Y&=\beta-\kappa_A/2.
+\end{align}
+\begin{figure}[tb]\centering
+\begin{tikzpicture}[x=1.02cm,y=1.02cm,font=\small]
+ \coordinate (b) at (0,0); \coordinate (a) at (2.6,0);
+ \coordinate (aa) at (1.932,-1.740);
+ \coordinate (bb) at (.929,-1.992);
+ \fill[gray!11] (b)--(a)--(3.4,1.28)--(.8,1.28)--cycle;
+ \draw[thick] (b)--(a);
+ \draw[very thick,capB,->] (b)--(.8,1.28);
+ \draw[very thick,capA,->] (a)--(3.4,1.28);
+ \draw[capB,dashed] (b)--(aa);
+ \draw[capA,dashed] (a)--(bb);
+ \draw[capB,->] (.65,0) arc[start angle=0,end angle=-42,radius=.65];
+ \draw[capA,->] (1.95,0) arc[start angle=180,end angle=230,radius=.65];
+ \node[capB] at (.97,-.33) {$\kappa_B$};
+ \node[capA] at (1.65,-.36) {$\kappa_A$};
+ \node[above] at (1.65,.58) {bridge};
+ \fill (a) circle (1.5pt) node[right] {$a$};
+ \fill (b) circle (1.5pt) node[left] {$b$};
+ \fill[capB] (aa) circle (1.5pt) node[right] {$a'$};
+ \fill[capA] (bb) circle (1.5pt) node[left] {$b'$};
+\end{tikzpicture}
+\caption{Two choices at one end of the bridge. Joining the neighboring
+cell to $B$ sends $a$ to $a'$ around $b$. Joining it to $A$ sends
+$b$ to $b'$ around $a$. Only one dashed rib is used.}\label{f:bridge}
+\end{figure}
+The angle sum at the two vertices, using \eqref{e:reflex-pairsum} for
+both cells on this rib, gives
+$\kappa_A+\kappa_B=2(\pi-\gamma_j)+o(1)$. Also
+$\kappa_B+\beta\le 2\pi-g_B$ and
+$\kappa_A+\pi-\alpha\le 2\pi-g_A$. In particular
+$X<3\pi/2$ and $Y>-\pi/2$ for sufficiently late terms, with a
+margin depending on the positive limiting cap angle.
+
+Pass to a subsequence so that $\alpha,\beta$ at this end have a
+common limit. If it is in $(0,\pi)$, the retained endpoints themselves
+obey
+$\det(t_A,b-a)=L\sin\alpha>0$ and
+$\det(t_B,a-b)=-L\sin\beta<0$. Since $X-Y\to\pi-\gamma_j>0$,
+$X>0$, and $Y<\pi$, either $\cos X<0$ or $\cos Y>0$.
+In the former case attach the neighbor to $B$, in the latter to $A$.
+If the limit is $0$, attach to $A$. Then $0<\beta<\pi$ and
+$-\pi/2<Y\le\beta=o(1)$, so both $a,b'$ are strictly on the
+negative side of the bottom rail. If the limit is $\pi$, attach to
+$B$. Then $0<\alpha<\pi$ and $\alpha\le X<3\pi/2$, so $b,a'$ are
+both strictly on the positive side of the top rail. This completes
+the choice even if one rail endpoint is past the other rail's line.
+The two far endpoints of the neighboring cell have strict clearance
+from the opposite cap's rail line in the limit by strict convexity
+of $P$. Thus all four vertices of the cell are on the safe side
+of that line. A half-plane contains the entire cell whenever it
+contains its four vertices.
+
+\paragraph{Separating the caps.}
+At least one bridge rail is a supporting edge of the entire
+quadrilateral, with the opposite rail strictly on its locally interior
+side. This holds for either rail in a strictly convex quadrilateral.
+If there is a reflex vertex, it lies inside the triangle of the other
+three, and the rail not incident to it is a side of that triangle.
+In the remaining case of a straight corner, the rail not incident to
+that corner likewise strictly separates the opposite rail. All
+vertices of the opposite cap away from the two rail endpoints have
+strict clearance on the same side in the reflected limit. The two caps
+are therefore separated.
+
+\paragraph{Cells around a common cap.}
+A cell and its cap meet only along the attachment edge. For a
+two-triangle cell, take the endpoint of that cap edge lying on
+the internal diagonal. Both triangles lie in the actual angular
+fan of the cell at that point, and the convex cap lies in the
+adjacent cap fan. These fans have disjoint interiors since their
+angle sum is at most $2\pi-\kappa<2\pi$. A trapezoid is convex
+and lies across the attachment line.
+
+Two cells attached to nonadjacent cap edges have disjoint limiting
+segments. For adjacent cells at their common cap vertex $q$, their
+actual corner fans have disjoint interiors, since together with the
+cap they develop as one fan of angle $2\pi-\kappa$. We must allow for
+parts of a reflex cell that extend beyond its actual fan at $q$.
+Write $t$ for the ray from $q$ along the cap edge into its cell.
+Any direction from $q$ to a point of the cell outside its actual fan
+has bearing within $o(1)$ of $t$. Indeed, if $q$ lies on the
+internal diagonal, both triangles are already inside its fan. If
+the cell is convex, its fan contains the cell as well. Otherwise,
+$q$ is a nondiagonal vertex with a strictly convex corner. In a
+simple quadrilateral such a vertex is extreme in the convex hull:
+the unique reflex vertex, if present, is the one inside the triangle
+of the other three. Hence all rays to the other vertices at $q$ fit
+in an open half-circle. Those vertices are the other end of the
+short rib, the far cap endpoint on $t$, and its mate at distance
+$o(1)$ from that far endpoint. The last two rays have bearings
+within $o(1)$ of one another. Adjoining the last ray to the actual
+corner fan can extend it only within $o(1)$ of $t$, as claimed.
+
+The enlarged portion cannot meet the other cell. The two cap rays
+delimit a cap sector of angle $g\to\gamma_j\in(0,\pi)$.
+The other cell's actual fan starts at its own cap ray and extends
+away from this sector through angle at most $\pi+o(1)$ by
+\eqref{e:reflex-pairsum}. It remains an angular distance at least
+$\min(g,\pi-g)-o(1)>0$ from $t$. Any enlargement of that cell is
+also confined to within $o(1)$ of its own ray. This proves the
+required separation for adjacent cells, including the bridge and a
+neighbor attached to the same cap.
+
+\paragraph{All remaining intersections.}
+Each chosen bridge neighbor avoids the opposite cap by the signed
+tests above. A cell on a more distant edge has positive limiting
+clearance from the opposite cap. Nonbridge cells on opposite caps
+also have disjoint limiting edges. The two copies of $P$ share only
+the bridge side, and at either endpoint of that side there is only
+one neighboring cell, attached to just one cap. This exhausts
+the pairs of faces. The resulting net contradicts the assumed
+sequence and proves Theorem~\ref{t:aligned-neighborhood}.
+
+\paragraph{When can a cell be reflex?}
+Write $s=\max_j|a_j-b_j|$ for the displacement of corresponding
+vertices \emph{in projection}, and $\ell$ for the shortest side of
+$P$. Near $(P,P)$ the corresponding rail vectors differ by at most
+$2s$ and have length at least $\ell/2$. Their angular discrepancy
+$\eta$ therefore has $\sin\eta\le4s/\ell$ and $\tan\eta\le8s/\ell$.
+A matching rib makes an angle of at least $\arctan(h/s)$ with either
+orientation of its incident horizontal rail. When $h>8s^2/\ell$, the
+other developed rail differs by too little to cross this rib direction.
+At both ends the signs are those of the incident triangles, so every
+corner is convex. If $s=0$, the cells are rectangles.
+
+Reflex cells do occur at this quadratic scale. Take $B$ to be the unit
+square starting with $b_0=(0,0)$, $b_1=(1,0)$. Move the corresponding
+top vertices to $a_0=(-\epsilon,3\epsilon^2/2)$, $a_1=(1,-\epsilon)$,
+keeping the other two projections fixed. The two cap edges expose
+$a_1$ and $b_0$, respectively, giving the diagonal $b_0a_1$.
+At $h=\epsilon^2/2$ the two angles at $b_0$ on either side of the
+diagonal are $\epsilon+o(\epsilon)$ and
+$\pi-\epsilon/\sqrt2+o(\epsilon)$. For the latter, the sum of the unit
+vectors from $b_0$ to $a_1,a_0$ is
+$(0,\epsilon/2,\epsilon/2)+O(\epsilon^2)$. The two angles sum to
+more than $\pi$ for small positive $\epsilon$.
+
+\section{Coaxial regular caps of different sizes}\label{s:regular}
+
+\begin{theorem}\label{thm:regular-coaxial}
+Two regular $n$-gon caps whose centers lie on a common perpendicular
+admit a band unfolding for arbitrary circumradii, relative rotation
+and positive height. Both caps can attach to middle edges of the strip.
+\end{theorem}
+
+Congruent caps of positive twist give the parallelogram band in Section~\ref{s:parallel}. All its slopes are equal, so middle hinge edges also work. Aligned congruent caps give an ordinary right prism. Suppose
+the bottom and top side lengths are $b>a>0$. Let $\eta=2\pi/n$ and
+let $\tau$ be the angle from a bottom vertex to the next top vertex.
+Reflection and relabeling give $0\le\tau\le\eta/2$. We first take
+$\tau>0$. In cyclic order the lateral faces are
+\[
+ T_i=B_iB_{i+1}A_i,\qquad S_i=A_iA_{i+1}B_{i+1}.
+\]
+Indeed, the horizontal outer normal of a cap edge singles out the
+opposite vertex in the indicated triangle. The two rib lengths are
+$p=|B_iA_i|$ and $q=|A_iB_{i+1}|$. All indices are cyclic on the
+polyhedron. We use integer indices in the developed band.
+
+\paragraph{The two circular rails.}
+Write $T,S$ for the apex angles opposite the edges of lengths $b,a$ in
+these two triangles. Both triangles have remaining sides $p,q$, so
+$\theta=T-S>0$. At a top vertex the total lateral angle is
+$T+(\pi-S)=\pi+\theta$. Adding the cap angle $\pi-\eta$ gives positive
+angle defect $\eta-\theta$. Hence $0<\theta<\eta$.
+
+Develop successive band triangles, taking the band to the left of
+the directed bottom edges. At a bottom vertex the lateral angle is
+$S+(\pi-T)=\pi-\theta$. Thus the bottom edges turn by $\theta$.
+The isometry advancing the repeating pair of triangles one index is a
+rotation through $\theta$ about a point $O$. Put
+$x=\theta/2$, $y=\eta/2$. The two boundary chains, or rails, have
+vertices on circles about $O$ of radii
+\[
+ R_B=\frac{b}{2\sin x},\qquad R_A=\frac{a}{2\sin x}.
+\]
+Take their vertex angles to be $i\theta$ at $B_i$ and $i\theta+\gamma$
+at $A_i$. The spatial cap circumradii are $r_B=b/(2\sin y)$ and
+$r_A=a/(2\sin y)$. Computing $q^2-p^2$ first from the horizontal
+projections in space and then from the planar development gives
+\[
+ \sin(x-\gamma)=\frac{\sin x}{\sin y}\sin(y-\tau).
+\]
+The principal branch applies. To see this, let the height $h$ tend to
+infinity. Then $p/h,q/h\to1$ and $p-q=O(1/h)$. The cosine law, in the
+form $b^2=(p-q)^2+4pq\sin^2(T/2)$, gives $hT\to b$ and similarly
+$hS\to a$. Consequently $R_B/h\to b/(b-a)$ and $R_A/h\to a/(b-a)$.
+The cosine law on $OB_iA_i$ now gives $\cos\gamma\to1$. The right
+side of the sine identity stays strictly below $1$ at every height,
+so the branch cannot change by continuity. In particular
+$0<\gamma\le x$. The top and bottom rail vertices interleave in angle.
+
+\paragraph{Cutting the band.}
+In polar coordinates $(r,t)$ about $O$, first allow $t$ to run over
+the real line. Each rail is a positive radius graph over $t$, since
+every edge subtends an angle less than $\pi$. At $t=i\theta+\gamma$,
+$A_i$ is strictly inside the line of $B_iB_{i+1}$, on the side of $O$.
+At $t=i\theta$, $B_i$ is strictly outside the line of $A_{i-1}A_i$,
+since the triangle on a directed top edge is to its right. Thus the
+bottom rail has larger radius at each vertex angle. Between these
+angles the two line segments can intersect at most once, so the order
+holds throughout. The ribs join alternating vertices of these two
+graphs. Consecutive ribs occupy consecutive angular intervals, with
+their interiors between the rails. They tile the strip with precisely
+the triangles $T_i,S_i$.
+
+Cut along $B_0A_0$. This segment is strictly increasing in radius
+from $A_0$ to $B_0$. Indeed, the bottom edge has outward normal at
+angle $x$, and its triangle gives
+\[
+ \frac{R_A}{R_B}<\frac{\cos x}{\cos(x-\gamma)}
+                 \le \cos\gamma .
+\]
+The second inequality follows from
+$\cos(x-\gamma)\cos\gamma-\cos x=\sin(x-\gamma)\sin\gamma\ge0$.
+Extend the cut by radial rays inward from $A_0$ and outward from
+$B_0$. These extensions are outside the strip and the extended cut
+is a graph $t=g(r)$. The two copies bounding the cut band are
+$g(r)$ and $g(r)+n\theta$. Since $n\theta<2\pi$, the band projects
+injectively from the unwrapped polar coordinates to the plane.
+
+\paragraph{Attaching the small cap.}
+Set $k=\lfloor(n-1)/2\rfloor$ and attach the regular top cap to
+$A_kA_{k+1}$ on the inward side. Its center is at distance
+$d=R_A\cos x-r_A\cos y=(a/2)(\cot x-\cot y)>0$ from $O$, on the
+outward normal ray of that chord. It lies in the disk of radius $R_A$ because among its vertices the two hinge endpoints maximize distance to $O$.
+We claim it also lies on the inward side of every line $A_jA_{j+1}$,
+$0\le j<n$.
+
+Let $m=|j-k|\le n/2$. Define $f(t)=\sin t\sin(y-t)$ on $[0,y]$,
+extended periodically with period $y$. With $t=mx\bmod y$, the support
+of the cap in the $j$th outward normal direction is
+$d\cos(2mx)+r_A\cos(y-2t)$. Comparing this with the chord support
+$R_A\cos x=d+r_A\cos y$ reduces the claim to
+\[
+ f(mx)\ \le\ \frac{\sin^2(mx)}{\sin^2 x}\,f(x).
+\]
+For $m=0,1$ this is equality. The function $f$ is nonnegative,
+concave on $[0,y]$, symmetric about $y/2$, and vanishes at $0$.
+Concavity gives $f(u+v)\le f(u)+f(v)$ when $u+v\le y$. When
+$u+v>y$ apply the same inequality to $y-u,y-v$ and use symmetry.
+Thus $f(mx)\le mf(x)$. For $m\ge2$ and $0<x<y\le\pi/(2m)$,
+\[
+ \frac{\sin(mx)}{\sin x}>
+ \frac{1}{\sin(\pi/(2m))}\ge\sqrt m.
+\]
+The ratio decreases with $x$ since $z\cot z$ decreases on $(0,\pi)$.
+The last bound is equality for $m=2$ and follows from
+$\sin(\pi/(2m))\le\pi/(2m)\le1/\sqrt m$ for $m\ge3$.
+This proves the claim.
+
+The cap is separated from $S_i$ by the actual top chord $A_iA_{i+1}$.
+For $T_i$, its bottom outward normal, at angle $i\theta+x$, lies
+between the radial direction $i\theta+\gamma$ at $A_i$ and the top
+chord normal $i\theta+\gamma+x$. The disk bound and the chord bound
+therefore put the cap behind the line through $A_i$ with this bottom
+normal. Both $B_i,B_{i+1}$ are strictly beyond that line. This separates
+the top cap from every triangle, including the two end triangles.
+
+\paragraph{Attaching the large cap.}
+Use the bottom edge $B_kB_{k+1}$ and attach its cap outward. Its
+line supports the whole band on the inward side. In its outward normal
+direction the projection of $B_j$ is
+$R_B\cos((j-k)\theta-x)$, and that of $A_j$ is
+$R_A\cos((j-k)\theta-(x-\gamma))$. In either formula the cosine is
+largest at $j=k$ (possibly also $j=k+1$). Indeed, with
+$s=x$ or $s=x-\gamma$, the circular distance of $(j-k)\theta-s$
+from zero is at least $s$ for $0\le j\le n$. For $j\ne k$ the
+unwrapped distance is at least $\theta-s\ge s$ and is at most
+$2\pi-s$, using $1\le k\le n-2$ and $n\theta<2\pi$.
+The bottom vertices therefore respect their chord support, and all
+top vertices are strictly inside it, as $A_k$ is. The small cap also
+lies strictly inside by the separation for $T_k$. This proves the
+absence of overlaps.
+
+When $\tau=0$ the lateral faces are trapezoids. Take $\tau$ down to
+zero at fixed positive height. The slit $B_0A_0$ and both cap hinges
+remain true edges. Each disappearing diagonal is an uncut hinge that
+becomes flat within its trapezoid. Any positive-area overlap would
+persist for nearby positive twists, which proves the aligned case.
+
+\paragraph{Nonnested footprints and perturbations.}
+For $0<\tau\le y$ the smaller polygon has vertices strictly outside
+the larger one precisely when $r_A\cos(y-\tau)>r_B\cos y$.
+In this regime the outward normal of each bottom edge exposes the
+corresponding top vertex in the combined footprint; each bottom vertex
+is also exposed. All $2n$ projected vertices are strict outline
+vertices, and every limiting lateral triangle has positive area. The
+flat limit has positive defect at each vertex (twice its footprint
+exterior angle). Thus for $a<b$ the same proof gives
+$0<\theta(0)<\eta$ and a strict net even at height zero. In the
+inner-cap test $m\ge2$ gives strict separation and $m=1$ touches only
+a shared hinge endpoint. The outer support is strict off the two
+hinge endpoints. These facts ensure that the only contacts are those
+of the glued net. For $a=b$ the straight parallelogram band has the
+same strictness property. Strict embeddings of finite triangulated
+disks persist under small perturbations of nondegenerate triangles,
+so compactness gives stability under footprint perturbations for all
+heights in $[0,H]$, for each fixed $H$. The
+\href{tall-petals.pdf}{threshold for every petal choice}
+is uniformly bounded near each such pair. Taking $H$ above that bound
+gives an open family of arbitrary independent perturbations of the
+two regular polygons for which every positive height admits a net.
+
+\section{Two all-height certificates}\label{s:cert}
+The angle estimates above are sufficient conditions. A fixed tree can
+also be checked throughout a continuous height interval by developing
+each face and enclosing all separation signs with interval arithmetic.
+Both certificates here use this method on a closed box of footprint
+coordinates. The perturbed coordinates vary independently.
+
+\paragraph{The decagons from the thin-prismatoid construction.}
+Let $v_i=(\cos(i\pi/5),\sin(i\pi/5))$ and
+$w_i=(74v_i+25v_{i-1}+v_{i+1})/100$, with indices modulo ten.
+Keep intact the cap containing the even $v_i$ and the odd $w_i$.
+Cut all ten $v_iw_i$ and all the edges of the other cap except
+$w_0v_1$. Each petal consists of two lateral triangles. This single
+tree gives a net at every $h>0$, even if each of the forty planar
+coordinates changes by any amount in $[-2^{-14},2^{-14}]$.
+The verifier certifies all $\binom{22}{2}=231$ face pairs on
+$0<h\le128$. The tall-petal bound is below 81 on this box.
+
+\paragraph{A nonnested obstruction to every band unfolding.}
+Use the following top and bottom vertices in cyclic order.
+\[
+\begin{array}{c|rrrrrr}
+ i&0&1&2&3&4&5\\\hline
+ a_i&(100,0)&(27,47)&(-50,87)&(-55,0)&(-50,-87)&(27,-47)\\
+ b_i&(292,-13)&(134,96)&(-35,187)&(-49,-4)&(-45,-196)&(128,-113)
+\end{array}
+\]
+At height $15$ there are twelve possible lateral seams. For each seam
+and each of the six top hinges the interior of $A$ overlaps a lateral
+triangle. This rules out all band unfoldings independently of where
+the bottom cap attaches. The example was found by varying the shape
+of \href{https://arxiv.org/abs/0710.0811}{O'Rourke's nested band
+obstruction}. Here both caps have extreme vertices on the combined
+outline, and no three projected vertices are collinear.
+
+The following petal tree works at \emph{every} positive height. Keep
+the bottom intact, keep $a_0a_1$ as the only hinge to the top, and
+cut the lateral edges $a_5b_0$ and $a_i b_i$ for $1\le i\le5$.
+Both the negative and positive assertions hold throughout an independent
+perturbation of $\pm 2^{-25}$ to each of the 24 coordinates. The
+interval verifier checks all $\binom{14}{2}=91$ pairs on
+$0<h\le65536$. Beyond this range the tall-petal bound applies.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{scope}[xshift=0cm,line join=round,line width=.35pt]
+\filldraw[draw=capB,fill=capB!15] (1.903,2.007)--(0.170,3.202)--(-1.683,4.200)--(-1.837,2.105)--(-1.793,0.000)--(0.104,0.910)--cycle;
+\filldraw[draw=capA,fill=capA!15,fill opacity=.66] (-0.203,2.149)--(-1.003,2.665)--(-1.848,3.103)--(-1.903,2.149)--(-1.848,1.195)--(-1.003,1.634)--cycle;
+\node[below,font=\small] at (0,-.12) {Footprints};\end{scope}
+\begin{scope}[xshift=4.6cm,line join=round,line width=.35pt]
+\filldraw[draw=capB,fill=capB!15] (-0.414,3.676)--(-1.508,4.200)--(-1.533,2.987)--(-1.444,1.780)--(-0.376,2.355)--(0.622,3.044)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.118,1.933)--(0.622,3.044)--(-0.376,2.355)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.323,1.607)--(0.118,1.933)--(-0.376,2.355)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.323,1.607)--(-0.376,2.355)--(-1.294,1.562)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.733,1.243)--(-0.323,1.607)--(-1.294,1.562)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.733,1.243)--(-1.294,1.562)--(-0.355,0.799)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.308,0.893)--(-0.733,1.243)--(-0.355,0.799)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.308,0.893)--(-0.355,0.799)--(0.558,0.000)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.105,0.528)--(-0.308,0.893)--(0.558,0.000)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.105,0.528)--(0.558,0.000)--(1.100,1.084)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.334,1.026)--(0.105,0.528)--(1.100,1.084)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.334,1.026)--(1.100,1.084)--(1.533,2.219)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.517,1.543)--(0.334,1.026)--(1.533,2.219)--cycle;
+\filldraw[draw=capA,fill=capA!17] (0.118,1.933)--(-0.323,1.607)--(-0.732,1.242)--(-0.230,1.017)--(0.295,0.852)--(0.232,1.396)--cycle;
+\begin{scope}\clip (0.118,1.933)--(-0.323,1.607)--(-0.732,1.242)--(-0.230,1.017)--(0.295,0.852)--(0.232,1.396)--cycle;
+\fill[red!74!black] (-0.308,0.893)--(-0.733,1.243)--(-0.355,0.799)--cycle;
+\fill[red!74!black] (0.334,1.026)--(0.105,0.528)--(1.100,1.084)--cycle;
+\end{scope}
+\node[below,font=\small] at (0,-.12) {One band unfolding};\end{scope}
+\begin{scope}[xshift=9.2cm,line join=round,line width=.35pt]
+\filldraw[draw=capB,fill=capB!15] (0.102,3.113)--(-1.103,3.691)--(-1.131,2.354)--(-1.034,1.023)--(0.143,1.657)--(1.244,2.416)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.689,1.192)--(1.244,2.416)--(0.143,1.657)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.202,0.833)--(0.689,1.192)--(0.143,1.657)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.022,0.840)--(0.143,1.657)--(-1.034,1.023)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.506,0.546)--(0.022,0.840)--(-1.034,1.023)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-1.202,1.715)--(-1.034,1.023)--(-1.131,2.354)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-1.242,2.321)--(-1.202,1.715)--(-1.131,2.354)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-1.244,2.327)--(-1.131,2.354)--(-1.103,3.691)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-1.228,2.934)--(-1.244,2.327)--(-1.103,3.691)--cycle;
+\filldraw[draw=black!65,fill=black!5] (-0.529,4.200)--(-1.103,3.691)--(0.102,3.113)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.023,3.956)--(-0.529,4.200)--(0.102,3.113)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.192,3.955)--(0.102,3.113)--(1.244,2.416)--cycle;
+\filldraw[draw=black!65,fill=black!5] (0.689,1.192)--(0.820,0.601)--(1.244,2.416)--cycle;
+\filldraw[draw=capA,fill=capA!17] (0.689,1.192)--(0.202,0.833)--(-0.249,0.431)--(0.305,0.183)--(0.884,0.000)--(0.814,0.600)--cycle;
+\node[below,font=\small] at (0,-.12) {Petal unfolding};\end{scope}
+\end{tikzpicture}\\[2pt]
+\parbox{.9\linewidth}{\small The hexagons at $h=15$. Teal is the top
+cap and brown is the bottom. Red marks the intersection of the top
+with lateral faces in the displayed band unfolding. Each panel
+has its own scale.}
+\end{figure}
+
+\paragraph{How the certificates work.}
+For a directed hinge $ab$ of a triangle in a developing face, let
+$u=b-a$ and $v=c-a$ denote the horizontal differences and let $d,e$
+be the corresponding changes in level ($0,1$ or $-1$). In the
+developing plane let $U$ be the placed hinge vector, directed with
+the child face on its left. Put $t=h^2$. The vector to $c$ there is
+\[
+ \frac{(u\cdot v+tde)\,U+
+ \sqrt{\det(u,v)^2+t\lVert eu-dv\rVert^2}\,JU}
+      {u\cdot u+td^2}.
+\]
+This is the dot product and cross-product magnitude of the spatial
+triangle resolved in the basis $(U,JU)$. The cut dual graph is verified
+to be a tree. At each subdivision of a height interval the code seeks
+a separating edge line for every unresolved pair of convex faces. For
+the band obstruction it tests for overlap by checking that every directed edge of
+either face has some vertex of the other face on its strictly interior
+side. The separating axis theorem then gives positive-area overlap.
+
+Every arithmetic endpoint is rounded outward using integers.
+For an interval touching $t=0$, exact coincidences of the two limiting
+vertex placements are proved by composing the planar reflections across
+projected hinges. When a separating orientation vanishes there, its
+strict sign for $t>0$ can be certified by its interval derivative.
+Strict hull support tests verify that the specified faces are the true
+facets throughout each coordinate box. The tail bound in each case is
+\href{tall-petals.pdf}{\emph{The height needed for every petal
+unfolding}, Theorem~1}. The code checks
+its footprint parameters with the same outward rounding.
+
+Run the two verifiers in the \texttt{certificates} directory with the
+Python standard library.
+\begin{verbatim}
+python verify_decagon.py
+python verify_band_obstruction.py
+\end{verbatim}
+At 100 and 180 fractional bits the two proofs use
+1,352 and 13,163 interval evaluations respectively.
+
+\paragraph{Range left by these methods.}
+Theorem~\ref{t:bound} and the companion note
+\href{thin-prismatoids.pdf}{\emph{Edge unfoldings of thin prismatoids}}
+leave a possible intermediate interval for nonnested footprints.
+The later \href{prescribed-base.pdf}{prescribed-base construction}
+covers this interval. \href{https://doi.org/10.1016/j.comgeo.2023.102033}{Radons}
+settles the nested case at all heights. The hexagon
+example rules out a proof that keeps the whole band intact at every
+height. The bridge proof uses the fact that every lateral cell
+collapses onto a single limiting cap edge as the two footprints
+approach the same polygon and the height tends to zero. For arbitrary
+footprints the lateral cells can retain positive width, and the
+clearance between nonadjacent cells used in Section~\ref{s:near}
+requires a different argument.
+
+\end{document}

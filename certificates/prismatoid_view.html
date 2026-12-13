@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prismatoid edge unfoldings</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: var(--foreground, #223349);
+  --sub: color-mix(in srgb, var(--ink) 78%, var(--sheet));
+  --rule: var(--border, #ccd5de);
+  --sheet: var(--card, #f7f9fb);
+  --base: #a5c7e4;
+  --lid: #89cfbd;
+  --link: #f5be77;
+  --side: #e2e8f0;
+  --line: #344960;
+  --hinge: #a22469;
+  --pick: #c8400e;
+  --dim: #627d96;
+  --font: var(--font-sans, system-ui, sans-serif);
+  --mono: var(--font-mono, ui-monospace, Consolas, monospace);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: var(--foreground, #e0e8f3);
+    --sub: color-mix(in srgb, var(--ink) 78%, var(--sheet));
+    --rule: var(--border, #425066);
+    --sheet: var(--card, #212b39);
+    --base: #326689;
+    --lid: #2e7163;
+    --link: #905e2c;
+    --side: #344256;
+    --line: #c1cedc;
+    --hinge: #ff9bdb;
+    --pick: #ffdb73;
+    --dim: #a8b5c6;
+  }
+}
+* { box-sizing: border-box }
+body { color: var(--ink); margin: 0 auto; font: 14px/1.45 var(--font); max-width: 920px }
+main { margin: 12px 0 }
+header, .controls, .key, .edge-list, .figures, footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+header { justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--rule) }
+select, input, button { color: inherit; background: var(--sheet); font: inherit; border: 1px solid var(--rule); border-radius: 6px }
+button, select { cursor: pointer; min-height: 32px; padding: 4px 9px }
+select { flex: 1 1 200px; max-width: 320px; min-width: 0; font-weight: 600 }
+button:hover, button:focus-visible { border-color: var(--ink) }
+button[aria-pressed="true"] { color: var(--ink); background: var(--base); border-color: transparent; font-weight: 600 }
+.controls { margin: 10px 0; gap: 8px; font-variant-numeric: tabular-nums }
+#bases { display: flex; gap: 3px }
+#bases button { min-width: 34px }
+#height { width: 79px; padding: 5px; text-align: right }
+#slider { flex: 1; min-width: 70px; height: 24px; margin: 0; accent-color: #3b8192 }
+#reset { font-size: 12px }
+.figures { align-items: stretch; gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius, 12px); padding: 10px }
+figure { flex: 1; margin: 0; min-width: 0; position: relative }
+figure+figure { flex: 1.7; border-left: 1px solid var(--rule) }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 8px; gap: 4px; font-size: 13px; font-weight: 600 }
+figcaption span { font-weight: 400; color: var(--sub); font: 12px/1.5 var(--mono) }
+svg { display: block; width: 100%; height: 300px; overflow: visible }
+svg line, svg polygon { stroke-linejoin: round; stroke-linecap: round }
+svg text { fill: var(--ink); font: 11px var(--mono); text-anchor: middle; dominant-baseline: central; pointer-events: none }
+svg .edge { stroke: var(--line); stroke-width: 1.3 }
+svg .join { stroke: var(--dim); stroke-dasharray: 4 4; stroke-width: 1.2 }
+svg .lid-edge { stroke: var(--hinge); stroke-width: 2; stroke-dasharray: 5 3 }
+svg .focus { stroke: var(--pick); stroke-width: 3.5 }
+.key { justify-content: center; margin: 9px 0; gap: 6px 15px; color: var(--sub); font-size: 12px }
+.key span { display: flex; align-items: center; gap: 5px }
+.swatch { display: inline-block; width: 12px; height: 10px; border-radius: 2px }
+.key .lid-hinge { border-top: 2px dashed var(--hinge); width: 18px }
+.key .uncut { border-top: 2px dashed var(--dim); width: 18px }
+.key .cut { border-top: 2px solid var(--line); width: 18px }
+#description { margin: 9px 0; line-height: 1.5 }
+summary { cursor: pointer; padding: 8px 0 4px; font-weight: 600; font-size: 13px }
+details { border-top: 1px solid var(--rule) }
+.edge-list { gap: 5px; margin: 6px 0; flex-wrap: wrap }
+.edge-list button { font: 12px var(--mono); padding: 5px 7px; min-height: 28px }
+.edge-list button[aria-pressed="true"] { background: transparent; color: var(--pick); border-color: var(--pick) }
+small, footer { color: var(--sub); font-size: 12px }
+footer { margin-top: 6px; justify-content: space-between; gap: 4px }
+pre { overflow-x: auto; padding: 8px; font: 12px/1.6 var(--mono); background: var(--sheet); border-radius: 6px }
+[hidden] { display: none !important }
+@media (max-width: 550px) {
+  body { font-size: 13px }
+  .controls { gap: 6px }
+  .controls button { padding: 4px 7px }
+  #height { width: 62px }
+  #slider { flex: 1 0 100%; order: 4 }
+  .figures { padding: 7px 2px }
+  .figures svg { height: 210px }
+  figure+figure { flex: 1.45 }
+  figcaption { font-size: 12px; padding-inline: 5px; min-height: 36px; align-content: flex-start }
+  figcaption span { width: 100%; font-size: 11px }
+  .key { gap: 4px 10px }
+}
+.switch { display: flex; gap: 4px; margin-left: 4px }
+.switch button { font-size: 13px }
+#play { min-width: 64px; background: var(--ink); color: var(--sheet); font-weight: 600 }
+#time { flex: 1 1 100px; min-width: 55px; accent-color: var(--pick) }
+#caption { margin: 0 0 7px; font-size: 13px; font-variant-numeric: tabular-nums }
+#net.tilt { cursor: grab; touch-action: none }
+#net.tilt:active { cursor: grabbing }
+#status { font-size: 13px; color: var(--pick) }
+svg .active { stroke: var(--pick); stroke-width: 3 }
+svg .marker { paint-order: stroke; stroke: var(--sheet); stroke-width: 3; font-weight: 600 }
+svg .capname { font-size: 15px; font-weight: 600 }
+button:disabled { cursor: default; opacity: .5 }
+@media (max-width: 550px) {
+  .switch { margin-left: auto }
+  .switch button { font-size: 12px }
+  #reset { display: none }
+  #motion { gap: 4px }
+  #play { min-width: 50px }
+  #viewzero { font-size: 12px }
+  .figures:has(#net.tilt) { flex-direction: column }
+  .figures:has(#net.tilt) figure:first-child { display: none }
+  .figures:has(#net.tilt) figure+figure { border-left: none }
+  #net.tilt { height: 275px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <select id="sample" aria-label="Example"></select>
+  <div class="controls" style="margin:0"><span>Base</span><div id="bases" role="group" aria-label="Prescribed base"></div></div>
+</header>
+<div class="controls">
+  <label for="height">Height</label>
+  <input id="height" type="number" min="0" step="any">
+  <input id="slider" type="range" min="-6" max="6" step="0.01" value="0" aria-label="Height on a logarithmic scale">
+  <button id="reset">Reset height</button>
+  <div class="switch" role="group" aria-label="Display">
+    <button id="flat" aria-pressed="true">Flat net</button>
+    <button id="opening" aria-pressed="false">Blooming</button>
+  </div>
+</div>
+<div class="figures">
+  <figure>
+    <figcaption>Footprints <span id="sizes"></span></figcaption>
+    <svg id="plan" role="img" aria-label="Two convex hulls in plan view"></svg>
+  </figure>
+  <figure>
+    <figcaption><b id="mode">Unfolding</b> <span id="path"></span></figcaption>
+    <svg id="net" role="img" aria-label="Planar edge unfolding"></svg>
+  </figure>
+</div>
+<div class="key">
+  <span><i class="swatch" style="background:var(--base)"></i>Base</span>
+  <span class="with-lid"><i class="swatch" style="background:var(--lid)"></i>Lid</span>
+  <span class="with-lid"><i class="swatch" style="background:var(--link)"></i>Bridge</span>
+  <span><i class="cut"></i>Cut</span>
+  <span><i class="uncut"></i>Hinge</span>
+  <span class="with-lid"><i class="lid-hinge"></i>Lid hinge</span>
+</div>
+<div id="motion" hidden>
+  <div class="controls">
+    <button id="play">Play</button>
+    <button id="prev" aria-label="Previous hinge">‹</button>
+    <input id="time" type="range" min="0" step="0.001" value="0" aria-label="Opening progress">
+    <button id="next" aria-label="Next hinge">›</button>
+    <button id="viewzero">Reset view</button>
+  </div>
+  <p id="caption"></p>
+</div>
+<p id="status" hidden role="alert"></p>
+<p id="description"></p>
+<details open>
+  <summary id="cut-title"></summary>
+  <div class="edge-list" id="cuts"></div>
+  <small>Select a cut to locate both copies in the flat net. Lower vertices are b, upper vertices a.</small>
+</details>
+<details>
+  <summary>Coordinates and opening order</summary>
+  <pre id="numbers"></pre>
+</details>
+<footer>One fixed set of cuts per base for all heights. <span>Drawings use separate scales and rounded coordinates.</span></footer>
+</main>
+<script>
+"use strict";
+const examples = /*CASES*/[];
+
+// Coordinates use the original, outward-oriented cycles of the facets.
+const plus = (a,b) => a.map((x,i)=>x+b[i]);
+const minus = (a,b) => a.map((x,i)=>x-b[i]);
+const times = (a,s) => a.map(x=>x*s);
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit = v => times(v,1/Math.hypot(...v));
+const lerp = (p,q,f) => plus(p,times(minus(q,p),f));
+const pairKey = (a,b) => a<b ? a+"-"+b : b+"-"+a;
+const clamp = (t,l,r) => Math.min(r,Math.max(t,l));
+const mapValues = (obj,f) => Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v,k)]));
+function normal([a,b,c]) {
+  return unit(cross(minus(b,a),minus(c,a)));
+}
+function rotate(v,k,a) {
+  const c=Math.cos(a), s=Math.sin(a);
+  return plus(plus(times(v,c), times(cross(k,v),s)),times(k,dot(k,v)*(1-c)));
+}
+function mechanism(example,view,height) {
+  const xyz = mapValues(example.xy, ([x,y,z])=>[x,y,z*height]);
+  const faces = mapValues(view.facets, vs=>vs.map(v=>xyz[v]));
+  const normals = mapValues(faces,normal);
+  const steps = view.opening.map(({fixed,moving,axis,action},i)=>{
+    const [p,q] = axis.map(v=>xyz[v]);
+    const k = unit(minus(q,p)), n = normals[moving], target = normals[fixed];
+    const angle = Math.atan2(dot(k,cross(n,target)),dot(n,target));
+    if (!(angle>0 && angle<=Math.PI)) throw Error("Hinge outside floating point range");
+    return {i,fixed,moving,k,p,angle,action,axis};
+  });
+  // Resolve the parent map in tree order, independent of the order of motions.
+  const children = mapValues(faces,()=>[]);
+  for (const step of steps) children[step.fixed].push(step);
+  const order = [...children[view.base]];
+  for (const step of order) order.push(...children[step.moving]);
+  const z = times(normals[view.base],-1);
+  const [p0,p1] = faces[view.base];
+  const x = view.base==="B" || view.base==="A" ? [1,0,0] : unit(minus(p1,p0));
+  const y = cross(z,x);
+  function pose(time) {
+    const frames = {[view.base]: {rows:[x,y,z], shift:[0,0,0]}};
+    for (const {fixed,moving,k,p,i,angle} of order) {
+      const parent = frames[fixed], turn = angle * clamp(time-i,0,1);
+      if (turn===0) { frames[moving]=parent; continue }
+      // Compose the parent's rigid map with a rotation about the original edge.
+      const rows = parent.rows.map(row=>rotate(row,k,-turn));
+      const shift = rows.map((r,j)=>parent.shift[j]+dot(minus(parent.rows[j],r),minus(p,p0)));
+      frames[moving]={rows,shift};
+    }
+    return mapValues(faces,(polygon,id)=>{
+      const {rows,shift} = frames[id];
+      return polygon.map(p=>plus(shift,rows.map(r=>dot(r,minus(p,p0)))));
+    });
+  }
+  return {pose,steps,xyz,view};
+}
+
+// Draw from back to front. A splitting plane can cut through another
+// polygon, especially when a fan extends below the horizontal plane.
+// Keep each incoming edge's style and leave new internal seams uninked.
+function depthOrder(polys,eps) {
+  if (polys.length<2) return polys;
+  const [pivot,...rest]=polys, start=pivot.nodes[0].p;
+  const back=[], front=[], same=[pivot];
+  const n=pivot.normal[2]>0 ? pivot.normal : times(pivot.normal,-1);
+  for (const poly of rest) {
+    const path=poly.nodes, s=path.map(v=>{
+      const t=dot(minus(v.p,start),n);
+      return Math.abs(t)<=eps ? 0 : t;
+    });
+    if (!s.some(x=>x>0)) {
+      (s.some(x=>x<0) ? back : same).push(poly);
+    } else if (!s.some(x=>x<0)) {
+      front.push(poly);
+    } else {
+      for (const side of [-1,1]) {
+        const out=[];
+        for (let j=0;j<s.length;j++) {
+          const i=(j+s.length-1)%s.length;
+          if (s[i]*s[j]<0) {
+            out.push({p:lerp(path[i].p,path[j].p,s[i]/(s[i]-s[j])),
+                      style:side*s[i]>0 ? path[j].style : null});
+          }
+          if (side*s[j]>=0) {
+            out.push(!s[j] && side*s[i]<0 ? {p:path[j].p,style:null} : path[j]);
+          }
+        }
+        (side>0 ? front : back).push({...poly,nodes:out});
+      }
+    }
+  }
+  return [...depthOrder(back,eps), ...same, ...depthOrder(front,eps)];
+}
+
+// The drawing uses rounded coordinates only. The hinge list is fixed.
+const $ = id=>document.getElementById(id);
+const plan=$("plan"), net=$("net");
+const add = (parent,tag,attrs={},label="")=>{
+  const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  if (label!=="") el.textContent=label;
+  parent.append(el);
+  return el;
+};
+const line = (svg,[x1,y1],[x2,y2],style) => add(svg,"line",{x1,y1,x2,y2,class:style});
+const polygon = (svg,pts,col) => add(svg,"polygon",{points:pts.map(p=>p.slice(0,2).join(",")).join(" "),fill:col});
+const label = (svg,[x,y],t,cl="") => add(svg,"text",{x,y,class:cl},t);
+const bounds = points=>{
+  const lo=[Infinity,Infinity], hi=[-Infinity,-Infinity];
+  for (const pt of points) for (let i=0;i<2;i++) {
+    lo[i]=Math.min(lo[i],pt[i]); hi[i]=Math.max(hi[i],pt[i]);
+  }
+  return {cx:(lo[0]+hi[0])/2, cy:(lo[1]+hi[1])/2, w:hi[0]-lo[0], h:hi[1]-lo[1]};
+};
+function project(svg,box,pad=14) {
+  const w=Math.max(svg.clientWidth,50), h=Math.max(svg.clientHeight,60);
+  const sc=Math.min((w-2*pad)/(box.w||1e-12),(h-2*pad)/(box.h||1e-12));
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  return ([x,y,z=0])=>[w/2+sc*(x-box.cx),h/2-sc*(y-box.cy),z*sc];
+}
+let example, view, mech, end, box3, height, cut=null;
+let in3D=false, time=0, yaw=-0.29, pitch=0.83, playing=false, previous=0, animation=0;
+const color = c=>"var(--"+c+")";
+function faceColor(id) {
+  if (id===view.base) return "base";
+  if (view.lid_face) {
+    if (id==="B" || id==="A") return "lid";
+    if (id===view.root || id===view.lid_face) return "link";
+  }
+  return "side";
+}
+function drawPlan() {
+  plan.replaceChildren();
+  if (!plan.clientWidth) return;
+  const xy=example.xy, keys=Object.keys(xy);
+  const map=project(plan,bounds(Object.values(xy)),20);
+  const groups=["b","a"].map(c=>keys.filter(v=>v[0]===c));
+  for (const vs of groups) {
+    const cap=vs[0][0].toUpperCase(), fill=color(cap===view.base ? "base" : "lid");
+    const ps=vs.map(v=>map(xy[v]));
+    if (ps.length>=3) {
+      const face=polygon(plan,ps,fill);
+      face.setAttribute("opacity",0.73); face.setAttribute("stroke",color("line"));
+      face.setAttribute("stroke-width",1.25);
+    } else if (ps.length===2) {
+      const seg=line(plan,ps[0],ps[1],"edge");
+      seg.style.strokeWidth=3;
+    }
+  }
+  if (view.lid_face) {
+    for (const [id,style] of [[view.base,"link"],[view.base==="B"?"A":"B","hinge"]]) {
+      const other=id===view.base ? view.root : view.lid_face;
+      const [p,q]=view.facets[id].filter(v=>view.facets[other].includes(v)).map(v=>map(xy[v]));
+      const edge=line(plan,p,q,"");
+      edge.style.stroke=color(style); edge.style.strokeWidth=3.5;
+    }
+  }
+  if (cut) line(plan,...cut.map(v=>map(xy[v])),"focus");
+  const taken=[];
+  for (const vs of groups) {
+    const center=times(vs.map(v=>map(xy[v])).reduce(plus),1/vs.length);
+    for (const v of vs) {
+      const [x,y]=map(xy[v]), selected=cut && cut.includes(v);
+      const dot=add(plan,"circle",{cx:x,cy:y,r:selected?3.6:2.3,fill:color(selected?"pick":"line")});
+      add(dot,"title",{},v+" ("+xy[v].slice(0,2).join(", ")+")");
+      if ((cut && !selected) || (!cut && keys.length>16)) continue;
+      const a=Math.atan2(y-center[1],x-center[0]);
+      const choices=[0,.65,-.65,1.25,-1.25,2.1,-2.1,Math.PI];
+      for (const da of choices) {
+        const tx=x+13*Math.cos(a+da), ty=y+12*Math.sin(a+da);
+        if (tx<8 || tx>plan.clientWidth-8 || ty<7 || ty>plan.clientHeight-7) continue;
+        if (taken.some(([a,b])=>Math.abs(tx-a)<15 && Math.abs(ty-b)<11)) continue;
+        if (keys.some(k=>Math.hypot(...minus(map(xy[k]),[tx,ty,xy[k][2]]).slice(0,2))<8)) continue;
+        label(plan,[tx,ty],v,"marker");
+        taken.push([tx,ty]); break;
+      }
+    }
+  }
+}
+function camera(p) {
+  const [x,y,z]=p, u=x*Math.cos(yaw)-y*Math.sin(yaw), v=y*Math.cos(yaw)+x*Math.sin(yaw);
+  return [u,v*Math.sin(pitch)+z*Math.cos(pitch),z*Math.sin(pitch)-v*Math.cos(pitch)];
+}
+function measure() {
+  // Maintain the same scale through each complete motion.
+  const pts=[], n=mech.steps.length;
+  for (let i=0;i<=Math.min(4*n,120);i++) {
+    const pose=mech.pose(n*i/Math.min(4*n,120));
+    for (const p of Object.values(pose).flat()) pts.push(camera(p));
+  }
+  box3=bounds(pts);
+}
+function drawNet() {
+  net.replaceChildren();
+  if (!mech) return;
+  const parts=in3D ? mech.pose(time) : end;
+  const here=in3D && time<mech.steps.length ? mech.steps[Math.floor(time)] : null;
+  const selected=cut && pairKey(...cut);
+  const keys=new Map(mech.steps.map(s=>[pairKey(...s.axis),s]));
+  const onScreen=project(net,in3D?box3:bounds(Object.values(end).flat()),in3D?17:13);
+  const polys=[];
+  for (const [id,points] of Object.entries(parts)) {
+    const vs=view.facets[id], pts=points.map(p=>onScreen(in3D?camera(p):p));
+    const nodes=vs.map((v,i)=>{
+      const k=pairKey(vs[(i+vs.length-1)%vs.length],v), s=keys.get(k);
+      let style = k===selected ? "focus" : !s ? "edge" : s===here ? "active" :
+                  s.action==="lid" ? "lid-edge" : "join";
+      if (!in3D && s && s.moving===id) style=null;
+      return {p:pts[i],style};
+    });
+    polys.push({id,nodes,normal:normal(pts)});
+  }
+  const order=in3D ? depthOrder(polys,1e-7) : polys;
+  for (const poly of order) {
+    const pts=poly.nodes.map(n=>n.p), name=poly.id;
+    const face=polygon(net,pts,color(faceColor(name)));
+    add(face,"title",{},name+"   "+view.facets[name].join(" · "));
+    for (let i=0;i<pts.length;i++) {
+      const style=poly.nodes[i].style;
+      if (style) line(net,pts[(i+pts.length-1)%pts.length],pts[i],style);
+    }
+    if (!in3D && (name===view.base || faceColor(name)==="lid")) {
+      const center=times(pts.reduce(plus),1/pts.length);
+      const distance=Math.min(...pts.map((p,i)=>{
+        const [dx,dy]=minus(pts[(i+1)%pts.length],p);
+        return Math.abs(dx*(center[1]-p[1])-dy*(center[0]-p[0]))/Math.hypot(dx,dy);
+      }));
+      if (distance>10) label(net,center,name,"capname");
+    }
+  }
+  if (in3D) {
+    // Show the active axis even if the lid or another face hides it.
+    if (here) {
+      const pts=here.axis.map(v=>onScreen(camera(parts[here.fixed][view.facets[here.fixed].indexOf(v)])));
+      const guide=line(net,pts[0],pts[1],"active");
+      guide.setAttribute("stroke-dasharray","3 5");
+      for(const [cx,cy] of pts) add(net,"circle",{cx,cy,r:3,fill:color("pick"),stroke:color("sheet"),"stroke-width":1});
+    }
+    const verb={fan:"Flatten",petal:"Lower",roll:"Roll onto",lid:"Swing down"};
+    const n=mech.steps.length;
+    $("caption").textContent=here ? "Hinge "+(here.i+1)+" of "+n+" · "+verb[here.action]+" "+
+      here.moving+" around "+here.axis.join("–")+" · "+((time-here.i)*here.angle*180/Math.PI).toFixed(1)+
+      "° / "+(here.angle*180/Math.PI).toFixed(1)+"°" :
+      "All "+n+" hinges open. The planar net is complete.";
+    $("time").value=time;
+    $("prev").disabled=time<=0;
+    $("next").disabled=time>=n;
+  }
+}
+function pause() {
+  playing=false;
+  cancelAnimationFrame(animation);
+  $("play").textContent="Play";
+}
+function clockTick(t) {
+  if (!playing) return;
+  time=Math.min(mech.steps.length,time+Math.min(t-previous,80)/1400);
+  previous=t;
+  drawNet();
+  if (time>=mech.steps.length) pause();
+  else animation=requestAnimationFrame(clockTick);
+}
+function selectCut(i) {
+  const c=view.cuts[i];
+  cut=c===cut ? null : c;
+  Array.from($("cuts").children).forEach((button,j)=>button.setAttribute("aria-pressed",cut===view.cuts[j]));
+  drawPlan();
+  drawNet();
+}
+function explain() {
+  const n=mech.steps.length;
+  const lid=view.base==="B" ? "A" : "B";
+  const caps=["b","a"].map(c=>Object.entries(example.xy).filter(([v])=>v.startsWith(c)));
+  $("path").textContent=view.lid_face ?
+    [...new Set([view.base,view.root,view.lid_face,lid])].join(" → ") : Object.keys(view.facets).length+" faces";
+  $("sizes").textContent=caps.map((vs,i)=>["B","A"][i]+" "+vs.length).join(" · ");
+  const messages={
+    "adjacent-positive":"The lid hinge turns forward. Measure the first fan’s quarter-turn from "+view.lid_face+".",
+    "adjacent-wide":"The hinge is more than a quarter-turn away. Give the first fan just "+view.lid_face+".",
+    "shared":"A common edge normal gives a single trapezoid between the caps.",
+    "adjacent":"The bridge consists of the two triangles "+view.root+" and "+view.lid_face+".",
+    "pyramid":"Keep each side triangle on the base. Cut the edges from the apex.",
+    "segment":"Cut the segment and attach the side faces using the ordinary fan splits.",
+    "tetrahedron":"Two skew segments give a tetrahedron. Use "+view.base+" as a triangular base."
+  };
+  $("description").textContent=in3D ?
+    "Drag to rotate the view. The active hinge is dotted where another face hides it." :
+    ((view.lid_face ? "Keep every edge of "+view.base+" and attach "+lid+" to "+view.lid_face+". " : "")+messages[view.case]);
+  $("numbers").textContent=caps.map(vs=>vs.map(([v,p])=>v+" ("+p.slice(0,2).join(", ")+")").join("   ")).join("\n")+
+    "\nh = "+height+"\n\n"+mech.steps.map((step,i)=>
+       String(i+1).padStart(2)+". "+step.action.padEnd(6)+" "+step.fixed+" – "+step.moving+
+       "   "+step.axis.join(" → ")+"   "+(step.angle*180/Math.PI).toFixed(3)+"°").join("\n");
+  $("time").max=n;
+  $("motion").hidden=!in3D;
+  $("flat").setAttribute("aria-pressed",!in3D);
+  $("opening").setAttribute("aria-pressed",in3D);
+  $("mode").textContent=in3D?"Opening":"Unfolding";
+  net.classList.toggle("tilt",in3D);
+  document.querySelectorAll(".with-lid").forEach(el=>el.hidden=!view.lid_face);
+}
+function refresh() {
+  pause();
+  try {
+    mech=mechanism(example,view,height);
+    end=mech.pose(mech.steps.length);
+    if (Object.values(end).flat(2).some(x=>!Number.isFinite(x))) throw Error("Unrepresentable drawing");
+    $("status").hidden=true;
+    explain();
+    drawPlan();
+    if (in3D) measure();
+    drawNet();
+  } catch (e) {
+    mech=null;
+    net.replaceChildren();
+    $("status").hidden=false;
+    $("status").textContent="The coordinates exceed drawing precision. Try a height closer to the default.";
+  }
+}
+function setHeight(h) {
+  if (!Number.isFinite(h) || h<=0) return;
+  height=h;
+  $("height").value=h;
+  $("slider").value=Math.log2(h/example.height);
+  refresh();
+}
+function chooseBase(i) {
+  view=example.views[i];
+  time=0;
+  cut=null;
+  $("bases").replaceChildren(...example.views.map((v,j)=>{
+    const b=document.createElement("button");
+    b.textContent=v.base;
+    b.setAttribute("aria-pressed",j===i);
+    b.onclick=()=>chooseBase(j);
+    return b;
+  }));
+  $("cut-title").textContent="Cut edges ("+view.cuts.length+")";
+  $("cuts").replaceChildren(...view.cuts.map(([a,b],j)=>{
+    const button=document.createElement("button");
+    button.textContent=a+"–"+b;
+    button.setAttribute("aria-pressed","false");
+    button.onclick=()=>selectCut(j);
+    return button;
+  }));
+  setHeight(height);
+}
+function chooseExample(i) {
+  $("sample").value=String(i);
+  example=examples[i];
+  height=example.height;
+  yaw=-.29; pitch=.83;
+  chooseBase(0);
+}
+function scrub(t) {
+  pause();
+  if (!mech) return;
+  time=clamp(t,0,mech.steps.length);
+  drawNet();
+}
+$("play").onclick=()=>{
+  if (!mech || playing) { pause(); return }
+  if (time>=mech.steps.length) time=0;
+  playing=true;
+  $("play").textContent="Pause";
+  previous=performance.now();
+  animation=requestAnimationFrame(clockTick);
+};
+$("time").oninput=e=>scrub(Number(e.target.value));
+$("prev").onclick=()=>scrub(Math.ceil(time)-1);
+$("next").onclick=()=>scrub(Math.floor(time)+1);
+$("flat").onclick=()=>{ in3D=false; refresh() };
+$("opening").onclick=()=>{ in3D=true; refresh() };
+$("slider").oninput=e=>setHeight(Number((example.height*2**Number(e.target.value)).toPrecision(6)));
+$("height").onchange=e=>{
+  const v=Number(e.target.value);
+  setHeight(v>0 && Number.isFinite(v) ? v : height);
+};
+$("reset").onclick=()=>setHeight(example.height);
+$("viewzero").onclick=()=>{ yaw=-.29; pitch=.83; refresh() };
+let drag=null;
+net.onpointerdown=e=>{
+  if (!in3D || !mech) return;
+  net.setPointerCapture(e.pointerId);
+  drag=[e.clientX,e.clientY,yaw,pitch];
+};
+net.onpointermove=e=>{
+  if (!drag) return;
+  yaw=drag[2]+(e.clientX-drag[0])*.012;
+  pitch=clamp(drag[3]+(e.clientY-drag[1])*.012,-1.57,1.57);
+  measure(); drawNet();
+};
+net.onlostpointercapture=net.onpointercancel=net.onpointerup=()=>{ drag=null };
+$("sample").replaceChildren(...examples.map((item,i)=>new Option(item.name,i)));
+$("sample").onchange=e=>chooseExample(Number(e.target.value));
+if (examples.length) chooseExample(0);
+else $("description").textContent="Run draw_prismatoid.py to insert the examples.";
+window.addEventListener("resize",()=>{if (mech) {drawNet(); drawPlan()}});
+</script>
+</body>
+</html>
+

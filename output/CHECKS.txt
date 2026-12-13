@@ -1,0 +1,194 @@
+Convex prismatoids | verification record | 12 December 2026
+==========================================================
+
+The merged manuscript is output/pdf/edge-unfolding.pdf. It combines
+the edge unfolding theorem, continuous blooming, and the correction
+to the height bound. The logs below record the Lean checks and the
+separate exact-arithmetic tests of the selector and examples.
+
+Formal proof of the static theorem
+----------------------------------
+
+Lean 4.35.0 (eb6cafb7290e8bd5f2937522d8d804f58f02bafc)
+Mathlib 4.35.0 (56a005855ea17e0b0958f73ec801ae140b0a1679)
+SHA-256 of output/Prismatoid.lean
+f8f354c30bc687de1ca070bd3e048118838d633751751f885634c2258f4d904c
+
+These commands assume a built Mathlib on LEAN_PATH. See
+certificates/FORMAL.md for the equivalent lake env commands. The
+standalone file was compared byte for byte to a fresh export.
+
+$ lean -DwarningAsError=true output/Prismatoid.lean
+'Prismatoid.edge_unfolding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.all_prismatoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.prismatoid_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.caterpillar_unfolding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.parallel_planes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.two_planes' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ python certificates/check_prismatoid_lean.py --kernels
+PetalProof passed (1444 theorems)
+Exporting the public theorems and their dependencies
+Replaying with leanchecker
+Lean default kernel accepts the solution
+Replaying with leanchecker-paranoid
+Lean default kernel accepts the solution
+Replaying with lean4lean
+checked 47619 declarations
+Replaying with nanoda_bin
+Replaying with con-leche
+con-leche: accepted 47622 declarations (--verified)
+Replaying with con-ron
+con-ron: accepted 47622 declarations (--verified)
+All six kernel checks passed
+1444 theorems, 133 source files, only standard axioms
+
+$ python certificates/check_prismatoid_lean.py
+(final line, including the three additional modules)
+1502 theorems, 136 source files, only standard axioms
+
+Formal proof of continuous opening
+----------------------------------
+
+Lean and Mathlib 4.35.0, as above. The motion preserves each face and
+retained hinge and reaches the disk certified by the static proof.
+Coincidences between closed face copies never reappear after separation.
+
+SHA-256 of output/PrismatoidBloom.lean
+d7d818a1ffdca8be3c8d81086a3aadea362a5bc5f957a230506c3ff46aa8760a
+
+$ python certificates/check_prismatoid_lean.py --bloom --kernels --bundle output/PrismatoidBloom.lean
+PetalProof passed (1716 theorems)
+Exporting the public theorems and their dependencies
+Replaying with leanchecker
+Lean default kernel accepts the solution
+Replaying with leanchecker-paranoid
+Lean default kernel accepts the solution
+Replaying with lean4lean
+checked 48315 declarations
+Replaying with nanoda_bin
+Replaying with con-leche
+con-leche: accepted 48318 declarations (--verified)
+Replaying with con-ron
+con-ron: accepted 48318 declarations (--verified)
+All six kernel checks passed
+1716 theorems, 157 source files, only standard axioms
+Saved output\PrismatoidBloom.lean
+
+Axioms of the three public motion theorems
+'Prismatoid.parallel_planes_bloom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.two_planes_bloom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prismatoid.pyramid_blooms' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+The standalone source matches a fresh assembly of the 157 modules
+byte for byte. The 29-page manuscript builds with no LaTeX warnings.
+All 140 PDF links and the named destinations in both guides were checked.
+
+SHA-256 of output/pdf/edge-unfolding.pdf
+2fc86a5569c4de4e8305de7b6b308a6333480b2a760027272a558316bab27ec3
+
+Finite tests with Python 3.11.9
+------------------------------
+
+Run these inside certificates/. The checks use exact arithmetic except
+for the viewer. Counts of face pairs include repetitions at different
+heights. They are tests of the programs, separate from the Lean proofs.
+
+$ python verify_prescribed_base.py
+Three strict overlap witnesses, 19 determinants above 1/2
+Corresponding prescribed trees verified on 92 face pairs
+36 footprint pairs, both prescribed bases, 6 heights
+{'shared': 10, 'adjacent': 51, 'adjacent-positive': 8, 'adjacent-wide': 3}, 22008 face pairs verified exactly, including boundary contacts
+Exact zero turn and second direction at height 1/10000, 156 face pairs
+
+$ python verify_petal_unfolding.py
+30 footprint pairs, {'shared': 7, 'adjacent': 20, 'adjacent-wide': 3}, 6 heights
+8568 face pairs verified exactly, including boundary contacts
+Verified three tips past the lid line and both forms of tilted separator
+Figure 4 below, on and above the ray, 84 face pairs
+Second transition at squared height 9/26, 84 face pairs
+Two published examples at the printed heights, 72 face pairs
+
+$ python verify_prismatoid_unfolding.py
+21 footprint pairs, 11 branches, 5 heights each
+5335 face pairs verified exactly, including boundary contacts
+Opening figure at both heights, 110 face pairs verified
+Two additional published examples, 72 face pairs verified
+
+$ python verify_acute_petals.py
+Flat hexagon: both reflected points strictly inside
+quadrilateral: least corner dot product 1, 2 overlaps, 22 nets, six determinants > 1/2
+pentagon: least corner dot product 1, 2 overlaps, 22 nets, six determinants > 1
+hexagon: least corner dot product 2, 2 overlaps, 22 nets, six determinants > 4
+cyclic quadrilateral: least corner dot product 969/640000000, 2 overlaps, 22 nets, six determinants > 3/500
+
+$ python verify_tall_petals.py
+Six supports, strict nesting, published threshold < 797/2 < 400
+Six strict determinants > 1/100 at (24/25, 73/100), minimum box bound 164931723/10000000000
+Base B height 400 nets 17 overlaps 1
+Base B height 537 nets 18 overlaps 0
+Base B height 648 nets 18 overlaps 0
+Base A height 400 nets 18 overlaps 0
+Base A height 9000 nets 18 overlaps 0
+420.0415924923 < critical height < 420.0415924924 (exact opposite signs)
+Pentagon, h = 540, first loss difference < -0.027, sum > 5.055, 45 face pairs verified
+Small turn, h Delta / lid diameter > 0.998, 6 overlaps including strict nesting, 147 face pairs clear at the larger heights
+
+All-height examples and uniform bounds
+--------------------------------------
+
+The three older interval certificates use Theorem 1 of
+output/pdf/tall-petals.pdf for the remaining infinite interval.
+The published numerical threshold is unnecessary for all checks.
+
+$ python verify_decagon.py
+At 100 bits, verified 231 face pairs for all coordinate perturbations up to 2**-14 and 0 < h <= 128 using 1352 interval evaluations (maximum depth 8).
+The tall-prismatoid bound covers h >= 128.
+
+$ python verify_band_obstruction.py
+At 100 bits and throughout the 2**-25 coordinate box, certified strict interior overlap of A with a lateral triangle in each of 72 band placements at h=15.
+Certified the petal tree for 91 face pairs and 0 < h <= 65536 using 13163 interval evaluations (maximum depth 11).
+The tall-prismatoid bound covers h >= 65536.
+
+$ python verify_bridge_cuts.py
+At 100 fractional bits, certified both forced cuts near h=1 and the same bridge at every h>0 across the coordinate box. Checked all 45 face pairs with 287 and 28970 interval evaluations, plus the tall-petal bound.
+
+Grid and spatial examples
+-------------------------
+
+$ python verify_prismatoid_cuts.py --all --height 1/1000 --height 1 --height 1000
+213 grid hulls, heights 1/1000, 1, 1000
+Flat inputs rejected and trees checked by case {'adjacent': 24516, 'adjacent-positive': 1184, 'adjacent-wide': 516, 'flat': 957, 'pyramid': 3024, 'segment': 12096, 'shared': 30232, 'tetrahedron': 1068}
+9531 distinct solids with hinges up to grid symmetries and level exchange
+766281 face pairs verified exactly, including boundary contacts
+
+$ python verify_prismatoid_vertices.py
+Redundant entries, coplanarity and nonprismatoid inputs passed
+Tilted cube subsets, number of solutions by vertex count {4: 406, 5: 264, 6: 100, 7: 24, 8: 3}
+Maximum number of plane pairs {4: 7, 5: 5, 6: 4, 7: 3, 8: 3}, 7429 face pairs verified exactly
+Transformed examples, 116 choices, 3940 face pairs verified exactly
+
+Hinge order and sampled poses
+-----------------------------
+
+The grid test verifies hinge directions, prerequisites and order. It
+does not simulate the rotations. The viewer test uses Node.js v24.11.0
+for sampled poses, with numerical tolerances for intermediate contacts.
+It compares final distances to a separate exact development.
+
+$ python verify_prismatoid_opening.py --grid
+Verified both exact negative distances in the two-fan example
+Viewer examples: 219 steps {'fan': 59, 'lid': 26, 'petal': 82, 'roll': 52}
+Grid including ties and lower-dimensional sections: 187644 orders, 1284420 steps
+{'fan': 290600, 'lid': 171456, 'petal': 542748, 'roll': 279616}
+
+$ python verify_open_petal.py --grid
+Later lid, both trapezoid bases, long inward fan and inconclusive case passed
+Interior test signs at heights 2, 3, 4 are negative, zero, positive
+2336 distinct fans, four squared heights, 37088 exact vertex tests
+Signs of the minimum height {-1: 840, 0: 80, 1: 8424}
+
+$ python verify_prismatoid_opening.py --viewer
+Verified both exact negative distances in the two-fan example
+Viewer examples: 219 steps {'fan': 59, 'lid': 26, 'petal': 82, 'roll': 52}
+7971 poses, 297939 face pairs, 33477 final distances, largest relative-to-scale error 9.981219941964793e-16

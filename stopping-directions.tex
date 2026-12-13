@@ -1,0 +1,584 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage{tikz}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\halfpi}{\tfrac{\pi}{2}}
+\newcommand{\prev}{\href{moving-base-triangles.pdf}{\emph{Moving the neighboring base triangles}}}
+\newcommand{\petal}{\href{curvature-and-petals.pdf}{\emph{Choosing cap hinges on a prismatoid}}}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Stopping a prismatoid bridge}\\[4pt]
+{\large First crossings, quarter-turns, and the remaining sharp corners}\\[4pt]
+Research note, December 11, 2026
+\end{center}
+
+\begin{theorem}\label{thm:main}
+Suppose the two convex footprint polygons have all their interior angles
+at least $90^\circ$. There is a single edge-unfolding tree for their
+prismatoid that works at every height $h>0$. The polygons may cross,
+be disjoint, or be nested. The order of their edge normals is arbitrary.
+\end{theorem}
+
+A net here has disjoint face interiors and can have boundary contacts.
+The angle assumption concerns the two polygons. The lateral faces may
+have acute or obtuse angles. The
+construction sometimes takes several base-edge triangles off their
+native hinges. Its stopping rule uses only the footprints. At a
+first upward crossing of their support functions it can stop even
+inside a fan whose remaining triangles still have to reach a true
+base edge. A different separator works when there is no crossing
+before a quarter-turn. These two arguments also cover polygons with
+acute corners under the local hypotheses in Theorem~\ref{thm:stop}.
+Section~\ref{sec:failure} gives two obstructions to removing those
+hypotheses and one obstruction to the earlier angular test.
+For published height and face-angle criteria see
+\href{https://arxiv.org/abs/2106.14262}{Bian, Demaine and Madhukara,
+\emph{Edge-Unfolding Prismatoids: Tall or Rectangular Base}}.
+
+\section{The bridge and the unconsumed faces}
+Write $A,B$ for the upper and lower footprints. Measure the normal
+angle from a chosen bottom edge, reflecting the coordinate system
+if the sweep is clockwise. Write $n_\theta=(\cos\theta,\sin\theta)$,
+$t_\theta=(-\sin\theta,\cos\theta)$ and
+\[
+ s_C(n)=\max_{c\in C}c\cdot n,\quad
+ g(\theta)=s_A(n_\theta)-s_B(n_\theta),\quad
+ f(v)=\frac{v}{\sqrt{h^2+v^2}},\quad u(v)=\sqrt{h^2+v^2}-v .
+\]
+For now the caps have distinct edge normals. Each normal event
+corresponds to one lateral triangle. Keep the initial bottom-edge
+triangle on $B$, develop the following faces in order across their
+shared ribs, and hinge $A$ to the first upper-edge triangle, at
+angle $\eta$. An unconsumed bottom triangle stays \emph{native},
+hinged to its own edge. Its tip at normal $\theta$ is
+$e=a+u(g(\theta))n_\theta$, where $a$ is its original upper vertex.
+In the swept strip the forward rail edges have direction
+$t_{\psi(\theta)}$, where
+\[
+ \psi(\theta)=\int_0^\theta f(g(x))\,dx,\qquad |\psi'|<1 .
+\]
+On each gap between consecutive events the two support vertices are
+fixed. The tangential and outward components of their developed
+rib in this moving frame are $g'$ and $\sqrt{h^2+g^2}$.
+Differentiating its constant bearing gives the displayed formula.
+
+Choose the root at a minimum of $g$ over the bottom normals. Write
+$a_0,e_0$ for its spatial upper vertex and native tip, $S=s_B(n_0)$,
+$k=g(0)$ and $H=(e_0)_x=s_A(n_0)+u(k)>S$. If
+$0<\eta\le\halfpi$ and $\psi(\eta)\le0$, put
+$\sigma=\eta+\psi(\eta)$. The lid is $e_0+T(A-a_0)$, where $T$ is
+reflection about the direction $t_{\sigma/2}$. Indeed the hinge
+starts at $e_0$ even when intervening bottom triangles have moved,
+and its forward direction is $t_{\psi(\eta)}$. Both $n_\sigma$ and
+$n_{\sigma/2}$ support $A$ at $a_0$. Thus the lid lies in
+$x\ge H$. Every native bottom triangle lies in $x\le H$, because
+$u$ is decreasing and $k$ is the least bottom record.
+
+We use three earlier geometric facts. The finite-strip comparison
+in \petal\ and the local repair lemma in \prev\ show that the two
+chosen caps clear a strip ending within the quarter-turn when
+$\psi(\eta)\le0$. The two rails advance strictly along $t_0$,
+so its initial rib and the outward ray from $e_0$ miss the strip
+interior. Second, \href{https://arxiv.org/abs/1205.2048}{O'Rourke's
+altitude partition} divides the exterior of $B$ into native triangles
+and vertex regions. Their boundaries consist of native ribs followed
+by outward rays. In a bottom normal gap of width at most $\halfpi$
+any prefix of upper triangles can be placed on the left root and the
+complementary suffix on the right root inside the vertex region
+(\petal, whole-fan altitude lemma). Third, the oblique supporting-line
+comparison in the same note separates the lid from a forward fan on
+the positive semicircle rooted after $\eta$, and from a reverse fan
+on the negative semicircle. It requires each edge to be within
+$\halfpi$ of its real root. On the reverse semicircle it also applies
+at the initial root. We next remove the restriction on the widths
+of the remote bottom gaps.
+
+\begin{lemma}\label{lem:remote}
+All complete bottom gaps outside the swept portion can be filled
+with upper triangles clearing the lid, inside their respective
+altitude regions, regardless of the angles of these bottom corners.
+On the positive side all ordinary forward roots in these gaps are
+after $\eta$.
+\end{lemma}
+\begin{proof}
+Lift a gap to $[L,R]\subset[0,2\pi]$, so $R-L<\pi$. For a gap of
+width at most $\halfpi$, use the usual semicircle rule, splitting at
+$\pi$ if the gap straddles it. For a wider gap, choose $c$ to be the
+point of $[R-\halfpi,L+\halfpi]$ closest to $\pi$. Give upper triangles
+before $c$ to the real root $L$ and those after $c$ to $R$.
+Bevel the bottom vertex by a tiny edge of normal $c$. Each resulting
+gap has width at most $\halfpi$. Its fan is hinged to its real root,
+and the bevel triangle is a leaf on $B$. Let the bevel vanish.
+Positive-area faces keep their true hinges and stay in the original
+vertex region. If $c$ is an upper event, use limits from one side
+for the assignment at equality. Equivalently, first perturb that
+upper normal slightly while keeping $c$ fixed. This perturbs neither
+the genuine hinge tree chosen in the limit nor the width bounds.
+
+It remains to justify a fan hinged in the opposite direction to the
+usual semicircle rule. If $c<\pi$, a right-rooted edge on the positive
+side has native angle $\alpha\ge c=L+\halfpi\ge\halfpi$, and
+$R\le c+\halfpi<3\pi/2$. This includes gaps lying entirely before
+$\pi$. For every edge from $\alpha$ through $R$, its forward
+developed bearing $\beta$, measured in the native bottom frame and
+rooted at $R$, satisfies
+\[
+ \alpha\le\beta\le 2R-\alpha\le 3\pi-\alpha .
+\]
+For $\halfpi\le\alpha\le3\pi/2$, this gives
+$\sin\beta\le\sin\alpha$. The starting tip at $R$ has abscissa
+at most its native upper vertex's abscissa since $\cos R\le0$.
+Following the chain backwards adds $\ell\sin\beta$ to its abscissa
+on each edge, at most the native increment $\ell\sin\alpha$.
+Consequently each such vertex has $x\le s_A(n_0)<H$. The common
+bottom pivot has $x\le S<H$. For $c>\pi$, reflect the argument in
+the $x$ axis. All other edges use the ordinary oblique comparison,
+with at most $\halfpi$ between the root and edge. In the gap
+straddling $\pi$, a fan can include edges of both semicircles.
+The backward estimate includes the entire path from $R$ to the
+specified edge, and the ordinary comparison on the other side
+applies to a prefix from its root.
+\end{proof}
+
+\section{A stopping direction after the lid hinge}
+The following theorem separates the question of reaching the lid
+hinge from that of stopping after it. A positive crossing means the
+left endpoint of the first component on which $g>0$.
+
+\begin{theorem}\label{thm:stop}
+Suppose $k<0$, $0<\eta<\halfpi$, and $g\le0$ up through the first
+upper hinge $\eta$, with $g(\eta)<0$. If $g$ becomes positive by
+$\halfpi$, stop at its first positive crossing $\tau$. This gives
+a full net for every height, for arbitrary bottom normal gaps.
+
+Otherwise stop at $\halfpi$. This gives a full net if the quarter-turn
+is a genuine bottom normal, or if the next true bottom normal $R$
+satisfies $R-\halfpi\le\halfpi$. More generally it suffices that
+every remaining upper normal before $R$ be within $\halfpi$ of both
+ends of $[\halfpi,R]$. With no such angle assumption the moved strip
+still clears the entire terminal right-rooted fan. That fan's
+clearance of the next native petals is a separate condition.
+\end{theorem}
+
+\begin{proof}
+At a stop $r$, keep all lateral faces of the strip before it. In
+the interior of a normal gap the stop specifies a true rib. It also
+specifies a boundary from the native bottom vertex $b$ through the
+virtual native tip $e=a+u(g(r))n_r$ and then along $n_r$. This is
+the limit of the altitude boundary obtained by beveling $b$ with
+normal $r$. Any remaining upper faces in that bottom gap hinge
+backward in sequence to the next \emph{true} bottom face $R$.
+Only the bevel triangle depends on the vanishing bottom edge.
+
+\smallskip\noindent\emph{At the crossing.}
+On the incoming sweep $\mu=\min_{[0,\tau]}\psi=\psi(\tau)$. If
+the stop lies inside a normal gap, $q=(a-b)\cdot t_\tau=g'(\tau)>0$.
+At a bottom event take the incoming rib and $q=g'_-(\tau)\ge0$.
+At an upper event include that face and use the outgoing upper vertex,
+with $q=g'_+(\tau)>0$. These statements follow from
+$g''=-g$ between events and the signs on the adjacent intervals.
+They allow an initial interval of zero values before the crossing.
+Write $m$ for the last included bottom normal, $D=\tau-\psi(\tau)$,
+$\lambda=(m+\psi(m))/2$, and
+$\xi=\tau+\arctan(q/h)$. The strict margins in the clearance test
+of \prev\ follow from
+\[
+   \xi\ge\tau>m\ge\lambda,\qquad
+   \xi-D=\mu+\arctan(q/h)<\mu+\halfpi .
+\]
+The moved strip therefore stays in the consumed altitude cells.
+For a crossing at an upper event the same strict inequalities hold
+in the event gap immediately after it, sufficiently near the crossing
+for the given height. No face choice depends on this displacement.
+The same continuity justifies beveling at a virtual stop. At a true
+bottom event there is no terminal suffix.
+
+For a virtual stop, set the bottom pivot $b$ to the origin temporarily
+and put $\Delta=R-\tau<\pi$. An upper vertex $a$ at the crossing
+has $a=q t_\tau$, $q>0$. Thus $g(x)\ge q\sin(x-\tau)>0$ for
+$\tau<x\le R$, using the constant bottom support vertex through this
+gap. Let $q_R=a_R\cdot t_R$ at the incoming upper vertex of $R$.
+The right-rooted fan lies in the angular sector between the two
+native ribs. Indeed the first developed rib has bearing at least
+$\tau+\arctan(q/h)$ by strict bearing contraction from $R$,
+and subsequent ribs advance counterclockwise about $b$ to the rib
+of bearing $R+\arctan(q_R/\sqrt{h^2+g(R)^2})$. Relative to $\tau$
+this sector starts at positive angle and ends below $3\pi/2$.
+The left outward ray, whose arguments are between $0$ and
+$\arctan(q/h)$ in this frame, misses its interior.
+If $q_R\le0$, the right outward ray also misses because its
+arguments in the $R$ frame are between the terminal argument and
+zero, and the sector starts above $-\pi$.
+
+For $q_R>0$, use the $t_R$ coordinate. A forward upper edge at
+$\alpha$ has $|\beta-R|\le R-\alpha<\pi$, so
+$\cos(\beta-R)\ge\cos(\alpha-R)$. Traversing backwards from the
+native tip at $R$ therefore gives each developed upper vertex at most
+its native $t_R$ coordinate. The native chain has increments
+$\ell\cos(R-\alpha)$, whose signs can change only from negative
+to positive. If $\Delta\le\halfpi$, all are nonnegative. Otherwise
+the first upper vertex has $t_R$ coordinate $q\cos\Delta\le0$.
+In either case the maximum is $q_R$, the last coordinate. The
+whole fan clears the outward ray at that level in its interior.
+This places it in its terminal altitude region, however wide the gap.
+
+To check the lid, restore the original coordinates. For an upper
+vertex $a_j$ choose a supporting normal $\alpha$ within its part
+of $[\tau,R]$ and put $v=a_j-b$. Consider
+\[
+ F_v(s)=s+\arctan\!\frac{v\cdot t_s}{\sqrt{h^2+(v\cdot n_s)^2}} .
+\]
+Differentiation gives $F'_v(s)=1-f(v\cdot n_s)>0$.
+The developed angle of this rib is
+$F_v(\alpha)+\int_\alpha^R(1-f(g(s)))\,ds$. Since $g(s)\ge v\cdot n_s$
+inside the bottom gap, this angle is between $F_v(\alpha)$ and $F_v(R)$.
+It equals $F_v(s)$ for some $s\in[\alpha,R]$. Equality of rib lengths
+gives its actual upper endpoint as
+\[
+                      p_j=a_j+u(v\cdot n_s)n_s .
+\]
+If $s\ge\halfpi$, then $\cos s\le0$ because $R<\tau+\pi<3\pi/2$.
+If $s<\halfpi$, then $v\cdot n_\alpha=g(\alpha)\ge0$ and
+$v\cdot n_{\tau+\pi}\ge0$, since $a_j\cdot n_\tau\le s_A(n_\tau)
+=s_B(n_\tau)=b\cdot n_\tau$.
+Positive sine interpolation gives $v\cdot n_s\ge0$ between these
+directions. For $\alpha=\tau$ use $v=q t_\tau$ directly. Thus in
+either case $(p_j)_x\le s_A(n_0)+h<H$, since $u(k)>h$.
+The pivot has $x\le S<H$.
+
+\smallskip\noindent\emph{At the quarter-turn.}
+Now $g\le0$ throughout $[0,\halfpi]$, so $-\halfpi<\psi\le0$.
+Every forward edge of each developed rail has nonnegative horizontal
+increment $-\ell\sin\psi$. The bottom rail starts on $x=S$ and the
+upper rail starts at $x=H$. Hence the moved strip lies in $x\ge S$.
+At $r=\halfpi$ the two endpoints of the native cut satisfy
+$b_x\le S$ and $e_x=a_x\le s_A(n_0)<S$. Its outward ray is vertical.
+This clears the entire terminal boundary. Together with the initial
+boundary and the base-cap comparison, it places the strip inside
+the consumed cells by connectedness, as in \prev. If a tiny bevel
+is used, the finitely many positive-angle rail bearings are strictly
+negative and stay so under sufficiently small perturbations at
+fixed $h$. The support-line argument therefore passes to the limit.
+At an upper event exactly at the quarter-turn, put that upper face
+in the suffix by a one-sided limit of its normal.
+
+If a suffix remains, its upper vertices have $x\le s_A(n_0)<S$ by
+the backward sine comparison of Lemma~\ref{lem:remote}, since
+$\halfpi\le\alpha\le R<3\pi/2$. Thus it clears the strip and lid.
+The stated endpoint angle hypothesis places it in its own altitude
+region by the whole-fan altitude lemma. All further gaps in both
+cases are covered by Lemma~\ref{lem:remote}. The moved strip joins
+the two caps. Each remaining bottom face
+is a leaf or a fan root on $B$, and every remaining upper face lies
+on one of those fan chains. Thus the hinges form a tree on full
+original edges.
+\end{proof}
+
+\begin{proposition}\label{prop:quarter-sign}
+In the quarter-turn case of Theorem~\ref{thm:stop}, the terminal
+angle hypothesis can also be replaced by
+\[
+ q_r=(a_r-b)\cdot t_r\ge0,\qquad r=\halfpi,
+\]
+where $a_r$ is the first upper vertex of the suffix. In particular
+this suffices whenever $n_0$ strictly separates the projected caps
+with $A$ to the left of $B$, for then $q_r=b_x-(a_r)_x>0$.
+\end{proposition}
+\begin{proof}
+Only containment of the right-rooted suffix in its own region needs
+proof. Set $b$ to the origin. In the sector about $b$ the left rib has angle
+at least $r$ since $q_r\ge0$, and the right rib has angle less than
+$R+\halfpi<r+3\pi/2$. This clears the left ray, and the right ray
+when its tangential coordinate $Q$ is nonpositive.
+
+Take $Q>0$ and use coordinates $(n_R,t_R)$. Write $v_R=(G,Q)$ for
+the incoming native upper vertex, and $v=(x,y)$ for another upper
+vertex with supporting angle $\alpha\in[r,R]$. As in the crossing
+proof, the $t_R$ coordinate of its developed tip $p$ is at most $y$.
+It suffices to treat $y>Q$. Then $\delta=R-\alpha>\halfpi$,
+since otherwise the native upper chain from $v$ to $v_R$ advances in
+$t_R$. In particular $\alpha-r<\halfpi$. The same chain comparison
+from $a_r$ to $v$ gives $v\cdot t_r\ge q_r\ge0$. Also
+$v\cdot n_r\le g(r)\le0$. Rotating to $\alpha$ shows
+$v\cdot t_\alpha\ge0$.
+
+Put $c=-\cos\delta>0$, $s=\sin\delta>0$. We just obtained
+$sx-cy\ge0$, so $x>0$ and $y\le sx/c$. Support at $\alpha$ and at $R$
+gives $c(G-x)\ge s(y-Q)$ and $G\ge x$. Thus
+\[
+ (y-Q)(y+Q)\le (c/s)(G-x)\,2(s/c)x
+              \le (G-x)(G+x).
+\]
+Consequently $|v|\le|v_R|$, hence also $|p|\le|e_R|$ after adding
+$h^2$ to both squared lengths. Relative to $n_R$ the developed
+angles lie above $-\pi$ and at most $\arg e_R\in(0,\halfpi)$.
+Any positive $t_R$ coordinate in this sector is at most
+$|e_R|\sin(\arg e_R)=Q$ for ribs of length at most $|e_R|$.
+This bounds the remaining vertices as required.
+\end{proof}
+
+\begin{corollary}\label{cor:both}
+If both walks from a minimizing negative bottom root reach their
+first upper hinge before a quarter-turn with $g\le0$ up to it and
+strict inequality there, at least one walk gives a full net at all
+heights. All other footprint angles are unrestricted.
+\end{corollary}
+\begin{proof}
+Use any walk with a positive crossing before its quarter-turn.
+Otherwise use one of the two quarter-turns. For the forward walk
+to miss the width test its terminal bottom gap must contain both
+$\pi/2$ and $\pi$ in its interior. Failure in the reverse direction
+would put $3\pi/2$ and $\pi$ in the interior of a bottom gap as well.
+These would be the same gap, containing two antipodal directions.
+Its width is less than $\pi$.
+\end{proof}
+For example, the two launch hypotheses hold if the normal cone at
+$a_0$ reaches its first upper edge before a quarter-turn on each side
+and $a_0$ projects orthogonally onto the initial base edge. In that
+case both initial tangential components $q_0$ in the proof below
+are nonpositive. At a fixed height the quarter-turn proof itself
+uses only the nonpositive developed bearings of the actual rail
+edges to obtain its horizontal separator.
+
+\section{Choosing the start}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take the least of the records $g$ at bottom normals and $-g$ at
+upper normals, and call its owning cap $B$, exchanging names if
+necessary. Let that record be $k=g(0)$. For a root with a unique
+upper support vertex $a_0$, let $b$ be the forward end of its base
+edge and $q_0=(a_0-b)\cdot t_0$. The two possible forward values
+sum to minus the length of the base edge. Choose a traversal with
+$q_0<0$. Before the first upper event (and by continuity at it),
+\[
+ g(x)\le(a_0-b)\cdot n_x=k\cos x+q_0\sin x .
+\]
+Because the upper normal cone at $a_0$ has width at most $\halfpi$
+and contains zero in its interior, this first event has
+$0<\eta<\halfpi$. If $k<0$, the displayed bound is negative up
+through $\eta$. The two cases of Theorem~\ref{thm:stop} exhaust the
+possibilities, since the next bottom root after a quarter-turn is at most $\halfpi$
+away because the bottom normal gaps are at most $\halfpi$.
+
+If $k\ge0$, the displayed bound is strictly less than $k$ for
+$0<x\le\eta$. No bottom event can therefore intervene. The next
+event is upper, and minimality of the combined record gives
+$g(\eta)\le-k$. On this single gap $g$ is sinusoidal. Values
+symmetrically placed about its midpoint have a sum with the sign
+of $g(0)+g(\eta)\le0$, and applying the increasing odd function $f$
+preserves that sign. Hence $\psi(\eta)\le0$. The mixed two-face
+bridge theorem of \petal\ applies directly, with all bottom gaps
+of width at most $\halfpi$.
+
+For a shared normal a triangular pair is replaced by its actual
+trapezoid. If the chosen root is shared, retain that trapezoid on
+both caps, as in the shared-normal construction of \petal. Otherwise
+each shared event strictly inside the developing strip is traversed
+across the whole face. Both rails advance in direction $t_\psi$
+there. A shared event at the first lid hinge has its incoming upper
+vertex at $e_0$ and its full upper edge is the genuine lid hinge.
+A shared event at a retained bottom root uses the incoming upper
+endpoint on the cut side and the outgoing endpoint for the following
+fan. At a first crossing there the incoming derivative is nonnegative.
+Both native endpoints obey $x\le H$. These are precisely the
+two endpoints, with the same outward direction, used in the
+trapezoid version of the altitude partition and fan comparisons.
+For the geometric comparison one may split the trapezoid into adjacent
+triangles,
+keep their common diagonal intact, and reunite them.
+The first lid event strictly precedes either terminal cut, so those
+two hinge choices never conflict. All choices of genuine faces and
+hinges are independent of $h$.
+\end{proof}
+
+\section{What fails at sharp corners}\label{sec:failure}
+\begin{proposition}\label{prop:angular}
+At height $4$ a unique minimizing edge of a nonnested prismatoid has
+a favorable short launch on each side, yet neither walk admits
+\emph{any} real or virtual stop satisfying the two earlier angular
+inequalities after reaching its lid hinge and before or at $\halfpi$.
+\end{proposition}
+\begin{proof}
+Define the polygons as the convex hulls of the point sets
+\[
+ B=\{(0,\pm1),(-32,\pm2),(-33,\pm2)\},\qquad
+ A=\{(-3,0),(-4,\pm1/64),(-34,0)\}.
+\]
+$B$ extends farther right and $A$ extends farther left. In the
+upper half of the normal circle, the bottom normals are parallel to
+$(1,0),(1,32),(0,1),(-1,0)$. Their normalized records are $-3$,
+$-35/\sqrt{1025}$, $-127/64$, and $1$. The upper records have
+positive numerators $99$ and $3839$ at $(1,64)$
+and $(-1,1920)$. Reflection handles the lower half. Thus the unique
+combined minimum is on the vertical right edge.
+
+The last moved bottom normal is $m=\arctan32$ and the first upper
+hinge is $\eta=\arctan64$. On $[0,m]$, $g=-3\cos\theta-\sin\theta
+\ge-\sqrt{10}$, giving $f(g)\ge-\sqrt{10/26}>-2/3$. Therefore
+\[
+       \lambda=(m+\psi(m))/2>m/6>1/4.
+\]
+For every candidate $r\in[\eta,\halfpi]$ after including the upper
+hinge, the support difference on the incoming terminal rib is
+$v=(28,-127/64)$. Hence $q=v\cdot t_r<-27$ and $|g(r)|<2$.
+Writing $H_r=\sqrt{16+g(r)^2}$, we get
+\[
+  \xi=r+\arctan(q/H_r)
+        \le \arctan(\sqrt{20}/27)<1/6<\lambda .
+\]
+This excludes the entire continuous interval on both walks. Yet
+$g<0$ through the quarter-turn and $\halfpi$ is a true bottom
+normal. Theorem~\ref{thm:stop} gives the same tree at every height.
+\end{proof}
+
+\begin{proposition}\label{prop:launch}
+For two nonnested triangles and every $0<h\le1/8$, neither choice
+of base has a walk from its minimizing edge
+that reaches a first lid hinge with $\eta\le\halfpi$ and
+$\psi(\eta)\le0$.
+\end{proposition}
+\begin{proof}
+Use the counterclockwise vertex lists
+\[
+ A=((-1,0),(1,1),(5,4)),\qquad B=((-1,-2),(0,-5),(3,5)).
+\]
+Distinct extreme coordinates show mutual noncontainment. In cyclic
+order the bottom normals before normalization and the corresponding
+gap numerators are
+\[
+ ((-3,-1),-2),\quad ((10,-3),23),\quad ((-7,4),8).
+\]
+For the swapped base they are
+$((1,-2),11),((3,-4),21),((-2,3),7)$. Division by each normal's
+length gives unique minimizing directions $\beta=\pi+\arctan(1/3)$
+and $\alpha=\pi-\arctan(3/2)$ respectively. Put
+$\gamma=\pi-\arctan(4/7)$ and $\varphi=\pi-\arctan(4/5)$.
+From $\beta$ only the clockwise walk to $\alpha$ reaches an upper
+normal within a quarter-turn. It passes $\gamma$. The gap there is
+$(0,2)\cdot n_\theta$ between $\beta$ and $\gamma$, then
+$(-4,-5)\cdot n_\theta$ between $\gamma$ and $\alpha$. Its positive
+part has angular length $\pi-\varphi$. Thus as $h\downarrow0$ the
+developed hinge bearing tends to
+\[
+ 2\arctan(4/5)-\arctan(1/3)-\arctan(3/2)>0 .
+\]
+Both sums being compared are acute, with tangents $40/9$ and $11/3$.
+For the swapped base only the counterclockwise walk from $\alpha$
+to $\gamma$ qualifies in angular length. The endpoint sum of its
+single sinusoidal gap is $7/\sqrt{13}-8/\sqrt{65}>0$, so its hinge
+bearing is strictly positive at every height. To bound the first
+limit uniformly, its value is $\arctan(21/467)>1/32$. On a gap with
+fixed support difference $v$, the integral equals the difference
+of the endpoint values of $-\arcsin((v\cdot t_\theta)/
+\sqrt{|v|^2+h^2})$. Each endpoint value has $h$ derivative of
+magnitude at most $h/(|v|\,|g(\theta)|)<h$, since $|v|\ge2$ and
+the endpoint magnitudes of $g$ are at least $2/\sqrt{10}$.
+The total error for the two gaps is at most $2h^2\le1/32$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line join=round,line cap=round,font=\small]
+\begin{scope}[x=.41cm,y=.41cm]
+ \draw[fill=teal!15,draw=teal!75!black] (-1,-2)--(0,-5)--(3,5)--cycle;
+ \draw[fill=orange!25,fill opacity=.85,draw=orange!75!black]
+    (-1,0)--(1,1)--(5,4)--cycle;
+ \draw[very thick,teal!75!black] (-1,-2)--(0,-5);
+ \draw[very thick,orange!75!black] (5,4)--(-1,0);
+ \draw[->,teal!75!black] (-.5,-3.5)--(-2.4,-4.133)
+       node[left] {$n_\beta$};
+ \draw[->,orange!75!black] (2,2)--(.9,3.65)
+       node[above left] {$n_\alpha$};
+ \node at (.7,-1.3) {$B$};
+ \node[above right] at (4.6,3.75) {$A$};
+\end{scope}
+\begin{scope}[shift={(4.45cm,1.18cm)},x=.208cm,y=.208cm]
+ \draw[fill=teal!15,draw=teal!75!black]
+    (22,-15.2)--(22,-.2)--(0,0)--(10.8,-14.4)--(11.408,-15.194)--cycle;
+ \draw[fill=orange!25,fill opacity=.85,draw=orange!75!black]
+    (13.5,-2)--(12.8,-.4)--(5,-5)--(13.4,-15.6)--cycle;
+ \draw[very thick,teal!75!black] (22,-15.2)--(22,-.2);
+ \draw[->,teal!75!black] (22,-7.5)--(25.5,-7.5) node[right] {$n_0$};
+ \draw[->] (0,0)--(0,3.3) node[above] {$n_{\pi/2}$};
+ \draw[->] (5.4,-7.2)--(2.84,-9.12) node[left] {$n_R$};
+ \fill (0,0) circle[radius=1.3pt] node[left] {$b$};
+ \node at (10.9,-5.4) {$A$};
+ \node at (18,-8.5) {$B$};
+ \node[above] at (13,-.12) {$m$};
+\end{scope}
+\end{tikzpicture}
+\caption{On the left, the two heavy edges are the minimizing roots
+of Proposition~\ref{prop:launch} for the two choices of base. On the
+right, the quarter-turn falls inside the normal cone of $b$. The
+residual fan hinged to the edge of normal $n_R$ overlaps the following
+base triangle. Keeping the earlier edge at $m$ native gives a net.}
+\end{figure}
+
+There is also a geometric obstruction after a favorable short launch.
+The counterclockwise vertex lists, in exact terminating decimals, are
+\begin{align*}
+ B&=((22,-15.2),(22,-0.2),(0,0),(10.8,-14.4),(11.408,-15.194)),\\
+ A&=((13.5,-2),(12.8,-0.4),(5,-5),(13.4,-15.6)).
+\end{align*}
+Take the root with normal $(1,0)$ and the counterclockwise walk.
+Its record $-8.5$ is the unique minimum because the other bottom
+records exceed $-2$ and the upper records are positive.
+The first upper normal is parallel to $(16,7)$ and the pivot at the
+quarter-turn is $b=(0,0)$. The root is favorable since the initial
+upper support vertex is $(13.5,-2)$. The gap stays negative through
+the quarter-turn. Indeed the successive support pairs there give
+difference vectors $(-8.5,-1.8)$, $(-9.2,-0.2)$, and $(12.8,-0.4)$,
+the last only after the bottom normal $(1,110)$. The next bottom
+normal is $n_R=(-4,-3)/5$ at more than $180^\circ$.
+
+In the frame $(n_R,t_R)$ about $b$, the upper vertices of the
+single residual upper triangle are $(-10,8)$ and $(-1,7)$ before
+unfolding. At $h=0$, reflecting in the base edge of normal $n_R$
+places them at $(10,8)$ and $(1,7)$. This is the limit of its
+right-rooted placement, since both the base face and the residual
+face develop by this same reflection. The following genuine base
+edge goes from $(0,18)$ to $(-0.01,19)$ in this frame and exposes
+the same upper vertex $(-1,7)$. Reflection in this next edge puts
+its native tip at
+\[
+      w=(-1,7)+\frac{222}{10001}(100,1)
+        =\frac{1}{10001}(12199,70229).
+\]
+In counterclockwise order the three inward determinants at $w$ are
+$604698/10001$, $200/10001$, and $15164/10001$. Thus this native
+tip is strictly inside the residual upper
+triangle. Both faces have positive limiting area, so their interiors
+overlap for all sufficiently small positive heights. The companion
+program \texttt{certificates/verify\_stopping\_obstruction.py} certifies the
+same strict containment throughout $0<h\le1/4$ by enclosing the three
+determinants on 79 intervals in $h^2$. The two
+footprints are nonnested because $B$ protrudes at its right edge and $A$
+protrudes beyond the last bottom edge.
+
+This example does admit an earlier stop for \emph{every} $h>0$.
+Keep the bottom triangle at $m=\arg(1,110)$ native. Between the
+initial root and $m$ the only other event is the first upper hinge.
+The incoming rib at $m$ has footprint difference $(-9.2,-0.2)$,
+with strictly positive component along $t_m$. Because $g<0$ on the
+whole arc, $\psi(m)=\min_{[0,m]}\psi$ and both stopping inequalities
+of \prev\ hold. There is no terminal suffix at this true bottom
+edge, and Lemma~\ref{lem:remote} fills all the remaining gaps. The
+certificate independently verifies all 55 face pairs of this tree
+on the same interval $0<h\le1/4$.
+
+This example isolates the far side of a sharp terminal fan. The
+quarter-turn puts its upper triangles on the opposite side of the
+root line from the moved strip, yet the prescribed right attachment
+can hit the next genuine base triangle. Proposition~\ref{prop:launch}
+isolates a different issue before the strip even reaches its lid
+hinge. Alternative roots, longer sweeps, or different final
+attachments remain possible for these examples. Existence of a
+working choice for arbitrary nonnested footprints remains open here.
+\end{document}

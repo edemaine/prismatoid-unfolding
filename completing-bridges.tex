@@ -1,0 +1,990 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,margin=.94in]{geometry}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\definecolor{topcap}{HTML}{156D79}
+\definecolor{basecap}{HTML}{AC502B}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE Completing a bridge in a convex prismatoid}\\[4pt]
+{\large Cap attachments, full bands and a forced change of cuts}\\[5pt]
+Research note, December 11, 2026
+\end{center}
+
+Let $B$ and $A$ be convex polygonal footprints, placed in that
+order in horizontal planes separated by $h>0$. Their convex hull
+is the prismatoid. We cut along actual edges, keeping all the faces
+connected with pairwise disjoint interiors in the plane.
+The earlier \href{bridge-unfoldings.pdf}{bridge note, Theorem~1}
+shows that two consecutive lateral triangles incident to opposite
+caps can join those caps without overlap, with at least $h$ between
+them. Here we extend that patch into a band.
+
+For arbitrary footprints, we can retain the band across a common
+angular interval around both cap hinges (Theorem~\ref{t:patch}).
+The same argument sometimes retains the whole band. In particular,
+height at least $\sqrt{3}\,d_H(A,B)$ suffices for all footprints and
+for \emph{any prescribed mixed bridge}.
+Some crossing pairs pass the test at \emph{every} height, including
+every rectangle and its concentric rotation. For any two fixed oriented
+cap shapes, a full band also works at every height once their horizontal
+translation is sufficiently large, uniformly over all directions
+(Theorem~\ref{t:far-all-directions}). A final example shows why
+it helps to change the other cuts while preserving the bridge.
+The unrestricted nonnested question remains open.
+
+\section{Attaching a cap to a strip of lateral faces}
+Sweep the outward planar unit normal
+$n(\theta)=(\cos\theta,\sin\theta)$ counterclockwise.
+Write $s_C(n)=\max_{x\in C}n\cdot x$ and $g=s_A-s_B$. An edge
+normal of one cap gives a triangular lateral face; a common edge
+normal gives one true trapezoid. Between successive normals the
+two support vertices expose a lateral edge, called a rib. A consecutive
+run of faces is a strip. Orient its lower and upper chains of cap
+edges (its rails) in sweep order, with the developed band on the
+left of the lower rail and the right of the upper rail. Thus an
+attached lower cap runs clockwise and an attached upper cap
+counterclockwise.
+
+The interpolated heading $\phi$ of the forward developed rails obeys
+\begin{equation}\label{eq:heading}
+ \phi'(\theta)=-\frac{g(n(\theta))}{\sqrt{h^2+g(n(\theta))^2}},
+ \qquad |\phi'|<1.
+\end{equation}
+For a verification, on a gap write $r$ for the footprint difference
+of the two support vertices and $t$ for the positive quarter-turn
+of $n$. Then $g=r\cdot n$, $g'=r\cdot t$ and $g''=-g$.
+The angle of the fixed developed rib relative to the interpolated
+heading is $\arccos(g'/\sqrt{h^2+|r|^2})$. It lies in $(0,\pi)$
+and its derivative is $g/\sqrt{h^2+g^2}$. At an event the two
+face ribs have the correct tangential components on the actual
+forward cap edge and the same positive normal component
+$\sqrt{h^2+g^2}$. This gives the continuous interpolation and the
+true trapezoid rule, as in the
+\href{intermediate-heights.pdf}{intermediate-heights note, Section~1}.
+
+\begin{lemma}\label{l:graph}
+If the forward rail edges of a strip all have positive horizontal
+component in some frame, the strip is embedded. The assertion also
+holds after continuing both rails at either end by parallel rays in
+the heading of the end face.
+\end{lemma}
+\begin{proof}
+Parameterize both rails linearly over the same interval for each face,
+holding a vertex constant on a triangle's missing rail. Denote
+the lower and upper rails by $b(s),a(s)$. Append the rays at
+both ends: the new semi-infinite parallelograms have positive
+orientation since an upward rib is strictly left of its end-face
+heading. At level $0<u<1$ the strip
+$X(s,u)=(1-u)b(s)+ua(s)$ has strictly increasing $x$ as $s$ goes
+from $-\infty$ to $+\infty$. Fix $x$ and let $s=s(x,u)$. In a
+face interior the derivative of $y(X(s(x,u),u))$ with respect to $u$
+is $\det(X_s,X_u)/(X_s)_x>0$, by the orientation of each triangle
+or trapezoid. This function is continuous and piecewise smooth:
+the values of $u$ at which a vertical line changes cells are
+determined by the finitely many straight ribs. A vertical rib
+coinciding with the slice points upward, also giving strict increase.
+Taking limits to the two rails shows that the infinite strip lies
+between their extended graphs. The finite strip is a subset.
+\end{proof}
+
+\begin{theorem}\label{t:central}
+Fix an edge of either cap in a strip and develop the strip. If all
+forward rail edges have positive dot product with the forward
+direction of this hinge, the entire cap can be attached to it.
+In particular the test passes if all the face normals in the
+strip differ by at most $\pi/2$ from the hinge normal on the
+unwrapped sweep through the strip.
+\end{theorem}
+\begin{proof}
+Take a lower hinge, directed horizontally to the right.
+Lemma~\ref{l:graph} puts the band above its extended lower graph.
+We show that the lower cap stays below it. Consider the graph to
+the right of the hinge. Follow the native cap from the right hinge
+endpoint to the first vertex where its $x$ coordinate is maximal.
+The successive headings on this portion are $-\theta_j$, where
+$0\le\theta_j\le\pi/2$ is the cumulative exterior turn from the
+hinge. This is the nonincreasing upper boundary of the cap on
+that range of $x$. By \eqref{eq:heading}, the corresponding
+developed rail heading $\psi_j$ satisfies $|\psi_j|\le\theta_j$.
+Each forward edge, including any fraction of it, therefore gains
+at least as much $x$ and at least as much $y$ as in the cap.
+Here positivity of the horizontal components fixes the actual
+bearings in $(-\pi/2,\pi/2)$. As the cap boundary is nonincreasing,
+the rail stays above it at the same abscissa. If the rail reaches
+the rightmost native vertex in this comparison, its subsequent
+points advance beyond the cap.
+
+If the strip ends earlier, the endpoint of its lower rail is
+componentwise at least the corresponding cap vertex. If the next
+native edge goes left or vertically, that vertex is already
+rightmost. Otherwise its heading is $-\theta_{\rm next}$ with
+$0\le\theta_{\rm next}<\pi/2$. The normal of the last face of the
+strip comes no later than that next native normal. Hence the
+artificial terminal ray of Lemma~\ref{l:graph} has heading at
+least $-\theta_{\rm next}$ by \eqref{eq:heading}. Its slope is at
+least that of the next native edge. The cap's upper boundary is
+concave, so this ray remains above it. This also handles a strip
+ending with several triangles with constant lower vertex. Reflection
+and reverse traversal give the comparison on the left; reflection
+across the hinge exchanges the lower and upper cases. The final
+normal-interval assertion follows from the strict inequality in
+\eqref{eq:heading}.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.25cm,y=.98cm,font=\small,line join=round]
+ \filldraw[draw=topcap,fill=topcap!9] (0,0)--(1,0)--(1.906,.423)
+  --(2.480,1.242)--(2.654,2.227)--(.6,1.85)--(-.3,.85)--cycle;
+ \draw[thick,basecap] (0,0)--(1,0)--(1.985,.174)--(2.925,.516)--(3.791,1.016);
+ \draw[black,very thick] (0,0)--(1,0);
+ \draw[gray,dashed] (2.654,-.2)--(2.654,2.227);
+ \node[below] at (.5,0) {hinge};
+ \node[topcap] at (.94,1.15) {$A$};
+ \node[right,basecap] at (3.791,1.016) {developed rail};
+\end{tikzpicture}
+\caption{The upper-cap version of the comparison. Starting at the hinge,
+corresponding rail segments have equal lengths. The developed rail
+reaches each horizontal coordinate with less rise and passes the
+rightmost point of the cap.}
+\end{figure}
+
+\begin{theorem}\label{t:patch}
+Take consecutive distinct cap normals $\theta_B<\theta_A$ belonging
+only to opposite caps, with $\delta=\theta_A-\theta_B<\pi/2$
+(interchange the cap names if needed). Keep both caps on their
+bridge hinges and every lateral face with normal in
+\[
+          [\theta_A-\pi/2,\ \theta_B+\pi/2].
+\]
+This patch has a nonoverlapping development at every height. A shared
+normal instead retains the full closed semicircle centered on it.
+Every pair of footprints admits at least one of these choices.
+\end{theorem}
+\begin{proof}
+Both hinges pass Theorem~\ref{t:central}. The two individual caps
+are separated by the mixed-bridge lemma: the intermediate band
+faces do not change their relative placements. At a shared normal
+their two parallel hinges on the trapezoid separate them directly.
+If no normal is shared, color the cyclic list of normals by cap.
+There are at least four changes of color. With only two changes,
+all normals of one cap would lie in a single gap of the other,
+of width strictly less than $\pi$, which cannot be the normal
+list of a bounded polygon. Since the changes account for at least
+four disjoint gaps, and each polygon has at least three edges,
+some mixed gap has width strictly less than $\pi/2$.
+\end{proof}
+
+\section{Full bands from the variation of support differences}
+\label{s:balanced-band}
+Write $g(\theta)=s_A(n(\theta))-s_B(n(\theta))$ for the support
+difference and $M=d_H(A,B)=\max_\theta|g(\theta)|$. Use the interpolated heading in \eqref{eq:heading}.
+Bearings below are real-valued lifts over one traversal from the
+chosen seam, including the extensions at its two ends. They need not
+return to the same value.
+
+\begin{theorem}\label{t:oscillation-band}
+If the oscillation $\max\phi-\min\phi$ is less than $\pi/2$, any
+mixed transition kept intact in the traversal supplies both cap
+hinges of a full band unfolding. A shared-normal trapezoid likewise
+supplies both hinges.
+For arbitrary polygonal footprints the full band can retain any prescribed mixed bridge, or any prescribed shared trapezoid, throughout the range
+\[
+                       h\ge\sqrt3\,d_H(A,B),\qquad h>0 .
+\]
+\end{theorem}
+\begin{proof}
+Under the oscillation hypothesis every bearing is within $\pi/2$
+of each chosen hinge. Apply the
+developed-bearing formulation of Theorem~\ref{t:central} twice.
+The two intact caps themselves are separated by the mixed-bridge
+theorem, or by the parallel rails of the shared trapezoid.
+
+Write the earlier normal as $B$ at angle zero and the later
+one as $A$ at $\delta\in(0,\pi)$, interchanging the cap names if
+necessary. Set $\omega=\phi_A-\phi_B$. The signed difference has
+the same sign at every positive height: with $r$ the horizontal
+difference along the common rib and $t_A,t_B$ the two forward cap
+tangents, the arcsine formula for the mixed bridge gives
+$\operatorname{sgn}\omega=\operatorname{sgn}(r\cdot(t_A-t_B))$.
+Trapezoids with a shared normal have $\omega=\delta=0$.
+
+First suppose $\omega\ge0$. Cut at the antipode of the $B$ normal
+and put the $B$ hinge heading at zero in the developing plane.
+If the antipode is an event, use the cut rib on either side of that
+event and retain the event at the corresponding endpoint of the
+unwrapped traversal. Thus every actual heading is reached from the
+$B$ hinge by a normal sweep of length at most $\pi$, with the end
+rays assigned the nearest included event's heading.
+Write $c=M/\sqrt{h^2+M^2}\le1/2$. Between consecutive events
+$|\phi'|\le c$. When $M>0$ the integrated inequality is strict
+on any nonzero interval, since $g=r\cdot n$ on each gap cannot
+be constant of magnitude $M$ there. All forward rails and end
+rays consequently have strictly positive horizontal component,
+including at equality in the height bound. When $M=0$ the solid is
+a right prism. The graph argument for extended rails puts the
+entire band above its lower rail and below its upper rail. The
+zero-bearing hinge can carry $B$ by the roof comparison.
+
+We check the upper rail against the rigid cap $A$ in this same
+frame. On the horizontal range of the hinge the common segment
+is the lower boundary of $A$. For points of the rail to the
+right of the hinge, the usual first-top-hinge comparison applies
+because its bearing $\beta=\omega$ is nonnegative. Explicitly the
+rigid forward roof headings are $\theta=\beta+\Theta$ up to the
+first rightmost point; here $\Theta$ denotes the outward-normal
+advance from the $A$ hinge. When $\theta<\pi/2$, a corresponding
+developed edge has $|\psi|\le\beta+c\Theta\le\theta$. It therefore
+gains at least as much horizontal and at most as much vertical
+displacement as the rigid edge. The rigid lower roof is
+nondecreasing. If the rail truncates before the rightmost cap
+coordinate, its continuation ray satisfies the same estimate with
+the terminal sweep angle, so its slope is no greater than that of
+the next native edge and hence of the remaining convex roof.
+A native tangent first reaching or passing $\pi/2$ ends the walk
+at the preceding vertex, since that vertex is already rightmost.
+
+For the upper rail to the left of the hinge reflect the horizontal
+coordinate and traverse the rail backwards. The hinge now has
+bearing $-\omega$. Every native top edge after the hinge on this
+walk has turned through $\Theta\ge\delta$ from it, because the
+intermediate $B$ event precedes every such edge. Its rigid heading
+is $\theta=\Theta-\omega\ge0$. Its developed heading, in absolute
+value, is at most $c(\Theta-\delta)$: measure its sweep from the
+zero-bearing $B$ event. Since $0\le\omega\le c\delta$,
+\[
+                       |\psi|\ \le\ c(\Theta-\delta)
+                              \ \le\ \Theta-\omega .
+\]
+Thus starting at the left endpoint of the original hinge the native
+roof is again nondecreasing on its way to the rightmost point in
+the reflected frame. The same displacement comparison clears it.
+The terminal event on this side is at or beyond the $B$ event
+(the seam lies opposite that event), so the displayed estimate
+also bounds the slope of its continuation ray if the native walk
+is unfinished. This covers the truncated case even if the last
+moving edge belongs to the other cap.
+
+If $\omega<0$, take the $A$ hinge as zero frame and cut opposite
+its normal. The $B$ hinge's bearing is now $\beta=-\omega>0$.
+Its left, backwards branch is the favorable branch for a bottom
+cap: after reflecting the horizontal coordinate it has bearing
+$-\beta<0$, with subsequent clockwise turns yielding the
+nonincreasing upper roof. On the right, every next native $B$ edge
+with normal advance $\Theta$ lies beyond $A$, so $\Theta\ge\delta$.
+Its native heading $\beta-\Theta\le0$ has magnitude at least
+$c(\Theta-\delta)$, which bounds the developed heading's absolute
+value measured from $A$. This time the developed rail gains at
+least the native vertical and horizontal displacement, keeping it
+above the nonincreasing upper roof. The terminal ray beyond $A$
+obeys the same estimate. The mixed-bridge separation puts the
+two caps at distance at least $h$. At a shared normal both caps
+use the ordinary zero-bearing roof test.
+
+\end{proof}
+
+\paragraph{A support test for every height.}
+For $z\ge0$ and a circular interval $I$ of normal directions of
+length at most $2\pi$, write $|\,\cdot\,|$ for angular measure and put
+\[
+ D_z(I)=|I\cap\{g>z\}|-|I\cap\{g<-z\}|.
+\]
+If $|D_z(I)|\le\pi/2$ for all $I,z$, a single band tree works at all
+heights. In fact, integrating first in $z$ gives
+\[
+  \int_I \frac{g(\theta)}{\sqrt{h^2+g(\theta)^2}}\,d\theta
+    =\int_0^\infty\frac{h^2}{(h^2+z^2)^{3/2}}\,D_z(I)\,dz .
+\]
+The weight is positive and integrates to one. Moreover $D_z(I)=0$
+for $z\ge M$, so each absolute excursion is strictly below $\pi/2$
+at every $h>0$. Theorem~\ref{t:oscillation-band} applies with a
+fixed seam and a fixed intact bridge.
+
+If $\sup_{I,z}|D_z(I)|<\pi/2$ and the angular distribution of $g$
+has no atoms, the test remains valid in a full neighborhood of the
+footprints. Indeed if $\|\tilde g-g\|_\infty\le\varepsilon$, the
+change in $D_z(I)$ is bounded by the measures of
+$\{|g-z|\le\varepsilon\}$ and $\{|g+z|\le\varepsilon\}$ added
+together. This bound tends to zero uniformly in $z$: the cumulative
+distribution of a bounded atomless real random variable is uniformly
+continuous. For polygonal footprints the no-atom condition holds
+whenever no interval has the same maximizing vertex position on both
+caps. On each open normal gap with distinct maximizing positions the
+support difference is a nonconstant sinusoid.
+
+\paragraph{Periodic support differences.}
+Suppose $g$ has a period $T\le\pi$ and its angular distribution on
+one period is symmetric about zero. Each integrand
+$\mathbf{1}_{g>z}-\mathbf{1}_{g<-z}$ has zero integral per period
+and absolute value at most one. Its periodic antiderivative has
+oscillation at most $T/2$, since one may integrate between any two
+phases along the shorter arc. This proves the test above, including
+the borderline case $T=\pi$. Examples include:
+\begin{itemize}
+ \item $B$ is any centrally symmetric polygon and $A$ is its
+ reflection in any line through the center. The period is $\pi$
+ and reflecting the normal reverses the sign of $g$.
+ \item $B$ is any centrally symmetric polygon and $A$ is its
+ quarter-turn about the center. A quarter-turn of the normal sends
+ $g$ to $-g$.
+ \item $B$ has a mirror line through its center and is invariant
+ under rotation by $2\pi/k$ for an integer $k\ge2$. Let $A$ be
+ any rotation of $B$ through $\tau$ about that center. Taking the
+ mirror as angular origin and the center as spatial origin gives
+ $g(\tau-\theta)=-g(\theta)$ and $T=2\pi/k$. In particular this
+ covers every centered pair of congruent rectangles with arbitrary
+ relative orientation.
+\end{itemize}
+When $T<\pi$, the test has strict slack, so the neighborhood
+conclusion applies under the no-atom hypothesis. All these tests
+are preserved by adding the same convex polygon $K$ to both
+footprints by Minkowski addition, because
+$s_{A+K}-s_{B+K}=s_A-s_B$. The resulting caps may have different
+vertex counts and need not retain any common symmetry. A sign
+change of $g$ still certifies nonnesting after the addition.
+
+\section{A band criterion independent of cap angles}\label{s:far-band}
+Let $w$ be the horizontal vector from a point of $B$ to a point of
+$A$ in their actual positions. Let $t$ range over the forward unit
+tangents of all cap edges, and set
+\[
+ S=\operatorname{per}(A)+\operatorname{per}(B),\qquad
+ E=\sqrt{h^2+\min_t\det(w,t)^2}.
+\]
+\begin{theorem}\label{t:far-band}\label{t:perimeter-band}
+When $E\ge20S$, a full band unfolds with both caps attached.
+The seam and cap hinges are independent of height.
+\end{theorem}
+
+In particular $h\ge20S$ suffices for \emph{any} relative positions,
+regardless of the minimum exterior angle. Also, translate fixed
+footprints by $Ld$ relative to each other in a direction $d$ parallel
+to no cap edge. Taking $w=Ld+w_0$ shows that one band tree works for
+all sufficiently large $L$ and all $h>0$. Indeed the signs of the
+finitely many affine functions $t\cdot(Ld+w_0)$ stabilize, including
+when $t\cdot d=0$. The proof uses only these signs to select the
+seam and hinges.
+
+\paragraph{A one-sided attachment criterion.}
+Suppose a cut band is embedded. Choose orthogonal coordinates with
+its initial rib vertical, directed from bottom to top, and assume
+that all forward edges of both rails have strictly positive horizontal
+component. A rail is the chain of cap edges on that boundary of the
+band. Both start at the same horizontal coordinate $x_0$. The cut
+polygon is $x$-monotone: either the top and bottom chains terminate
+at the same horizontal coordinate, or their final rib extends the
+shorter one monotonically to the larger coordinate. Thus where the
+lower rail exists it bounds the strip from below, and where the
+upper rail exists it bounds the strip from above.
+
+The first bottom hinge can carry $B$ if its directed bearing
+$\beta$ satisfies $\beta\le0$; the first top hinge can carry $A$ if
+$\beta\ge0$. At the terminal rib use a new horizontal axis
+perpendicular to that rib, still pointing in the forward direction.
+If both rails strictly advance in this frame too, the last bottom
+hinge can carry $B$ if its forward bearing is nonnegative, and the
+last top hinge can carry $A$ if its forward bearing is nonpositive.
+
+Here is the proof for the first bottom hinge. In the cap, its boundary
+is traversed clockwise with the cap below the hinge. At a bottom
+vertex of exterior turn $\Delta$, the band rail's signed turn is
+$\kappa-\Delta$, where $\kappa$ is the polyhedral angle defect.
+Indeed its band angle is $2\pi-\kappa-(\pi-\Delta)$. Moreover
+$0<\kappa<2\Delta$: every normal supporting the polyhedron at this
+vertex has its horizontal direction in the planar cap normal cone.
+The spherical normal image therefore fits in the longitude lune
+of width $\Delta$, whose area is $2\Delta$, with a neighborhood of
+the opposite cap pole omitted. Its area is $\kappa$. In particular
+the absolute rail turn is at most the cap turn.
+
+From the right endpoint of the hinge, follow the cap boundary as far
+as its first rightmost vertex. If that endpoint is already rightmost
+the walk has no further edges. The native cap headings on the walk
+have the form $\theta=\beta-\Theta\in[-\pi/2,\beta]$, where $\Theta$
+is the sum of turns so far. The developed heading $\psi$ of the
+corresponding rail edge satisfies $|\psi-\beta|\le\Theta$. Thus
+$|\psi|\le|\theta|$ and $\psi\ge\theta$. Every partial edge and
+every prefix of the walk gains at least its native horizontal and
+vertical displacement, since $\cos\psi\ge\cos\theta$ and
+$\sin\psi\ge\sin\theta$. The corresponding native path is the
+nonincreasing upper boundary of $B$ on this horizontal range.
+The developed lower rail stays on or above it until it passes the
+rightmost coordinate of $B$; from then on it advances strictly to
+the right. On the hinge itself the side is correct by construction,
+and to the left of $x_0$ there is no band. This proves that $B$
+avoids the strip interior, including the region near the final
+rib. Reflection across the horizontal axis handles the top, and
+reflection across the terminal vertical axis gives the two last-edge
+tests.
+
+\paragraph{Choosing the seam.}
+As one advances around a cap in the footprint counterclockwise, the
+sign of $t\cdot w$ records increase or decrease of its coordinate
+along $w$. At the bottom cap, both endpoint tests can fail only if
+the preceding edge has negative sign and the following edge positive.
+This can happen only at a unique bottom vertex minimizing $x\cdot w$.
+At the top cap, failure of both tests requires the preceding edge
+positive and the following edge negative, at the vertex maximizing
+$x\cdot w$. A tied extremum causes no bad sign pair.
+The two possible normal cones of these vertices each have width
+strictly less than $\pi$. Choose a sweep direction outside their
+union and away from all cap-edge normals. It exposes a true rib,
+which we cut. The first and last edges of each rail are the departing
+and arriving edges at its corresponding vertex. Each cap has a fixed hinge with the
+desired nonstrict footprint sign.
+
+If $w=0$, every footprint sign is zero and we may choose any seam.
+
+\paragraph{Proof of the criterion.}
+Put $T=\sqrt{h^2+|w|^2}$ and $D_\pm=T\pm S/2$. Every horizontal
+rib vector differs from $w$ by at most $S/2$, since each cap diameter
+is at most half its perimeter. Every spatial rib length is in
+$[D_-,D_+]$. The change in a developed rib vector on passing to the
+next is a top edge minus a bottom edge, either allowed to be zero.
+Over one unrolling the change in the upward rib vector sums in norm
+to at most $S$. Two such vectors $r,s$ therefore have unit directions
+differing by at most $S/D_-$, using
+$|r-s|^2=(|r|-|s|)^2+|r||s|\,|\hat r-\hat s|^2$. A forward rail
+edge with unit footprint tangent $t$ and developed unit tangent $v$
+has projection on the clockwise perpendicular to its incident
+upward unit rib at least $(E-S/2)/D_+$: the norm of the cross
+product of the spatial tangent with $(w,h)$ is at least $E$, and
+replacing $(w,h)$ by the actual rib costs at most $S/2$ in that norm. The projected sign is positive by
+the face orientation. Write $u$ for the unit upward rib at the chosen
+end of the strip. Then
+\[
+       |v\cdot u-(t\cdot w)/T|\le 2S/D_-.
+\]
+Indeed, replace $u$ with the incident rib unit for an error at most
+$S/D_-$, replace its numerator by $t\cdot w$ for an error at most
+$S/(2D_-)$, and replace the denominator by $T$ for another such error.
+
+If the indicated hinge has the correct sign in the $u$ frame, keep
+that frame. Otherwise its wrong vertical component has magnitude at
+most $2S/D_-$. It advances forward in the $u$ frame since
+$(E-S/2)/D_+>S/D_-$. Rotate to make the hinge horizontal; the unit vertical
+moves by at most $\sqrt2$ times that component. In either frame every
+upward unit rib is within $\epsilon=4S/D_-$ of the working vertical,
+and every forward unit rail has horizontal component at least
+$m=(E-S/2)/D_+-\epsilon$. For $E\ge20S$ we have $\epsilon<1$ and
+$m>2\epsilon$, since $T\ge E$ and $D_+/D_-\le20.5/19.5$. Thus the rail graph
+slopes have magnitude at most $1/m$, while upward unit ribs have
+horizontal component at most $\epsilon$ and vertical component
+at least $1-\epsilon^2/2>1/2$. A positive combination of upward ribs thus rises by
+more than $1/m$ times its absolute horizontal displacement.
+The upward rib cone and its negative miss the cone of forward rail
+directions. To verify embedding, interpolate both rails $b(s),a(s)$
+linearly on the same parameter interval for each face and write
+$X(s,t)=(1-t)b(s)+ta(s)$. Increasing $s$ at fixed $t$ moves in the
+rail cone, and increasing $t$ at fixed $s$ in the rib cone. The
+displacements cannot cancel even if one is reversed. Each parameter
+cell fills its triangle or trapezoid. This proves injectivity except
+for the repeated parameter values of a triangle vertex.
+
+In a frame rotated to the hinge, the cut rib need not be vertical.
+For a first top hinge extend the rail graph horizontally to the left
+from its initial vertex. The extension and the rail have a common
+Lipschitz bound $1/m$. Every point of a transverse segment lies on
+or below this graph on its domain by measuring its descent from the
+top endpoint. The cap lies above the left extension by support and
+above the rail by the one-sided test with $\beta=0$. To the right
+of the rail the cap is absent since the rail has already reached its
+rightmost coordinate. Reflections give the three other cases.
+
+The corresponding endpoint tests now clear both caps. They cannot
+meet each other since the initial rib has length at least $D_->3S/2$, and
+the sum of the two caps' distances to their own initial vertices is
+bounded above by $S+\operatorname{diam}(A)+\operatorname{diam}(B)
+\le3S/2$. The seam and hinges came only from the fixed footprint
+signs; the frames serve only to verify the net.
+\hfill$\square$
+
+\section{Distant caps in every horizontal direction}\label{s:any-direction}
+Fix two polygons $A,B$, including their orientations. Translate the
+top by $Ld$ for any planar unit vector $d$ and put it at height $h$.
+
+\begin{theorem}\label{t:far-all-directions}
+There is an $L_0(A,B)$ such that for every $L>L_0$ and every $d$
+one band tree works for all $h>0$. In fact each fixed direction
+$d_0$ has a neighborhood on which a single tree works for every
+sufficiently large $L$ and every positive height. Edge directions
+parallel or perpendicular to the translation are allowed.
+\end{theorem}
+
+\paragraph{Two endpoint observations.}
+Use any frame with all rail edges strictly advancing horizontally
+and upward ribs nearly vertical. To compare a cap attached to its
+\emph{first} eligible hinge with the band, remove the prefix of
+faces before that hinge. Those faces, if present, are based on edges
+of the other cap and share the starting vertex of the attached cap.
+Together with the marked face and attached cap they unfold in
+successive sectors of that vertex, and have disjoint interiors.
+The shortened band now begins with the marked face. Extend its two
+rails backwards parallel to the marked hinge (its initial upward
+rib is strictly to the left of that directed edge). At its far end
+extend both rails horizontally. The extensions have strictly positive
+determinant with their upward transverse vectors; the infinite-strip
+argument of Theorem~\ref{t:central} puts the band between its extended
+graphs. The one-sided criterion of Section~\ref{s:far-band} applies
+in this frame: a first bottom hinge at nonpositive bearing works
+and a first top hinge at nonnegative bearing works. The backward
+extension is also the supporting hinge line of the cap, and the
+forward walk contains the cap's full chain up to its horizontal
+extremum. The two last-hinge statements follow by reversal. This
+argument permits the original cut rib to lean in the working frame.
+
+\paragraph{Choosing a tree at a limiting direction.}
+First suppose $A$ has a whole edge maximizing $x\cdot d_0$.
+Its outward normal is $d_0$. Cut the rib in the normal gap immediately
+before that normal in the combined list. Attach $A$ at this first
+top edge and attach $B$ at its last bottom edge. That bottom
+edge has strictly positive $t\cdot d_0$: its normal precedes $d_0$
+by a strictly positive angle less than $\pi$, whether or not the
+normal $d_0$ itself is shared. If $B$ has an edge minimizing
+$x\cdot d_0$ and the preceding case was not used, exchange the
+cap names and replace the relative translation direction by $-d_0$.
+
+Otherwise the dangerous extrema (top maximum and bottom minimum)
+are unique vertices. Choose a seam outside both normal cones as in
+Section~\ref{s:far-band}. Each cap has a \emph{strictly} good choice
+in the $t\cdot d_0$ tests. To see this even with ties, if $A$ has
+an edge at its minimum, its preceding tangent is strictly negative
+and its following tangent strictly positive. At either endpoint
+of that edge the other available hinge therefore has a strictly
+good sign for $A$. The same argument with signs reversed applies
+at a maximum edge of $B$. These exhaust the possible ties.
+
+\paragraph{Uniformity in direction and height.}
+Consider a sequence $L_i\to\infty$, $d_i\to d_0$, $h_i>0$.
+Develop the chosen band in the initial upward-rib frame and put
+$T_i=\sqrt{h_i^2+L_i^2}$. Upward unit ribs differ by $O(1/T_i)$,
+as their vector variation is bounded by the two fixed perimeters.
+Pass to a subsequence with $L_i/T_i\to c\in[0,1]$. A forward rail
+unit with original tangent $t$ converges to
+\[
+       \bigl(\sqrt{1-c^2(t\cdot d_0)^2},\,c\,t\cdot d_0\bigr).
+\]
+Its vertical component follows by dotting with its incident rib;
+the horizontal sign in that rib's frame is positive by triangle
+orientation. All boundary lengths are fixed.
+
+When $c<1$, every horizontal rail component is bounded away from
+zero. A hinge selected with a strict sign has the indicated bearing
+if $c>0$. Any remaining hinge that needs a sign correction has
+bearing tending to zero, including when $c=0$. In that case rotate
+its comparison frame to make the hinge horizontal: the rails still
+advance and upward ribs still tend to vertical. The endpoint
+observations prove that each cap clears the entire band.
+
+Suppose $c=1$. There is still a frame tending to the initial one in
+which \emph{all} rail edges advance strictly. If neither limiting
+vertical heading occurs, this is immediate. If only one occurs,
+tilt infinitesimally toward that heading, by an angle larger than
+the maximum angular error among the finitely many edges. If both
+occur, their footprint tangents are exactly $+d_0$ and $-d_0$, each
+at one normal event (possibly a trapezoid). Those events are
+antipodal. The difference between their developed headings is
+strictly less than $\pi$ by integrating $|\phi'|<1$ over the
+intervening semicircle. Their limiting headings are
+$+\pi/2,-\pi/2$, respectively, and all other edges are strictly
+between these limits. To check the lift, each open semicircle between the two exceptional
+events contains a nonparallel event, since a bounded polygon's normal
+gaps are shorter than $\pi$. Its limiting bearing is strictly inside
+$(-\pi/2,\pi/2)$. Lift it near that limiting bearing. The sweep from
+it to either exceptional event in the same semicircle turns by less
+than $\pi$ in absolute value. This selects the stated limiting lifts.
+The mid-angle of the two almost vertical headings is therefore a
+valid forward axis tending to the original horizontal. The same
+argument applies if only one cap supplies either parallel edge.
+The actual strip in the tilted frame embeds by the increasing-rail
+criterion with horizontal extensions at the two cut ribs.
+
+Every strictly good hinge now works by the endpoint observations.
+It remains to check the marked first edge in the whole-edge
+maximum case. Put that top hinge exactly horizontal and its
+starting vertex $a_0$ at the origin, with its cap above. This
+frame still tends to the initial frame. The developable top rail
+starts with this edge, and the height of each of its other vertices
+converges to $(a-a_0)\cdot d_0$. Every such value is strictly
+negative except for the terminal copy of $a_0$. The two endpoints
+of the initial hinge have height exactly zero at every actual
+development. All points of strictly positive height on the top
+rail must consequently converge to the terminal copy in rail
+parameter, allowing repetitions of that same terminal vertex.
+Their horizontal coordinates tend to $2W$, the sum of the lengths
+of the transverse projections of all directed cap edges. Here
+$W>0$ is the width of the convex polygon $A$ in the direction
+perpendicular to $d_0$, and total variation along its boundary is
+twice that width.
+
+The terminal rail height tends to zero. Every point of the band
+above zero lies below a positive-height top rail point on its own
+transverse segment. The vertical descent is $o(1)$, and the
+segment direction tends to vertical, so its horizontal coordinate
+also tends to $2W$. Yet the rigid upper cap has horizontal span
+exactly $W$ in this hinge frame, and contains the origin. Thus it
+cannot meet those band points for sufficiently late terms. All
+other points of the band lie on or below its supporting hinge
+line. The reflected argument treats the bottom minimum edge.
+
+In every case the two caps themselves stay apart. Each point of
+either cap is within a fixed perimeter plus diameter of its own
+initial rail vertex, and the distance between the initial vertices
+tends to infinity. Thus the chosen tree works for all sufficiently
+late terms of a subsequence of every proposed failure sequence.
+This supplies a neighborhood and a finite threshold at each $d_0$;
+a finite cover of the unit circle gives a single $L_0(A,B)$.
+\hfill$\square$
+
+\section{A small cap beyond several base edges}\label{s:tangentwedges}
+Let $q$ be exterior to a fixed convex polygon $B$ and on none of its
+edge lines. Call a base edge $i$ \emph{visible} if
+$n_i\cdot q>s_B(n_i)$ and \emph{nonvisible} otherwise. The visible
+edges form one nonempty run: the unit normals $n$ satisfying
+$n\cdot(q-b)>0$ for all $b\in B$ form an arc of width less than
+$\pi$. The endpoints of the visible edge run are the tangent vertices
+from $q$. We use polygons with genuine corners.
+
+\begin{theorem}\label{t:twotangents}
+If the interior angles of $B$ at its two tangent vertices from $q$
+are at least $\pi/2$, there is an $\varepsilon(B,q)>0$ such that
+every convex top polygon in the $\varepsilon$-disk about $q$ whose
+edge normals are distinct from those of $B$ admits an edge
+unfolding at every height. The size bound is independent of the
+number, lengths and angles of the top edges. The tree may depend on
+the top polygon and height. In particular the angle condition holds
+for every exterior $q$ off the edge lines of a rectangle or of a
+regular $n$-gon with $n\ge4$.
+\end{theorem}
+
+It suffices to exclude failures with $A$ shrinking to $q$ and $h$
+tending to zero. For heights bounded away from zero the arbitrary-position
+small-cap theorem of the \href{bridge-unfoldings.pdf}{preceding
+bridge note, Theorem~2} applies uniformly. Keep the lateral triangle of
+each base edge attached to $B$. Its developed tip tends to $q$ for a
+visible edge and to $p_i$, the reflection of $q$ in its edge line,
+for a nonvisible edge. Each nonvisible tip differs from every other
+tip: reflection translates $q$ by a strictly positive multiple of
+$n_i$, a direction unique to this edge.
+
+\paragraph{Allocating the triangles.}
+At least one nonvisible base edge adjoins a gap in the base normal
+list containing a top-edge normal. All other gaps, between successive
+visible edges, lie in one arc of width less than $\pi$, which cannot
+contain all top normals. Choose such a nonvisible edge as the bridge
+root. Keep the top triangle nearest to that edge within the chosen
+gap as the sole extra triangle on this base face, and attach $A$ there.
+This is a two-triangle mixed bridge.
+
+Initially allocate the remaining triangles by the two-semicircle rule
+of the preceding note. Take the marked base normal as zero, reversing
+the sweep if necessary so that the marked triangle immediately
+follows zero. Within each open semicircle from zero to its antipode,
+assign the remaining top normals to the nearest base normal in that
+same open semicircle. Use distance along that interval and break ties
+in sweep order; an antipodal top normal may use the last base normal
+of the first semicircle. Each open semicircle contains a base
+normal. Every base face outside the bridge receives at most two
+contiguous fans. On a face receiving two, their top normals and the
+base normal lie in an interval of width at most $\pi$.
+
+Replace the assignment in every gap with \emph{two} visible base
+neighbors by the split supplied by
+\href{https://arxiv.org/abs/1205.2048}{O'Rourke, Lemma~1 and
+Theorem~7 and their proofs}. Specifically, the triangles in a gap
+at a base vertex $b$ can be split into a prefix and suffix placed on
+the adjacent base triangles, both within its altitude region $R_b$.
+These regions have disjoint interiors and avoid the interior of the
+base unfolding. All groups on nonvisible edges retain their original
+assignments, including the marked bridge. The hinges still form a
+face tree.
+
+\paragraph{The two mixed gaps.}
+At a tangent vertex $b$ denote the two adjacent edges by $V$
+(visible) and $N$ (nonvisible). We verify that the part of the fan
+assigned to $V$ is contained in $R_b$ for \emph{every} prefix length
+at the visible end, for all sufficiently late terms. Reverse the sweep
+and reflect if necessary. Take $V$ directed toward $b$ along the
+positive horizontal axis, with $B$ on the left. The next edge $N$
+leaves $b$ at bearing $D\in(0,\pi/2]$. The ray from $b$ to $q$ has
+bearing $-\pi+\tau$ with $0<\tau<D$, because it is on the exterior
+side of $V$ and interior side of $N$. Thus $b$ has strictly larger
+horizontal coordinate than $q$, and hence than the actual visible tip
+for all sufficiently late terms.
+
+Every forward top rail in the prefix has bearing of magnitude less
+than $D$. This follows from the heading bound
+$|\phi'|=|g|/\sqrt{h^2+g^2}<1$ integrated over a normal sweep of
+width at most $D$, where $g=s_A-s_B$. Thus the horizontal
+coordinate strictly increases along the developed top chain starting
+at the visible tip. The root $b$ and all later chain vertices are
+strictly on the correct side of the altitude line through that tip.
+The fan therefore misses its outward altitude ray except at its
+prescribed initial tip.
+
+The opposite outward altitude ray, from the nonvisible tip, stays a
+positive distance from $[b,q]$. In the limit every point on this ray
+has $n_N$ coordinate at least
+$s_B(n_N)+(s_B(n_N)-n_N\cdot q)>s_B(n_N)$, while the limiting
+segment has coordinate at most $s_B(n_N)$. Every tip of the new
+prefix is within $\operatorname{per}(A)$ of the visible tip, so this
+clearance persists. The other two sides of $R_b$ are the ribs from
+$b$ to the two native tips. The prefix opens from the visible rib
+into the exterior sector of the base unfolding. Its angular width at
+$b$ tends to zero: radial projection of its spatial top chain to
+the unit sphere about $b$ bounds the total angle by the top
+perimeter divided by the minimum distance from the chain to $b$,
+which tends to $|q-b|>0$. The other rib tends to a different ray,
+from $b$ to the reflection of $q$ in $N$. Thus the fan starts inside
+the local sector of $R_b$ and crosses none of the four boundary
+pieces. This proves containment for either mixed gap independently
+of the number of top vertices. The triangles of the prefix are
+interior-disjoint by the consecutive sectors at their common root.
+
+\paragraph{Comparing the groups.}
+All triangles added to visible base faces thus lie in the appropriate
+altitude regions. In an all-visible gap O'Rourke's split also separates
+the two fans within that region. A mixed gap contributes only the one
+visible prefix. This accounts for all comparisons among visible groups.
+
+For a nonvisible group, the limiting base triangle
+$T_i=\operatorname{conv}(e_i,p_i)$ meets every other limiting base
+triangle only at a possible common base endpoint. Indeed put
+$d_i=2\max(0,s_B(n_i)-n_i\cdot q)$, so $p_i=q+d_in_i$ for both
+types of edges. At either endpoint $x$ of $e_j$ the identity
+\[
+ |x-p_i|^2-|x-q|^2=2d_i(s_B(n_i)-n_i\cdot x)
+\]
+shows that $p_j$ is a nearest tip. A nonvisible $p_j$ is uniquely
+nearest at its own location. Thus $T_j\setminus e_j$ lies in the
+interior of its Voronoi cell, whereas a visible triangle lies in
+the closed cell of $q$ with repeated tips identified. Every native
+triangle is exterior to $B$ across its own edge. These facts give
+the claimed separation. Each added fan converges to the segment
+from its base vertex to its group's tip, since all of its top
+vertices lie within a top perimeter of that tip.
+
+Near a common base endpoint the only additional faces present are
+from fans rooted there: the other base endpoint's limiting segment
+to the tip misses this endpoint. The faces present on the two
+sides of $B$ are disjoint subsectors of its original vertex fan,
+with a positive angle defect. This handles the shared endpoint at
+positive height. All other comparisons involving a nonvisible group
+have strict limiting clearance. On a single nonvisible face carrying
+two fans, the preceding note's two-fan proof applies since their
+joint normal span is at most $\pi$, their root apertures tend to
+zero, and the limiting base triangle has positive altitude. The
+marked bridge has only its single additional triangle, and the
+mixed-bridge lemma separates both caps and its faces. The attached
+top shrinks to the marked isolated tip and clears every other
+group. This excludes the proposed sequence of failures and proves
+the theorem. \hfill$\square$
+
+\paragraph{Rectangular base, including parallel cap edges.}
+For a rectangular base and an exterior point off its edge lines, the
+same conclusion holds for every sufficiently small convex top.
+The rectangle has at most two visible edges, so each shared visible
+normal can be rotated slightly into a mixed gap. Rotate its top
+supporting line about the original edge midpoint. Rotate shared
+nonvisible normals slightly to either side. Intersections of
+consecutive lines give the perturbed top. Positive edge lengths
+and corner turns persist; the small rotations can be prescribed
+independently. Each resulting split of a trapezoid gives a base
+triangle and an extra top triangle immediately next to it in the
+normal sweep. Require these two to retain their common diagonal.
+
+If there is a shared nonvisible normal, mark that base edge and
+use its extra triangle as the bridge's singleton. Otherwise some
+genuine top normal lies outside the closed arc from the first to
+last visible base normals, of width at most $\pi/2$. Its gap has a
+nonvisible endpoint. Mark this endpoint and the closest genuine
+top triangle in that gap. They remain adjacent: no shared normal
+is at the marked endpoint and a possible extra triangle at the
+far endpoint stays at that end.
+
+In every gap other than one with two visible neighbors, select a
+prefix and suffix assigning each extra triangle to its own base
+edge and keeping just the marked singleton at its marked edge.
+This is compatible: the prescribed extra triangles are at their
+own ends of the run, and the singleton is first at its end. All
+other triangles in either gap adjacent to the marked edge may go
+to the other end. Choose any compatible splits elsewhere.
+Every double fan on a rectangular base has joint normal span at
+most $\pi$, so the nonvisible group proof goes through without the
+semicircle allocation. The arbitrary mixed prefixes satisfy the
+altitude test. The possible all-visible gap contains no extra
+triangle and uses O'Rourke's split. Thus the small-height proof
+works uniformly with the prescribed hinges: every sequence of
+perturbed tops tending to $q$ with $h\to0$ is eventually covered,
+independently of the perturbation sizes.
+
+Indeed, if a sequence of original tops shrinking to $q$ failed,
+the arbitrary-position positive-height theorem (which already
+includes trapezoids) allows us to assume $h\to0$. For each member
+take arbitrarily fine generic perturbations as above at its fixed
+height. For all sufficiently late members, arbitrarily close
+perturbations succeed with the specified hinges: otherwise one
+could select a countersequence of unsuccessful perturbations of
+size tending to zero, contradicting the uniform proof. For each
+such fixed member take a successful subsequence with one fixed
+tree. Every disappearing diagonal in its limit is retained. A
+positive-area overlap of two distinct true faces would persist
+under perturbation, so the limit supplies the required
+true-edge net.
+
+\section{A short bridge can force almost every edge of both caps to be cut}
+\label{sec:forced-both-caps}
+For every integer $k\ge1$ there is a prismatoid with crossing cap
+boundaries and a specified two-triangle bridge such that every net
+retaining the bridge cuts at least $k$ edges on \emph{each} cap.
+Both caps have $k+3$ edges. The specified bridge does admit a net.
+Hence neither cap can retain all its boundary hinges once this
+bridge is prescribed.
+
+\paragraph{Two quadrilaterals.}
+Take height $1$ and the following counterclockwise lists of vertices.
+\[
+ \begin{array}{c|rrrr}
+ i&0&1&2&3\\ \hline
+ b_i&(1,0)&(2,-7)&(3,-8)&(3,8)\\
+ a_i&(-6,5)&(-5,2)&(8,-2)&(-6,6)
+ \end{array}
+\]
+The projected edges $b_2b_3$ and $a_1a_2$ cross transversely.
+Let $C=b_0b_1a_0$ and $D=a_1a_0b_1$. Keep the cap-to-cap path
+$B,C,D,A$. Also consider the two lateral triangles
+$E=b_1b_2a_1$ and $F=a_0a_3b_0$. If $E$ hinges on $B$, its copy of
+$a_1$ lies strictly inside the developed $A$. If $F$ hinges on $A$,
+its copy of $b_0$ lies strictly inside the developed $B$. These two
+tests depend only on the prescribed bridge and the single attachment
+being tested. Therefore both cap edges $b_1b_2$ and $a_3a_0$ must be cut.
+
+For a direct check, place $B$ by $(x,y)\mapsto(x,-y)$ and develop
+$C,D,A$ along the path. The tip of $E$ on its own cap hinge is
+$(-7.2247,0.2247)$ to four decimal places. The four signed edge
+determinants testing it against counterclockwise $A$ exceed $4$.
+For the other test, put $A$ in its original planar position and
+develop the bridge in reverse. The tip of $F$ on its cap hinge is
+$(-13.0711,0)$ to four decimal places. Its four determinants against
+the developed $B$ exceed $2$. The values quoted are illustrative;
+\texttt{certificates/verify\_bridge\_cuts.py} verifies all strict
+signs with outward-rounded intervals. Its box allows every input
+coordinate and the height to vary independently by $\pm2^{-19}$.
+
+A successful completion joins $E$ to $D$ along $b_1a_1$, and
+$F$ to $C$ along $b_0a_0$. Hinge each remaining lateral face to its
+own cap edge. The script certifies all $\binom{10}{2}=45$ face pairs
+and confirms strict separation except at the incidences of the
+developed disk. Thus the same bridge works after both reattachments.
+
+In fact these quadrilaterals have an edge unfolding with this prescribed
+bridge at \emph{every} positive height, throughout the stated coordinate
+box. The same tree covers $0<h\le16$. For $h\ge16$, retain all four
+base hinges, leave $F$ and $D$ attached to $C$, and attach the
+remaining top triangles $a_2a_1b_2$ and $a_3a_2b_3$ to the base
+triangles on $b_1b_2$ and $b_2b_3$, respectively. The $A$ hinge
+remains on $D$. The interval verifier checks all 45 face pairs using
+287 interval evaluations for the first tree and 28,970 for the second
+through $h=1024$. At the zero limit it uses exact reflection identities
+and interval derivatives in $h^2$.
+For $h\ge1024$ the latter petal tree works by the
+\href{tall-petals.pdf}{corrected height bound, Theorem~1}.
+The certificate bounds the top perimeter by 34, the combined
+footprint diameter by 17, and the least exterior turn of $B$
+below by $1/5$ radian, giving a threshold below $680$.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{scope}[xshift=0.0cm,line width=.38pt,line join=round]
+\filldraw[draw=basecap!75,fill=basecap!19,fill opacity=.75] (0.0000,0.0000)--(0.2375,-1.6625)--(0.4750,-1.9000)--(0.4750,1.9000)--cycle;
+\filldraw[draw=topcap!75,fill=topcap!19,fill opacity=.75] (-1.6625,1.1875)--(-1.4250,0.4750)--(1.6625,-0.4750)--(-1.6625,1.4250)--cycle;
+\node[font=\small] at (0,-2.18) {Footprints};\end{scope}
+\begin{scope}[xshift=4.62cm,line width=.38pt,line join=round]
+\filldraw[draw=basecap!75,fill=basecap!19,fill opacity=.75] (1.1794,-1.7021)--(1.1794,1.1867)--(0.9988,1.0062)--(0.8183,-0.2577)--cycle;
+\filldraw[draw=topcap!75,fill=topcap!19,fill opacity=.75] (-0.4598,-1.1584)--(-0.2813,-0.6161)--(-1.7329,1.3647)--(-0.5676,-1.3032)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (1.1794,-1.7021)--(0.8183,-0.2577)--(-0.4561,-1.3436)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (-0.4598,-1.1584)--(-0.5676,-1.3032)--(1.1033,-1.1965)--cycle;
+\filldraw[draw=black!75,fill=black!11,fill opacity=.75] (0.8183,-0.2577)--(0.9988,1.0062)--(-0.4598,-1.1584)--cycle;
+\filldraw[draw=black!75,fill=black!11,fill opacity=.75] (-0.2813,-0.6161)--(-0.4598,-1.1584)--(0.9988,1.0062)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (0.9988,1.0062)--(1.1794,1.1867)--(-0.6667,-0.2171)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (-1.7329,1.3647)--(-0.2813,-0.6161)--(-0.3519,1.7021)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (1.1794,1.1867)--(1.1794,-1.7021)--(2.1000,0.1034)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (-0.5676,-1.3032)--(-1.7329,1.3647)--(-2.1000,-0.6285)--cycle;
+\begin{scope}
+\clip (-0.4598,-1.1584)--(-0.2813,-0.6161)--(-1.7329,1.3647)--(-0.5676,-1.3032)--cycle;
+\fill[red!76] (0.9988,1.0062)--(1.1794,1.1867)--(-0.6667,-0.2171)--cycle;
+\end{scope}
+\begin{scope}
+\clip (1.1794,-1.7021)--(1.1794,1.1867)--(0.9988,1.0062)--(0.8183,-0.2577)--cycle;
+\fill[red!76] (-0.4598,-1.1584)--(-0.5676,-1.3032)--(1.1033,-1.1965)--cycle;
+\end{scope}
+\node[font=\small] at (0,-2.18) {Cap-edge attachments};\end{scope}
+\begin{scope}[xshift=9.24cm,line width=.38pt,line join=round]
+\filldraw[draw=basecap!75,fill=basecap!19,fill opacity=.75] (1.1794,-1.7021)--(1.1794,1.1867)--(0.9988,1.0062)--(0.8183,-0.2577)--cycle;
+\filldraw[draw=topcap!75,fill=topcap!19,fill opacity=.75] (-0.4598,-1.1584)--(-0.2813,-0.6161)--(-1.7329,1.3647)--(-0.5676,-1.3032)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (1.1794,-1.7021)--(0.8183,-0.2577)--(-0.4561,-1.3436)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (-0.4598,-1.1584)--(-0.4601,-1.3389)--(0.8183,-0.2577)--cycle;
+\filldraw[draw=black!75,fill=black!11,fill opacity=.75] (0.8183,-0.2577)--(0.9988,1.0062)--(-0.4598,-1.1584)--cycle;
+\filldraw[draw=black!75,fill=black!11,fill opacity=.75] (-0.2813,-0.6161)--(-0.4598,-1.1584)--(0.9988,1.0062)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (0.9988,1.0062)--(1.1248,1.2283)--(-0.2813,-0.6161)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (-1.7329,1.3647)--(-0.2813,-0.6161)--(-0.3519,1.7021)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (1.1794,1.1867)--(1.1794,-1.7021)--(2.1000,0.1034)--cycle;
+\filldraw[draw=black!75,fill=black!4,fill opacity=.75] (-0.5676,-1.3032)--(-1.7329,1.3647)--(-2.1000,-0.6285)--cycle;
+\node[font=\small] at (0,-2.18) {Same bridge, two new hinges};\end{scope}
+\end{tikzpicture}
+\caption{The quadrilaterals at $h=1$. Red shows intersections between
+the two tested triangles and their opposite caps. On the right both
+triangles have been reattached to the bridge. Panels are scaled individually.}
+\end{figure}
+
+\paragraph{Refining the forced cuts.}
+Replace each of $b_1b_2$ and $a_3a_0$ with a strictly convex
+outward-bowed chain of $k$ edges, keeping each original endpoint.
+For instance start with $k$ equal subdivisions and displace the
+point at fractional position $s$ by $\eta s(1-s)$ along the
+edge's outward unit normal. For sufficiently small positive $\eta$
+the result is strictly convex at every corner. Each edge of the
+first chain has a true lateral triangle with apex $a_1$; each edge
+of the second has apex $b_0$. Indeed the original edges' normals
+strictly expose these vertices of the opposite cap, which belong to
+neither refined segment. All new normals approach the respective
+original edge normal. The two original bridge faces and all four
+of their hinge vertices persist.
+
+On its own cap hinge, every triangle in the first chain has a
+developed tip tending to the same strictly interior point of $A$,
+because the new hinge lines approach the original hinge line.
+The other chain has the analogous property for $B$. For each fixed
+$k$, choose $\eta$ small enough that all $2k$ strict tests hold.
+Any net retaining the specified bridge must therefore cut all $k$
+hinges on each of these two chains.
+
+To retain a net, keep the new triangles in each chain joined along
+their internal ribs and attach the end triangle to the same bridge
+face as in the quadrilateral example. At zero bow this simply
+subdivides each original triangle in the embedded disk into $k$
+nondegenerate triangles. The enlarged caps can be triangulated for
+analysis from interior points to all their boundary vertices. The
+resulting fixed triangulated disk remains embedded for sufficiently
+small positive bow: nonincident simplices have positive clearance and
+each incident fan retains its cyclic order. The actual cut tree uses
+only true edges. Transversality preserves the crossing of cap
+boundaries.
+
+\paragraph{What is still missing.}
+For an arbitrary prescribed mixed bridge its lateral strip may turn
+too far for Theorem~\ref{t:central}. One can then split off pieces,
+but these pieces may hit an intact cap or each other. The crossed
+quadrilaterals identify this failure even when all faces are
+triangles except the caps. A complete proof would need an attachment
+choice that avoids these intersections for every pair of footprints
+and height, or another general unfolding method.
+\end{document}

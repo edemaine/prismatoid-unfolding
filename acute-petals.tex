@@ -1,0 +1,455 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[letterpaper,margin=.92in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={Overlapping petal unfoldings with acute triangular faces},
+ pdfsubject={Counterexamples with cyclic or nested bases. Proof draft for review.}}
+\definecolor{cap}{HTML}{285374}
+\definecolor{strip}{HTML}{D18124}
+\definecolor{fan}{HTML}{148375}
+\definecolor{guide}{HTML}{923D6E}
+\definecolor{ink}{HTML}{253444}
+\tikzset{poly/.style={draw=ink,line width=.52pt,line join=round},
+ hinge/.style={ink,line width=.48pt,dash pattern=on 1.55pt off 1.2pt}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\area}[2]{[#1,#2]}
+\newcommand{\ve}{\varepsilon}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\pentnet}[1]{%
+  \coordinate (b0) at (0,-17); \coordinate (b1) at (1,0);
+  \coordinate (b2) at (0,14); \coordinate (b3) at (-2,16);
+  \coordinate (b4) at (-9,0);
+  \coordinate (p0) at (6.08643,-.35803); \coordinate (p1) at (6.08049,.43432);
+  \coordinate (p2) at (2.07071,19.07071); \coordinate (p3) at (-6.96269,17.17118);
+  \coordinate (p4) at (-12.80177,-3.54211);
+  \coordinate (g) at (13.27487,-4.00855); \coordinate (e) at (13.04878,13.07796);
+  \coordinate (r) at (-13.95093,1.57744);
+  \path[fill=cap!25] (b0)--(b1)--(b2)--(b3)--(b4)--cycle;
+  \foreach \i/\j in {0/1,1/2,2/3,3/4,4/0}
+    \path[fill=cap!7] (b\i)--(b\j)--(p\i)--cycle;
+  \path[fill=cap!11] (r)--(b4)--(p3)--cycle (b0)--(p0)--(g)--cycle;
+  \path[fill=fan!42] (p0)--(e)--(g)--cycle;
+  \ifnum#1=0
+    \coordinate (s) at (14.39583,10.29053);
+    \path[fill=strip!58] (b2)--(p2)--(s)--cycle;
+    \begin{scope}
+      \clip (p0)--(e)--(g)--cycle;
+      \path[fill=guide] (b2)--(p2)--(s)--cycle;
+    \end{scope}
+    \draw[poly] (b2)--(p1) (b2)--(s)--(p2);
+    \draw[hinge,strip!75!black] (b2)--(p2);
+    \node at (5.4,14.4) {$A_0$};
+    \filldraw[fill=ink,draw=white,line width=.35pt] (13,11) circle[radius=1.38pt];
+  \else
+    \coordinate (s) at (5.25494,15.54453);
+    \path[fill=strip!58] (b2)--(p1)--(s)--cycle;
+    \draw[poly] (b2)--(p2) (b2)--(s)--(p1);
+    \draw[hinge,strip!75!black] (b2)--(p1);
+    \node at (3.84,11.5) {$A_0$};
+  \fi
+  \draw[poly] (p4)--(b0)--(g)--(e)--(p0)--(b1)--(p1)
+               (p2)--(b3)--(p3)--(r)--(b4)--(p4);
+  \draw[hinge] (b0)--(b1)--(b2)--(b3)--(b4)--cycle
+      (b4)--(p3) (b0)--(p0)--(g);
+  \node at (-3.2,2.3) {$B$};
+  \node at (10.8,3.4) {$A$};
+  \node at (6.9,-6.2) {$A_2$};
+  \node at (-2.1,-22) {\ifnum#1=0 Overlap\else One rib changed\fi};
+}
+\begin{document}
+\begin{center}
+{\LARGE Overlapping petal unfoldings with acute triangular faces}\\[6pt]
+Proof draft for review, December 12, 2026
+\end{center}
+
+Let a prismatoid be the convex hull of two convex polygons in parallel planes.
+A \emph{petal unfolding} keeps every edge of the base $B$ and one edge
+of the lid $A$. The retained face adjacencies form a tree. Suppose
+every face except $B$ is a nonobtuse triangle. O'Rourke
+\cite[Corollary~9 and Appendix~5.8]{orourke} showed that \emph{every}
+petal choice works for a triangular base, and suggested that the same
+might hold for any convex base. Bian, Demaine and Madhukara
+\cite[Theorem~1.1 and Section~3.1]{bdm} proved this for rectangles.
+For other quadrilaterals, even cyclic ones, they found intersections
+of the regions used to bound the faces.
+
+\begin{theorem}\label{thm:all}
+For every $m\ge4$ there is a prismatoid with a cyclic $m$-gon base
+and all other faces strictly acute triangles for which a petal unfolding
+overlaps. The lid and a lateral triangle have intersecting interiors.
+If $m\ge5$, there are also examples with the lid projecting strictly
+inside a convex $m$-gon, without requiring cyclicity. For $m\ge6$ one can even require all
+triangles to have acute projections and the same overlap to persist
+at every sufficiently small positive height.
+\end{theorem}
+
+In each of the four numerical examples below a different petal
+choice works, even with the same lid hinge.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=.141cm,y=.141cm,font=\footnotesize,text=ink]
+ \begin{scope}[shift={(0,0)}]
+  \path[fill=cap!25,poly] (0,-17)--(1,0)--(0,14)--(-2,16)--(-9,0)--cycle;
+  \path[fill=fan!42,poly] (0,0)--(-2,15)--(-8,-1)--cycle;
+  \draw[ink!60,line width=.35pt] (0,-17)--(0,0)--(1,0)
+    (0,0)--(0,14)--(-2,15)--(-2,16)
+    (-2,15)--(-9,0)--(-8,-1)--(0,-17);
+  \node[right] at (1,0) {$b_1$};
+  \node[right] at (0,14) {$b_2$};
+  \node[above] at (-2,16) {$b_3$};
+  \node[left] at (-9,0) {$b_4$};
+  \node[below] at (0,-17) {$b_0$};
+  \node at (-3.25,4) {$A$};
+  \node at (-3.5,-22) {Projection};
+ \end{scope}
+ \begin{scope}[shift={(25,0)}]\pentnet{0}\end{scope}
+ \begin{scope}[shift={(60,0)}]\pentnet{1}\end{scope}
+ \begin{scope}[shift={(91,9)},scale=4.15]
+   \begin{scope}[shift={(-12,-11)}]
+    \clip (9,8) rectangle (15,14);
+    \path[fill=fan!42,poly] (6.08643,-.35803)--(13.04878,13.07796)--(13.27487,-4.00855)--cycle;
+    \path[fill=strip!58,poly] (0,14)--(2.07071,19.07071)--(14.39583,10.29053)--cycle;
+    \begin{scope}
+      \clip (6.08643,-.35803)--(13.04878,13.07796)--(13.27487,-4.00855)--cycle;
+      \path[fill=guide] (0,14)--(2.07071,19.07071)--(14.39583,10.29053)--cycle;
+    \end{scope}
+    \draw[poly] (6.08643,-.35803)--(13.04878,13.07796)--(13.27487,-4.00855)
+        (0,14)--(14.39583,10.29053)--(2.07071,19.07071);
+    \filldraw[fill=ink,draw=white,line width=.33pt] (13,11) circle[radius=.34pt];
+    \node at (10.3,12.2) {$A_0$}; \node at (11.9,9.2) {$A$};
+   \end{scope}
+   \draw[ink!55] (-3,-3) rectangle (3,3);
+ \end{scope}
+ \node[align=center] at (91,-9) {$(13,11)$ inside\\both faces};
+\end{tikzpicture}
+\caption{A nested pentagon at height 5. The dashed segments are hinges.
+Moving the orange triangle $A_0$ to the other rib at $b_2$ leaves the
+green lid fixed. The detail shows the intersection in purple.}
+\label{fig:pent}
+\end{figure}
+
+\paragraph{Notation.}
+The coordinates below give counterclockwise lists $B=(b_i)$ and
+$A=(a_i)$ in the plane, lifted to heights $0,h$. Write $B_i,A_i$ for
+the lateral triangles on $b_i b_{i+1},a_i a_{i+1}$, respectively, with
+indices starting at zero and taken cyclically. In every example, keep
+all base edges and the four additional hinges
+\[
+       B_0 A_2,\qquad A_2 A,\qquad B_2 A_0,\qquad B_3 A_1 .
+\]
+A pair denotes the edge shared by the two faces. These pairs and the base hinges
+give a tree. Only the first three pairs matter for the collision. The fourth can be replaced by
+the other attachment of $A_1$.
+
+\newpage
+\section*{Three integer examples}
+
+Use the following inputs. In each row $a_0=(0,0)$.
+\begin{center}\small
+\begin{tabular}{@{}clrrr@{}}\toprule
+ & $B$ & $a_1$ & $a_2$ & $h$\\\midrule
+$Q$ & $(44,-89),(2,1),(-8,20),(-58,-28)$
+  & $(-16,28)$ & $(-2,-1)$ & 15\\
+$P$ & $(0,-17),(1,0),(0,14),(-2,16),(-9,0)$
+  & $(-2,15)$ & $(-8,-1)$ & 5\\
+$H$ & $(-3,-16),(3,-1),(6,15),(3,33),(-36,27),(-19,-3)$
+  & $(0,16)$ & $(-14,1)$ & 1\\\bottomrule
+\end{tabular}
+\end{center}
+The tip of each lateral triangle is the unique vertex of the opposite
+cap that minimizes $\det(q-p,x-p)$ for its oriented cap edge $pq$.
+This follows by taking the supporting plane with horizontal normal
+component perpendicular to $pq$ and pointing outward. The minima
+for the base edges are
+\[
+\begin{array}{c|rrrrrr}
+Q&222&48&-784&6170\\
+P&17&14&2&7&8\\
+H&51&51&105&645&218&129
+\end{array}
+\]
+so $P,H$ are strictly nested. Direct substitution gives the following
+tips and dot products. Each triple lists the dot products of the two
+spatial edge vectors at each corner in order, first the two cap-edge
+endpoints, then the tip. For the lid use $a_0,a_1,a_2$.
+\begin{center}\small
+\begin{tabular}{@{}c r@{\quad}l r@{\quad}l r@{\quad}l@{}}\toprule
+&\multicolumn{2}{c}{$Q$}&\multicolumn{2}{c}{$P$}&\multicolumn{2}{c}{$H$}\\\midrule
+$A$ && $(4,1036,1)$ && $(1,228,64)$ && $(16,240,181)$\\
+$A_0$ & $b_2$ & $(688,352,1)$ & $b_2$ & $(210,19,11)$ & $b_2$ & $(240,16,22)$\\
+$A_1$ & $b_3$ & $(1036,1,4089)$ & $b_4$ & $(282,10,17)$ & $b_4$ & $(339,82,1079)$\\
+$A_2$ & $b_0$ & $(4,1,10081)$ & $b_0$ & $(48,17,297)$ & $b_0$ & $(171,26,240)$\\
+$B_0$ & $a_0$ & $(9858,6,224)$ & $a_0$ & $(289,1,25)$ & $a_0$ & $(258,3,8)$\\
+$B_1$ & $a_0$ & $(1,460,229)$ & $a_0$ & $(1,196,25)$ & $a_0$ & $(7,258,4)$\\
+$B_2$ & $a_1$ & $(16,4788,337)$ & $a_1$ & $(6,2,24)$ & $a_1$ & $(36,297,2)$\\
+$B_3$ & $a_2$ & $(4065,10060,25)$ & $a_1$ & $(16,289,10)$ & $a_1$ & $(219,1338,80)$\\
+$B_4$ && & $a_2$ & $(26,344,1)$ & $a_2$ & $(1154,35,7)$\\
+$B_5$ && && & $a_2$ & $(28,397,14)$\\\bottomrule
+\end{tabular}
+\end{center}
+All entries are positive. In $H$, even subtracting $h^2=1$ at the
+lateral tips leaves every entry positive. Thus the triangles in $H$
+remain acute down to height zero.
+
+\paragraph{A reflection proof for thin examples.}
+For $H$, take $h\to0$ and let $R_i$ be reflection in the line
+$b_i b_{i+1}$. Strict nesting implies that the lid and lateral triangles
+project to a subdivision of $B$. Indeed, every lateral supporting plane
+has upward outer normal, so the faces are parts of the upper graph of
+the convex hull. At the limit, each petal attached through $B_i$
+therefore develops by the single reflection $R_i$. This puts the first
+triangle outside $B$ and places successive triangles on opposite sides
+of their common edges. All projected triangles are nondegenerate.
+
+For $z=(15,5)$, reflecting back gives
+\[
+ R_0z=(-45,337)/29\in\operatorname{int} A,\qquad
+ R_2z=(27,97)/37\in\operatorname{int}\conv(a_0,b_2,a_1).
+\]
+The three signed edge determinants in these orders are
+$(720,1103,4673)/29$ and $(177,2943,432)/37$. Hence $z$ is in both
+interiors in the limit. By continuity this holds for all sufficiently
+small positive heights.
+
+\newpage
+\section*{Certifying an overlap at positive height}
+
+Keep the base fixed. Write $J(x,y)=(-y,x)$ and $[u,v]=\det(u,v)$.
+For a base edge $b_i b_{i+1}$ let $n=-J(b_{i+1}-b_i)$ and
+$d=n\cdot(b_i-p)$. The developed tip of $B_i$ with projected tip $p$ is
+\[
+ E_i(p)=p+\frac{d+\sqrt{d^2+h^2|n|^2}}{|n|^2}\,n .
+\]
+This preserves the component along the edge and puts the tip at the
+correct spatial altitude on the outside.
+
+Suppose the rib from $b$ to a point above $p$ develops to $b e$.
+The next point above $q$, placed clockwise from this rib, develops to
+\[
+ U(b,p,q,e)= b+
+ \frac{(u\cdot v+h^2)(e-b)
+       -\sqrt{[u,v]^2+h^2|p-q|^2}\,J(e-b)}{|u|^2+h^2},
+ \qquad u=p-b,\quad v=q-b .
+\]
+Indeed, the two coefficients before division are the spatial dot
+product and the negative magnitude of the cross product. In both
+attachments here the previous triangle is left of the ray from $b$
+to $e$. The developed lid reverses the orientation of its footprint.
+We obtain the following two counterclockwise triangles.
+\begin{align*}
+ A\colon\quad &e_0=E_0(a_0),\qquad e_2=U(b_0,a_0,a_2,e_0),\\
+              &e_1=e_0+
+      \frac{(r\cdot s)(e_2-e_0)+[r,s]J(e_2-e_0)}{|s|^2},
+          \qquad r=a_1-a_0,\quad s=a_2-a_0,\\
+ A_0\colon\quad &f_0=U(b_2,a_1,a_0,f_1),\qquad f_1=E_2(a_1),\qquad b_2 .
+\end{align*}
+
+Here are rational enclosures. Every displayed coordinate has absolute
+error less than $10^{-5}$. Column $C$ uses the cyclic base on the next
+page with $t=1/200$.
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}crrrr@{}}\toprule
+ & $Q$ & $P$ & $H$ & $C$\\\midrule
+$e_0$ & $(15.76839,7.35858)$ & $(6.08644,-.35803)$ & $(6.00561,-2.40225)$ & $(-.00001,-1.00000)$\\
+$e_2$ & $(17.91703,7.97772)$ & $(13.27487,-4.00855)$ & $(16.75163,-11.43127)$ & $(-.00768,-1.02248)$\\
+$e_1$ & $(8.57166,38.79434)$ & $(13.04878,13.07796)$ & $(17.14489,9.08325)$ & $(1.88483,-1.66873)$\\
+$f_0$ & $(10.67342,38.44732)$ & $(14.39583,10.29053)$ & $(16.59033,2.75888)$ & $(1.02583,-1.39367)$\\
+$f_1$ & $(-21.17704,33.39275)$ & $(2.07071,19.07071)$ & $(11.43643,17.90607)$ & $(2.41362,.04643)$\\\midrule
+$z$ & $(9,37)$ & $(13,11)$ & $(15,5)$ & $(1.03,-1.37)$\\
+$\delta$ & $1/2$ & $1$ & $4$ & $3/500$\\\bottomrule
+\end{tabular}
+\end{center}
+For each of the six oriented edges $p q$ of the two triangles,
+\[
+                      [q-p,z-p]>\delta .
+\]
+To check the boxes with rational arithmetic, replace each square root
+$\sqrt{u/v}$ for positive integers $u,v$ by the interval
+$[k,k+1]/10^{14}$ with $k=\lfloor\sqrt{\lfloor10^{28}u/v\rfloor}\rfloor$,
+then use interval arithmetic in the formulas. To check a determinant
+it suffices to use all pairs of box corners, since it is affine in
+each endpoint separately. This proves strict interior overlap.
+
+\paragraph{Which choices fail?}
+In each of the four numerical examples each $A_i$ can be attached
+to either of two neighbors. Of the $3\cdot 2^3=24$ choices, exactly
+the two specified on page~1 overlap. The accompanying program
+\texttt{verify\_acute\_petals.py} checks all of them using exact sums
+of radicals. The overlap proofs above do not require the enumeration.
+
+\newpage
+\section*{A cyclic quadrilateral}
+
+This family explains the overlap. As $t\downarrow0$,
+one base vertex goes to infinity. The lid narrows to a segment that
+passes through the interior of the opposite triangle. The finite
+case $t=1/200$ was included on page 3 so the example can also be
+checked without taking a limit.
+
+Take $h=1$ and set
+\[
+\begin{aligned}
+ x&=(1-9t^2)/(1+16t^2),\\
+ B&=\bigl((-3,0),(0,0),(x,4tx),(-3/2,1/t)\bigr),\\
+ A&=\bigl((-t^2/4,t/4),(2-18t^2,33t/4),(-8t^2,5t)\bigr).
+\end{aligned}
+\]
+The four base points lie on $X^2+Y^2+3X=(1/t-9t/4)Y$.
+For small $t>0$ both lists are strictly convex in the given order.
+The cyclic order of the edge directions is
+\[
+       B_0,\ B_1,\ A_0,\ B_2,\ A_1,\ B_3,\ A_2 .
+\]
+In particular, the first three slopes are $0,4t,8t/(2-71t^2/4)$.
+Then $B_2$ points up and left, $A_1$ down and left near horizontal,
+$B_3$ down and left near vertical and $A_2$ down and right.
+Rotating all directions by $-\pi/2$ gives the order of the outer normals,
+so the tips are the same as in $Q$.
+
+In the same corner order as on page 2, the leading terms of the dot
+products follow. All are positive. At $t=1/200$ substitution gives
+the same direction order and a least dot product of $969/640000000$.
+\begin{center}\small
+\begin{tabular}{@{}cl@{\qquad\qquad}cl@{}}\toprule
+$A$ & $(45t^2/2,\ 4,\ t^2/16)$ &
+ $B_0$ & $(9,\ 3t^2/4,\ 1)$\\
+$A_0$ & $(2,\ 2,\ 29t^2/16)$ &
+ $B_1$ & $(3t^2/4,\ 1,\ 1)$\\
+$A_1$ & $(15/4,\ 1/4,\ t^{-2})$ &
+ $B_2$ & $(7/4,\ t^{-2},\ 1/4)$\\
+$A_2$ & $(t^2/2,\ 353t^2/16,\ 10)$ &
+ $B_3$ & $(t^{-2},\ 19/2,\ 1/2)$\\\bottomrule
+\end{tabular}
+\end{center}
+
+By the development formulas, $e_0\to(0,-1)$ and the unit vector
+along $e_0 e_2$ tends to $(-1,-3)/\sqrt{10}$. Indeed, the rib
+$b_0e_0$ tends to $(3,-1)$, and the angle of $A_2$ at $a_0$
+tends to a right angle. The lid angle at $a_0$ also tends to
+a right angle, so $e_1-e_0\to 2(3,-1)/\sqrt{10}$. On the other
+petal the edge $b_2 b_3$ becomes vertical and $f_1-b_2\to(\sqrt2,0)$.
+The angle of $A_0$ at $b_2$ tends to a right angle. Thus
+\[
+ A\longrightarrow [(0,-1),(0,-1)+2(3,-1)/\sqrt{10}],\qquad
+ A_0\longrightarrow\conv\bigl((1,-\sqrt2),(1+\sqrt2,0),(1,0)\bigr).
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1.88cm,y=1.88cm, font=\footnotesize, text=ink]
+ \filldraw[poly,fill=strip!42] (1,0)--(2.414214,0)--(1,-1.414214)--cycle;
+ \node at (1.4,-.37) {$A_0$};
+ \draw[fan,line width=1.05pt] (0,-1)--(1.897367,-1.632456);
+ \fill[fan] (0,-1) circle[radius=1.35pt] node[above,text=ink] {$e_0$}
+       (1.897367,-1.632456) circle[radius=1.35pt] node[right,text=ink] {$e_1$};
+ \node[above] at (1,0) {$b_2$}; \node[above] at (2.414214,0) {$f_1$};
+ \draw[ink!70,thin] (.58,-1.66)--(1,-1.414214);
+ \node[anchor=east] at (.58,-1.66) {$f_0$};
+ \draw[guide,thin] (.84,-1.23) rectangle (1.23,-1.51);
+ \begin{scope}[shift={(3.52,0)},x=9.5cm,y=9.5cm]
+   \begin{scope}
+    \clip (0,0) rectangle (.39,-.28);
+    \filldraw[poly,fill=strip!42] (.16,.2)--(.6,.255786)--(.16,-.184214)--cycle;
+    \draw[fan,line width=1.15pt] (0,-.05)--(.39,-.18);
+    \draw[guide,line width=1.7pt] (.16,-.103333)--(.22066,-.123553);
+   \end{scope}
+   \draw[guide,thin] (0,0) rectangle (.39,-.28);
+   \node at (.246,-.043) {$A_0$};
+   \node[anchor=east] at (.158,-.183) {$f_0$};
+   \node[anchor=west] at (.224,-.222) {$A$};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+The segment crosses the vertical side at $(1,-4/3)$, strictly
+between its endpoints since $4/3<\sqrt2$. It continues into the
+triangle. Fix an interior point of the segment a little past this crossing.
+The corresponding convex combination of $e_0,e_1$ remains inside $A_0$
+for all sufficiently small positive $t$. The lid is then nondegenerate,
+so nearby interior points of the lid are also inside $A_0$.
+
+\newpage
+\section*{Adding base vertices}
+
+The two colliding pieces develop using just $B_0$ and $B_2$. We may
+therefore replace the edge $b_1 b_2$ by a convex chain provided every
+new edge still has tip $a_0$, all new triangles are acute, and the
+other supporting vertices stay the same. Keep all new base hinges
+and cut the intermediate ribs. Here $B_0,B_2$ retain their old labels.
+
+\paragraph{On the circle.}
+In the cyclic family let $O$ be the center and put $z$ on the ray
+from $O$ through $a_0$, on the circle past $a_0$. To see where it
+lies, write the lower arc near $b_1$ as $(s,g(s))$. For $s=O(t^2)$
+the circle equation gives
+\[
+ g(s)=3ts+O(t^5),\qquad g'(s)=3t+O(t^3).
+\]
+The dot product of $a_0-(s,g(s))$ with $(1,g'(s))$ is
+$t^2/2-s+O(t^4)$. It vanishes for $s=t^2/2+O(t^4)$, with $a_0$
+between the point and the center. Hence this point is $z$ and lies
+on the open arc $b_1b_2$. The chord $b_1z$ has positive slope and
+the slope of $z b_2$ is
+\[
+        4t+t^3/2+O(t^5)<4t+71t^3/2+O(t^5)
+                       =\operatorname{slope}(a_0a_1).
+\]
+Thus the new edge directions remain strictly between $B_0$ and $A_0$.
+
+At $z$ both new chords make acute angles with $a_0-z$, a positive
+multiple of $O-z$. The dot product at $b_1$ has the sign of
+$-t^2/4+(t/4)(3t+O(t^3))>0$. At $b_2$ it tends to 1. At the two
+lifted tips both dot products tend to 1 because $h=1$.
+To add further vertices, insert $w$ on the arc just before $z$.
+For the new short chord $wz$, write $a_0-z=\lambda(O-z)$ with
+$0<\lambda<1$. The two endpoint dot products are
+$\lambda|w-z|^2/2$ and $(1-\lambda/2)|w-z|^2$. All remaining tests
+stay strict by continuity. Repeat at $z$. Chord directions on this
+arc are increasing and stay between the same two directions.
+
+\paragraph{With strict nesting.}
+For either $P$ or $H$, take the foot of $a_0$ on $b_1 b_2$, which
+lies in the open segment. Move this foot slightly outward, normally
+to the edge, to create a new corner. Both new angles there are acute
+because the vector to $a_0$ points straight inward. At the two old
+endpoints the dot products stay positive. At the tip the limiting
+dot products are the squared distance to the old line plus $h^2$.
+Strict convexity, nesting and the support assignments persist for
+a small move. For $H$ this argument works already at $h=0$.
+Repeat on a new edge to finish the proof. \hfill$\square$
+
+\paragraph{Why six vertices for acute projections?}
+This last threshold is sharp. In the projected subdivision of a strictly
+nested example, each of the three lid vertices is interior. At least
+five strictly acute angles must sum to $2\pi$ there. The lid and its
+two incident $A$-triangles contribute three angles, so each vertex
+is the tip of at least two $B$-triangles. There are therefore at
+least six base edges.
+
+With strict inequalities the overlap and acuteness persist under
+small perturbations. The cyclic examples can also be chosen with
+rational coordinates for every $m$. Take $t$ rational and approximate
+the additional points by intersections of the circle with lines
+through $b_1$ of rational slope. The second intersection has rational
+coordinates.
+
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{orourke}
+J.~O'Rourke.
+\href{https://arxiv.org/abs/1205.2048}{Unfolding prismatoids as convex
+patches: Counterexamples and positive results}. arXiv:1205.2048, 2012.
+\bibitem{bdm}
+V.~Bian, E.~D.~Demaine and R.~Madhukara.
+\href{https://arxiv.org/abs/2106.14262}{Edge-unfolding prismatoids:
+Tall or rectangular base}. CCCG, 2021.
+\end{thebibliography}
+\endgroup
+\end{document}
+
