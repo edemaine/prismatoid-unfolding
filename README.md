@@ -1,5 +1,8 @@
 # Edge unfoldings of convex prismatoids
 
+[**Read the paper (PDF)**](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
+· [**Animate the unfolding**](https://edemaine.github.io/prismatoid-unfolding/)
+
 **Every convex three-dimensional polytope whose vertices lie in two
 parallel planes has an edge unfolding.** For two polygonal caps,
 prescribe either one as the base. One choice of cuts works for every
@@ -8,11 +11,13 @@ positive distance between the planes, for the given footprints.
 The [merged manuscript](output/pdf/edge-unfolding.pdf) proves the edge
 unfolding theorem, opens the same net continuously, and corrects the
 published height bound for arbitrary petal choices. See also the
-[interactive examples](output/prismatoids.html).
+[offline interactive examples](output/prismatoids.html).
 
 The [paper and visualizer workflow](https://github.com/edemaine/prismatoid-unfolding/actions/workflows/paper.yml)
 rebuilds the PDF and checks the JavaScript animation on each push to
-`main`. Download **paper-and-visualizer** from a successful run, extract
+`main`. Only the PDF and self-contained HTML are published to GitHub
+Pages when the repository variable `PUBLISH_PAGES` is `true`.
+For offline use, download **paper-and-visualizer** from a successful run, extract
 both files together, and open `index.html`. Press **Play** to unfold the
 solid one hinge at a time, or drag to rotate it. Switch to **Flat net**
 to inspect the cuts. The paper link opens the PDF from the same build.
