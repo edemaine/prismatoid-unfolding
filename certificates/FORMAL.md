@@ -1,12 +1,12 @@
 # A guide to the formal proof
 
-Start with [the merged manuscript](../output/pdf/edge-unfolding.pdf) and the
+Start with [the merged manuscript](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf) and the
 definitions of [edge unfolding](PrismatoidGraphSpec.lean),
 [net](PrismatoidSpec.lean) and [cut tree](PrismatoidCutSpec.lean).
 These three modules depend only on Mathlib and each other.
 All theorem names below are in `Prismatoid`. For a quick statement
 check, read the definitions and the last theorem in the
-[standalone proof](../output/Prismatoid.lean).
+[two-plane module](PrismatoidTwoPlanes.lean).
 
 ~~~lean
 theorem two_planes {K : Set Spec.Space} (hp : Spec.OnTwoPlanes K) :
@@ -90,14 +90,11 @@ Use Lean and Mathlib **4.35.0**. From a project with that Mathlib
 built, run the following with the appropriate absolute paths.
 
 ~~~sh
-lake env lean -DwarningAsError=true /path/to/output/Prismatoid.lean
 lake env python /path/to/certificates/check_prismatoid_lean.py --single
 ~~~
 
-The first command checks the [standalone proof](../output/Prismatoid.lean)
-and prints the axioms of the six public results. The second builds the
-same proof from the modules and checks the axioms of every theorem.
-The [checker](check_prismatoid_lean.py) treats warnings as errors.
+The [checker](check_prismatoid_lean.py) checks the axioms of every theorem
+in the main proof and treats warnings as errors.
 The only allowed axioms are `propext`, `Classical.choice`, and
 `Quot.sound`.
 
@@ -106,8 +103,7 @@ This exports the six public results with their transitive dependencies
 and runs the six checkers supplied with the tested toolchain,
 `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda_bin`,
 `con-leche`, and `con-ron`. It needs a few hundred megabytes of
-temporary storage. Add `--bundle /path/to/Fresh.lean` to write the
-checked source to a new file. With no options the script checks all
+temporary storage. With no options the script checks all
 modules individually.
 
 ## Continuous opening
@@ -132,20 +128,18 @@ fan motions and swings of the outer petals.
 swing and completes the forward fan. The proof uses exact hinge
 identification from the flat net to control contacts at flat endpoints.
 
-To check the [standalone motion proof](../output/PrismatoidBloom.lean)
-or replay its public theorems with all six checkers, run the corresponding
+To check the motion proof or replay its public theorems with all six checkers, run the corresponding
 command below.
 
 ~~~sh
-lake env lean -DwarningAsError=true /path/to/output/PrismatoidBloom.lean
+lake env python /path/to/certificates/check_prismatoid_lean.py --bloom
 lake env python /path/to/certificates/check_prismatoid_lean.py --bloom --kernels
 ~~~
 
 ## Reading the construction
 
 The order below follows the geometry. Module names start
-with `Prismatoid` and end with the names in the table. The standalone
-file has a searchable heading for each module.
+with `Prismatoid` and end with the names in the table.
 
 | Question | Where to look |
 | --- | --- |
@@ -186,7 +180,7 @@ file has a searchable heading for each module.
 The existence result covers the full vertex formulation. The public
 all-height and prescribed-base statements use two polygonal caps.
 The linear time bound is proved on paper for cyclic corner lists in
-the real arithmetic model. The [motion proof](../output/pdf/blooming.pdf),
+the real arithmetic model. The [motion proof](../blooming.tex),
 Python selector and checks at specific heights are separate from the
 formal proof. The modules Partition, Stopping and Strip support
 alternative arguments. The main proof does not import them.

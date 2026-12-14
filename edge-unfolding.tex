@@ -1770,7 +1770,7 @@ two parallel planes and form the planar convex hull in each plane.
 \paragraph{Formal verification.}
 Both our edge-unfolding theorem and the continuous-blooming theorem of
 Section~\ref{sec:bloom} have been formally verified in Lean. In
-\texttt{Prismatoid.lean}, the theorem \texttt{Prismatoid.two\_planes}
+\texttt{PrismatoidTwoPlanes.lean}, the theorem \texttt{Prismatoid.two\_planes}
 takes only the two-parallel-planes vertex hypothesis and produces a
 spanning tree on all two-dimensional facets together with a rigid
 planar placement whose union is an embedded disk with only prescribed
@@ -1778,7 +1778,7 @@ contacts. For polygonal caps, \texttt{parallel\_planes} prescribes
 either cap as the base, \texttt{caterpillar\_unfolding} certifies a
 single height-independent cut tree, and \texttt{edge\_unfolding}
 identifies the cut surface with the planar disk. In
-\texttt{PrismatoidBloom.lean}, \texttt{two\_planes\_bloom} and
+\texttt{PrismatoidBloomAbstract.lean}, \texttt{two\_planes\_bloom} and
 \texttt{parallel\_planes\_bloom} verify continuous rigid opening for
 all prismatoids (including point and segment caps) and for prescribed
 polygonal bases, checking hinge agreement throughout, the exact planar

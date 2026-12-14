@@ -8,10 +8,10 @@ parallel planes has an edge unfolding.** For two polygonal caps,
 prescribe either one as the base. One choice of cuts works for every
 positive distance between the planes, for the given footprints.
 
-The [merged manuscript](output/pdf/edge-unfolding.pdf) proves the edge
+The [merged manuscript](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf) proves the edge
 unfolding theorem, opens the same net continuously, and corrects the
 published height bound for arbitrary petal choices. See also the
-[offline interactive examples](output/prismatoids.html).
+[Mathematica examples](mathematica/).
 
 The [paper and visualizer workflow](https://github.com/edemaine/prismatoid-unfolding/actions/workflows/paper.yml)
 rebuilds the PDF and checks the JavaScript animation on each push to
@@ -24,16 +24,16 @@ to inspect the cuts. The paper link opens the PDF from the same build.
 
 | Question | Where to look |
 | --- | --- |
-| What is the exact mathematical statement? | [Theorem 1](output/pdf/edge-unfolding.pdf#page=1), [Lean definitions](certificates/PrismatoidGraphSpec.lean), [formal proof guide](certificates/FORMAL.md) |
-| What if I only know the 3D vertices? | [Appendix B](output/pdf/edge-unfolding.pdf#nameddest=appendix.B), [spatial selector](certificates/unfold_vertices.py), [input format](certificates/README.md#unordered-spatial-vertices) |
-| Which edges do I cut? | [Construction](output/pdf/edge-unfolding.pdf#nameddest=subsection.2.1), [selector](certificates/unfold_prismatoid.py) with `--cuts` |
-| Why do the petals clear one another? | [Comparison arcs and fans](output/pdf/edge-unfolding.pdf#nameddest=subsection.2.4) |
-| Why does the lid clear every petal? | [Lid separation](output/pdf/edge-unfolding.pdf#nameddest=subsection.2.5), including the unmarked triangles and the wide hinge |
-| Why must we choose the direction and split carefully? | [Three certified failures and corrections](output/pdf/edge-unfolding.pdf#nameddest=appendix.A) |
-| Can the same net be opened continuously? | [Continuous blooming](output/pdf/edge-unfolding.pdf#nameddest=section.3), [one-hinge order and checks](certificates/README.md#opening-the-net) |
-| What if I already have a different petal net? | [Two sufficient conditions](output/pdf/edge-unfolding.pdf#nameddest=appendix.C), [test a supplied net](certificates/README.md#starting-with-a-particular-petal-tree) |
-| Does every petal choice work for tall prismatoids? | [An overlap above the published threshold and a replacement bound](output/pdf/edge-unfolding.pdf#nameddest=section.4), [exact witness](certificates/verify_tall_petals.py) |
-| Can I check this without local project files? | [Standalone Lean proof](output/PrismatoidBloom.lean) with Lean and Mathlib 4.35.0, [instructions](certificates/FORMAL.md#continuous-opening) |
+| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#page=1), [Lean definitions](certificates/PrismatoidGraphSpec.lean), [formal proof guide](certificates/FORMAL.md) |
+| What if I only know the 3D vertices? | [Appendix B](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.B), [spatial selector](certificates/unfold_vertices.py), [input format](certificates/README.md#unordered-spatial-vertices) |
+| Which edges do I cut? | [Construction](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.1), [selector](certificates/unfold_prismatoid.py) with `--cuts` |
+| Why do the petals clear one another? | [Comparison arcs and fans](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.4) |
+| Why does the lid clear every petal? | [Lid separation](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.5), including the unmarked triangles and the wide hinge |
+| Why must we choose the direction and split carefully? | [Three certified failures and corrections](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.A) |
+| Can the same net be opened continuously? | [Continuous blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.3), [one-hinge order and checks](certificates/README.md#opening-the-net) |
+| What if I already have a different petal net? | [Two sufficient conditions](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C), [test a supplied net](certificates/README.md#starting-with-a-particular-petal-tree) |
+| Does every petal choice work for tall prismatoids? | [An overlap above the published threshold and a replacement bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4), [exact witness](certificates/verify_tall_petals.py) |
+| How can I check the formal proof? | [Lean proof](certificates/PrismatoidBloomAbstract.lean) with Lean and Mathlib 4.35.0, [instructions](certificates/FORMAL.md#continuous-opening) |
 
 ## The choice that shortens the bridge
 
@@ -55,7 +55,7 @@ from both caps together, reversing the sign when the caps exchange
 roles. The opposite triangle is itself marked on the other cap.
 Consequently the sum of the two scores in the winning base's frame
 is nonnegative. This eliminates the positive-turn case in the
-[shorter proof](output/pdf/petal-unfolding.pdf).
+[shorter proof](petal-unfolding.tex).
 
 ## Why the choice works
 
@@ -109,12 +109,12 @@ gives a disk with exactly the prescribed contacts, and proves that no
 new contact forms during opening. It also certifies an all-height choice
 of cuts with a caterpillar structure for polygonal caps. The paper
 proves the hinge schedule, time bound, and corrected height bound.
-The [verification record](output/CHECKS.txt) lists the Lean checks and
+The [verification guide](certificates/README.md) describes the Lean checks and
 the separate exact-arithmetic tests of the selector and examples.
 
-The [longer bridge proof](output/pdf/prismatoid-unfolding.pdf) gives
+The [longer bridge proof](prismatoid-unfolding.tex) gives
 a separate stopping rule when base triangles are reattached. The
-[acute-face examples](output/pdf/acute-petals.pdf) refute a stronger
+[acute-face examples](acute-petals.tex) refute a stronger
 universal-choice claim. A bad choice of petals can overlap even
 for a cyclic quadrilateral base with every other face strictly acute.
 
@@ -123,11 +123,11 @@ for a cyclic quadrilateral base with every other face strictly acute.
 The numerical threshold in
 [Bian, Demaine and Madhukara, Theorem 1.2](https://erikdemaine.org/papers/Prismatoids_CCCG2021/paper.pdf#page=4)
 allows an overlap within one petal. For the two nested triangles in
-[the counterexample](output/pdf/edge-unfolding.pdf#nameddest=subsection.4.1), the threshold is
+[the counterexample](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.4.1), the threshold is
 below 398.5. At height 400 the lid overlaps a side triangle for one
 of the 18 choices with the outer triangle fixed. For this particular
-choice the [last contact](output/pdf/edge-unfolding.pdf#nameddest=appendix.E) occurs at
-a height of about 420.04159249. The [interactive close-up](output/height-example.html)
+choice the [last contact](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.E) occurs at
+a height of about 420.04159249. The [interactive close-up](certificates/height-example.html)
 shows the overlap and the transition to separation.
 
 Write \(D\) for the joint footprint diameter, \(P\) for the lid perimeter
@@ -136,9 +136,9 @@ All choices are embedded and bloom continuously if
 \[
 h \ge \max\{\sqrt{1+\sqrt{3/2}}\,D,\ (2D+3P)/\Delta\}.
 \]
-The [equilateral example](output/pdf/edge-unfolding.pdf#nameddest=appendix.D) proves
+The [equilateral example](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.D) proves
 the first coefficient is best possible in this formula. When base
-edges are [nearly parallel](output/pdf/tall-petals.pdf#page=9), a second
+edges are [nearly parallel](tall-petals.tex), a second
 sufficient bound is \(\max\{7D,2D+D_A/\Delta\}\) with \(D_A\) the lid
 diameter. The leading term \(D_A/\Delta\) is sharp as \(\Delta\) tends to
 zero with a positive limiting ratio of diameters. The main existence

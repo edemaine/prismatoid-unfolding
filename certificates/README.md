@@ -2,80 +2,40 @@
 
 ## One tree for every positive height
 
-Start with the [merged manuscript](../output/pdf/edge-unfolding.pdf)
+Start with the [merged manuscript](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
 ([TeX](../edge-unfolding.tex)). Choose either cap. The tree keeps all
 edges of that cap and one edge of the other. It joins the caps through a
 trapezoid or two adjacent triangles. Section 2 gives the construction.
 Appendix A illustrates why three simpler choices can fail.
 
-The [standalone Lean proof](../output/PrismatoidBloom.lean) verifies the
+The [Lean proof](PrismatoidBloomAbstract.lean) verifies the
 edge unfolding and a continuous rigid opening for every convex
 prismatoid, including point and segment sections. It also verifies
 the all-height choice of cuts for polygonal caps. The
 [verification guide](FORMAL.md) links the precise statements and proofs.
 
 Section 3 proves the height-independent order in which the hinges open.
-The [interactive examples](../output/prismatoids.html) show the motion
+The [interactive examples](https://edemaine.github.io/prismatoid-unfolding/) show the motion
 and physical cuts.
 
-The shorter [petal proof](../output/pdf/petal-unfolding.pdf)
+The shorter [petal proof](../petal-unfolding.tex)
 ([TeX](../petal-unfolding.tex)) lets the algorithm choose the base,
-which avoids the positive hinge turn. The [strip proof](../output/pdf/prismatoid-unfolding.pdf)
+which avoids the positive hinge turn. The [strip proof](../prismatoid-unfolding.tex)
 ([TeX](../prismatoid-unfolding.tex)) uses longer bridges and proves a
 stopping rule. All three proofs are standalone drafts. Each construction
 depends only on the footprints.
 
-The separate [acute-face counterexamples](../output/pdf/acute-petals.pdf)
+The separate [acute-face counterexamples](../acute-petals.tex)
 ([TeX](../acute-petals.tex)) address the stronger conjecture that
 **every** petal choice works for a convex base and nonobtuse triangular
 remaining faces. Even cyclic quadrilaterals admit overlaps.
 
-[Section 4](../output/pdf/edge-unfolding.pdf#nameddest=section.4)
+[Section 4](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4)
 gives a counterexample to the published numerical bound for every
 petal choice and proves a replacement sufficient for an embedded
 net and continuous opening.
 
-### Mathematica
-
-Open [Prismatoid.nb](../output/Prismatoid.nb) for a self-contained notebook
-with the paper's worked examples and saved diagrams. Choose **Evaluation >
-Evaluate Notebook** in a fresh kernel. The closed setup group contains the
-package and example helpers. The overlap tests use 30-digit arithmetic.
-The Python certificates below provide the exact checks.
-
-To use the package separately, load [Prismatoid.wl](Prismatoid.wl) from
-the project root. This example reproduces the two nets in Figure 1.
-
-~~~wolfram
-Get["certificates/Prismatoid.wl"];
-b = {{3, 2}, {16, 15}, {3, 15}};
-a = {{1, 2}, {7, 3}, {18, 10}, {15, 17}, {4, 18}};
-tree = PrismatoidCuts[b, a];
-Print[tree["Cuts"]];
-GraphicsRow[Table[PrismatoidPlot[PrismatoidNet[tree, h]], {h, {1/2, 4}}]]
-~~~
-
-Supply the base first, then the lid. Each list must contain the strict
-corners of a convex polygon in counterclockwise order. Omit the repeated
-closing point. Use exact integers or rationals for ties and parallel
-edges. The package applies `Rationalize[x, 0]` to approximate coordinates.
-Swap the arguments to prescribe the other base.
-
-* `"Cuts"`, `"CutRibs"`, and `"Hinges"` give pairs of **one-based vertex
-  indices** into `Join[b, a]`. In this example the cut ribs are
-  `{{1, 6}, {2, 6}, {3, 8}}`.
-* `"Faces"` lists vertex indices around each facet. Faces 1 and 2 are the
-  base and lid. `"Root"` and `"LidCarrier"` index this list. `"FaceTree"`
-  gives the retained parent-child face pairs in development order.
-* `net = PrismatoidNet[tree, h]` adds the spatial `"Vertices"`, the planar
-  polygons `"FlatFaces"` in face order, and the segments `"FlatHinges"`.
-  The plot shows the base in blue, the lid in green, and hinges dashed.
-
-The selector sorts the normal events and sweeps both polygons. Its
-angular key increases by one modulo four per quarter-turn. It implements
-the ordinary and first-gap comparisons in Section 2.1 using rational
-arithmetic on rational inputs. The paper's linear-time implementation
-uses a cyclic merge.
+See also the [Mathematica package and notebook](../mathematica/).
 
 ### Selecting the hinges
 
@@ -184,7 +144,7 @@ brings the entire flat petal to the plane of the base. The rolls move
 the remaining folded faces together. The lid swings down as a leaf.
 The order applies to petal trees only.
 
-Open the [offline examples](../output/prismatoids.html), choose the
+Open the [interactive examples](https://edemaine.github.io/prismatoid-unfolding/), choose the
 base, and press **Play** in **3D unfolding** or move a single hinge
 with the slider. Drag to rotate the view. The third example has both
 fans of a trapezoid below the base plane after the first two steps.
@@ -219,7 +179,7 @@ The lid is on the second forward triangle. The last four steps roll
 onto `B0`, then `A0`, then `A1`, and swing down the lid. The
 [checker](open_petal.py) first verifies the final net exactly at
 the specified height, including all boundary contacts. It then
-applies the conditions in [Appendix C](../output/pdf/edge-unfolding.pdf#nameddest=appendix.C).
+applies the conditions in [Appendix C](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C).
 
 * `normal spans` means all inward fans span at most a quarter-turn.
   This includes every embedded petal net whose base angles are all
@@ -355,15 +315,15 @@ displayed tree is the only overlap at 400. All 18 choices with the
 bottom fixed work at 537 and 648, including the displayed tree. To produce
 a good tree for the same solid at 400, give the selector the two
 footprints and pass `--base B --height 400 --cuts --order`.
-The [interactive close-up](../output/height-example.html) shows the
+The [interactive close-up](height-example.html) shows the
 change in signed distance at the critical height. The verifier checks
 opposite signs at 420.0415924923 and 420.0415924924 with exact arithmetic.
-[Appendix E](../output/pdf/edge-unfolding.pdf#nameddest=appendix.E) proves uniqueness
+[Appendix E](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.E) proves uniqueness
 and treats all 18 choices above height 375.
 
-A second example verifies the [negative projection term](../output/pdf/edge-unfolding.pdf#nameddest=subsection.4.5)
+A second example verifies the [negative projection term](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.4.5)
 for a pentagonal lid and the strictly positive sum over the whole chain.
-Six [small-turn examples](../output/pdf/edge-unfolding.pdf#nameddest=appendix.F) certify
+Six [small-turn examples](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.F) certify
 overlaps with \(h\Delta/D_A>0.998\), three with strictly nested triangles
 and no trapezoids. The same trees pass all 147 face-pair tests above
 the second sufficient bound. The general bounds and their sharpness
@@ -372,7 +332,7 @@ are paper proofs, separate from these finite checks.
 ### Formal verification
 
 With Lean and Mathlib 4.35.0, run
-`lake env lean -DwarningAsError=true /path/to/output/PrismatoidBloom.lean`
+`lake env python /path/to/certificates/check_prismatoid_lean.py --bloom`
 from a project where Mathlib is built. The statement and definitions
 are in [GraphSpec](PrismatoidGraphSpec.lean), [Spec](PrismatoidSpec.lean)
 and [CutSpec](PrismatoidCutSpec.lean). The last theorem in
@@ -387,7 +347,7 @@ homeomorphism from the cut surface to the developed disk.
 the motion and the absence of new contacts.
 
 The [guide](FORMAL.md) includes commands to check all theorem
-dependencies, rebuild the standalone file, or replay the exported
+dependencies, check the motion, or replay the exported
 proofs in multiple kernels. The selector and the running-time argument
 are separate from the Lean proof.
 
@@ -470,7 +430,7 @@ minimum repairs and two mutually overlapping bridge extensions on
 crossing triangular footprints. The [chain refinement verifier](verify_refined_bridge.py)
 checks the flat incidences and the endpoint angle bounds for refining
 all eight crossed-quadrilateral edges. The proofs are in the
-[research note](../output/pdf/choosing-reattachments.pdf).
+[research note](../choosing-reattachments.tex).
 
 ## All-height certificates
 
@@ -481,7 +441,7 @@ two-triangle bridge forces a cut on each cap. The same bridge works
 for every positive height after two triangles are reattached for the
 range through height 16. Every footprint coordinate may vary independently
 by up to \(2^{-19}\). The verifier tests 45 face pairs in each height
-interval and applies the [corrected bound](../output/pdf/edge-unfolding.pdf#nameddest=section.4)
+interval and applies the [corrected bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4)
 above height 1,024. The new threshold is below 680 on this box.
 
 Run the [decagon verifier](verify_decagon.py) with `python verify_decagon.py`
@@ -546,7 +506,7 @@ Flipping the solid vertically preserves the same cut tree.
   applies to the same petal tree. The calculation verifies that the
   attached cap's perimeter is below 7, the combined projected diameter
   is below 3, and the sine of every positive base exterior turn exceeds \(1/3\).
-  Hence the [corrected bound](../output/pdf/edge-unfolding.pdf#nameddest=section.4) is below
+  Hence the [corrected bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4) is below
   \(\max\{3\sqrt{1+\sqrt{3/2}},3(2\cdot3+3\cdot7)\}=81\).
 
 ## A nonnested hexagon pair without a band unfolding at height 15

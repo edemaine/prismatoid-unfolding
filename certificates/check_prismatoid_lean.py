@@ -2,7 +2,7 @@
 
 Run with 'lake env python /path/to/check_prismatoid_lean.py' from a
 project with Mathlib built. Use --single to check the main proof in
-one compilation, or --bundle FILE.lean to also save it after success.
+one compilation.
 Use --bloom to include the checked motion results in that compilation.
 Use --kernels to replay the public results with all six bundled checkers.
 Without options, check all modules separately, including the auxiliary
@@ -27,25 +27,6 @@ PUBLIC = ("Prismatoid.edge_unfolding", "Prismatoid.all_prismatoids",
           "Prismatoid.parallel_planes", "Prismatoid.two_planes")
 BLOOM_PUBLIC = ("Prismatoid.pyramid_blooms", "Prismatoid.parallel_planes_bloom",
                 "Prismatoid.two_planes_bloom")
-HEADER = """
-/-!
-# Petal unfoldings of prismatoids with a prescribed base
-
-Lean and Mathlib 4.35.0. This single file requires no other local imports.
-Generated with check_prismatoid_lean.py --bundle FILE.lean.
-
-Read PrismatoidSpec, PrismatoidCutSpec and PrismatoidGraphSpec first.
-Their definitions use Mathlib alone. PrismatoidTwoPlanes proves
-two_planes when the vertices lie on two parallel planes, including
-point and segment sections. PrismatoidParallel proves
-parallel_planes for the actual supporting faces in arbitrary coordinates.
-PrismatoidAbstract proves all_prismatoids, prismatoid_net and
-caterpillar_unfolding with a single choice of cuts for all heights.
-PrismatoidTheorem proves edge_unfolding with a dual tree and a
-homeomorphism from the cut surface. The last lines report the axioms
-of all six theorems.
--/
-"""
 
 
 def combine(sources, goal="PrismatoidTwoPlanes"):
@@ -73,19 +54,7 @@ def combine(sources, goal="PrismatoidTwoPlanes"):
     include("PrismatoidGraphSpec")
     include(goal)
     prelude = "".join(f"import {m}\n" for m in sorted(imports))
-    header = HEADER
-    if goal == "PrismatoidBloomAbstract":
-        header = header.replace("--bundle FILE.lean", "--bloom --bundle FILE.lean")
-        header += """
-/-!
-PrismatoidBloomSpec specifies the motion on closed face copies.
-PrismatoidBloomAbstract proves two_planes_bloom for all prismatoids
-and parallel_planes_bloom with a prescribed polygonal base.
-The motion preserves each hinge and never creates new contacts.
--/
-"""
-        header = header.replace("of all six theorems.", "of the public theorems.")
-    return prelude + header + "".join(parts.values()), len(parts)
+    return prelude + "".join(parts.values()), len(parts)
 
 
 def declarations(source):
@@ -168,20 +137,16 @@ def replay(lean, env, folder, public=PUBLIC):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--single", action="store_true", help="check the combined main proof")
-    parser.add_argument("--bundle", type=Path, metavar="FILE.lean",
-                        help="write a verified standalone main proof (implies --single)")
     parser.add_argument("--bloom", action="store_true",
                         help="include the checked motion results (implies --single)")
     parser.add_argument("--kernels", action="store_true",
                         help="replay the public proofs with six checkers (implies --single)")
     args = parser.parse_args()
-    if args.bundle and (args.bundle.suffix != ".lean" or args.bundle.exists()):
-        parser.error("--bundle needs a new .lean file path")
     sources = {p.stem: p.read_text(encoding="utf-8")
                for p in sorted(Path(__file__).resolve().parent.glob("Prismatoid*.lean"))}
     size = len(sources)
     public = PUBLIC + BLOOM_PUBLIC if args.bloom else PUBLIC
-    if args.single or args.bundle or args.kernels or args.bloom:
+    if args.single or args.kernels or args.bloom:
         goal = "PrismatoidBloomAbstract" if args.bloom else "PrismatoidTwoPlanes"
         combined, size = combine(sources, goal)
         if not set(public) <= set(declarations(combined)):
@@ -201,15 +166,6 @@ def main():
     if not count:
         raise SystemExit("No prismatoid lemmas found")
     print(f"{count} theorems, {size} source files, only standard axioms")
-    if args.bundle:
-        if args.bundle.resolve().parent == Path(__file__).resolve().parent:
-            parser.error("write the bundle outside the source directory")
-        with args.bundle.open("x", encoding="utf-8", newline="\n") as f:
-            f.write(combined)
-            for name in public:
-                f.write(f"\n#print axioms {name}\n")
-        args.bundle.chmod(0o644)
-        print(f"Saved {args.bundle}")
 
 
 if __name__ == "__main__":
