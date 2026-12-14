@@ -31,7 +31,7 @@ jobs:
       - name: Verify examples and build animation
         run: |
           python3 certificates/draw_prismatoid.py --check --paper edge-unfolding.pdf --out _site/index.html
-          node certificates/check_motion.mjs _site/index.html
+          python3 certificates/verify_prismatoid_opening.py --viewer
       - uses: actions/upload-artifact@v7
         with:
           name: paper-and-visualizer

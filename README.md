@@ -10,6 +10,13 @@ unfolding theorem, opens the same net continuously, and corrects the
 published height bound for arbitrary petal choices. See also the
 [interactive examples](output/prismatoids.html).
 
+The [paper and visualizer workflow](https://github.com/edemaine/prismatoid-unfolding/actions/workflows/paper.yml)
+rebuilds the PDF and checks the JavaScript animation on each push to
+`main`. Download **paper-and-visualizer** from a successful run, extract
+both files together, and open `index.html`. Press **Play** to unfold the
+solid one hinge at a time, or drag to rotate it. Switch to **Flat net**
+to inspect the cuts. The paper link opens the PDF from the same build.
+
 | Question | Where to look |
 | --- | --- |
 | What is the exact mathematical statement? | [Theorem 1](output/pdf/edge-unfolding.pdf#page=1), [Lean definitions](certificates/PrismatoidGraphSpec.lean), [formal proof guide](certificates/FORMAL.md) |

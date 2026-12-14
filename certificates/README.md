@@ -185,7 +185,7 @@ the remaining folded faces together. The lid swings down as a leaf.
 The order applies to petal trees only.
 
 Open the [offline examples](../output/prismatoids.html), choose the
-base, and select **Blooming** to play the motion or move a single hinge
+base, and press **Play** in **3D unfolding** or move a single hinge
 with the slider. Drag to rotate the view. The third example has both
 fans of a trapezoid below the base plane after the first two steps.
 In **Flat net**, click a cut to see its two copies. To build a viewer
@@ -234,7 +234,7 @@ The field `tip_signs` gives the sign of the free tip's height when the
 fan is flat against its bottom face and, when needed, at the common
 support position.
 The second position matters. In the gallery select **Disjoint polygons**,
-base **A**, and step 4 of **Blooming**. Both ends of this rotation
+base **A**, and step 4 of **3D unfolding**. Both ends of this rotation
 are clear. The tip goes below the base plane at height 2, just touches
 it at height 3, and stays above at height 4. The normal spans certify
 the motion in all three cases.
@@ -305,7 +305,7 @@ These optional checks can be much slower than selecting the tree.
 
 For a numerical check, `python verify_prismatoid_opening.py --viewer`
 runs the viewer's rotation code with Node.js. It checks rigidity, hinges,
-angles and contacts at 7,971 poses, and compares 33,477 distances in
+angles and contacts at 9,645 poses, and compares 39,765 distances in
 the final nets against independent exact developments rounded for the
 comparison. The intermediate contact tests use a tolerance. The paper
 proofs cover all positive heights and the whole motion.
