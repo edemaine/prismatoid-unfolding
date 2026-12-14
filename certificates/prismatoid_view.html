@@ -119,9 +119,23 @@ button:disabled { cursor: default; opacity: .5 }
   #play { min-width: 50px }
   #viewzero { font-size: 12px }
   .figures:has(#net.tilt) { flex-direction: column }
-  .figures:has(#net.tilt) figure:first-child { display: none }
+  main:not(.editing) .figures:has(#net.tilt) figure:first-child { display: none }
   .figures:has(#net.tilt) figure+figure { border-left: none }
   #net.tilt { height: 275px }
+}
+#custom[aria-pressed=true], #play { background: var(--ink); color: var(--sheet) }
+#editor { border-bottom: 1px solid var(--rule); padding-bottom: 8px }
+#editor p { margin: 4px 0; font-size: 13px }
+main.editing #plan { cursor: crosshair; touch-action: none; user-select: none }
+main.editing figure:first-child { flex: 1.25 }
+main.editing #plan circle { cursor: grab }
+main.pending :is(#motion,#description,details,footer,.key,#status) { display: none }
+@media (max-width: 650px) {
+  main.editing .figures { flex-direction: column }
+  main.editing .figures figure:first-child { display: block }
+  main.editing #plan { height: 265px }
+  main.editing figure+figure { border: 0; border-top: 1px solid var(--rule); padding-top: 8px }
+  main.editing.pending figure+figure { display: none }
 }
 </style>
 </head>
@@ -130,8 +144,19 @@ button:disabled { cursor: default; opacity: .5 }
 <div class="title"><h1>Edge unfolding of convex prismatoids</h1><!--PAPER--></div>
 <header>
   <select id="sample" aria-label="Example"></select>
+  <button id="custom" aria-pressed="false">Draw your own</button>
   <div class="controls" style="margin:0"><span>Base</span><div id="bases" role="group" aria-label="Prescribed base"></div></div>
 </header>
+<section id="editor" hidden>
+  <div class="controls">
+    <strong>Draw</strong>
+    <button id="editB">B</button><button id="editA">A</button>
+    <button id="undo">Undo</button><button id="clear">Clear both</button>
+    <span id="hint" role="status"></span>
+  </div>
+  <p>Click at least three points for each polygon in any order. Drag points to reshape the hull.
+  Click a point to remove it. Hollow points lie inside or on a straight edge.</p>
+</section>
 <div class="controls">
   <label for="height">Height</label>
   <input id="height" type="number" min="0" step="any">
@@ -201,6 +226,7 @@ const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b
 const unit = v => times(v,1/Math.hypot(...v));
 const lerp = (p,q,f) => plus(p,times(minus(q,p),f));
 const pairKey = (a,b) => a<b ? a+"-"+b : b+"-"+a;
+/*CUSTOM*/
 const clamp = (t,l,r) => Math.min(r,Math.max(t,l));
 const mapValues = (obj,f) => Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v,k)]));
 function normal([a,b,c]) {
@@ -323,6 +349,7 @@ function faceColor(id) {
   return "side";
 }
 function drawPlan() {
+  if (editing) return drawEditor();
   plan.replaceChildren();
   if (!plan.clientWidth) return;
   const xy=example.xy, keys=Object.keys(xy);
@@ -516,9 +543,10 @@ function setHeight(h) {
   $("slider").value=Math.log2(h/example.height);
   refresh();
 }
-function chooseBase(i) {
+function chooseBase(i,progress=0) {
   view=example.views[i];
-  time=0;
+  time=progress*view.opening.length;
+  if (editing) customBase=i;
   cut=null;
   $("bases").replaceChildren(...example.views.map((v,j)=>{
     const b=document.createElement("button");
@@ -538,6 +566,7 @@ function chooseBase(i) {
   setHeight(height);
 }
 function chooseExample(i) {
+  setEditing(false);
   $("sample").value=String(i);
   example=examples[i];
   height=example.height;
@@ -584,11 +613,166 @@ net.onpointermove=e=>{
   measure(); drawNet();
 };
 net.onlostpointercapture=net.onpointercancel=net.onpointerup=()=>{ drag=null };
+// Keep the editing frame fixed even as the hull or the chosen tree changes.
+const main=document.querySelector("main");
+let editing=false, activeCap=0, customBase=0, customHeight=6, points=[[],[]];
+let gesture=null, undoStack=[];
+const shape=()=>points.map(hull);
+function setEditing(on) {
+  pause();
+  if (editing) customHeight=height;
+  editing=on;
+  main.classList.toggle("editing",on);
+  $("editor").hidden=!on;
+  $("custom").setAttribute("aria-pressed",on);
+  $("custom").textContent=on ? "Back to examples" : "Draw your own";
+  $("sample").disabled=on;
+  if (!on) pending(false);
+}
+function pending(value) {
+  main.classList.toggle("pending",value);
+  for (const id of ["slider","height","reset","flat","opening"]) $(id).disabled=value;
+}
+function grid() {
+  const w=plan.clientWidth,h=plan.clientHeight,unit=(Math.min(w,h)-32)/32;
+  return {w,h,unit,screen:([x,y])=>[w/2+(x-16)*unit,h/2+(16-y)*unit]};
+}
+function drawEditor() {
+  const caps=shape(), {w,h,screen}=grid();
+  plan.replaceChildren();
+  plan.setAttribute("viewBox","0 0 "+w+" "+h);
+  const ids=["b","a"];
+  for (let i=0;i<=32;i++) {
+    for (const [a,b] of [[[0,i],[32,i]],[[i,0],[i,32]]]) {
+      const l=line(plan,screen(a),screen(b),"");
+      l.setAttribute("stroke",color("dim"));
+      l.setAttribute("opacity",i%4===0 ? .35 : .12);
+    }
+  }
+  for (const c of [1-activeCap,activeCap]) {
+    const ps=caps[c].map(screen), fill=color(c===customBase?"base":"lid");
+    const poly=ps.length>2 ? polygon(plan,ps,fill) : ps.length===2 ? line(plan,...ps,"") : null;
+    if (poly) {
+      poly.setAttribute("fill-opacity",.58);
+      poly.setAttribute("stroke",color(c===activeCap?"line":"dim"));
+      poly.setAttribute("stroke-width",c===activeCap?2:1.3);
+    }
+  }
+  if (cut && mech) line(plan,...cut.map(v=>screen(example.xy[v])),"focus");
+  for (const c of [1-activeCap,activeCap]) {
+    for (const p of points[c]) {
+      const [x,y]=screen(p), i=caps[c].indexOf(p);
+      const dot=add(plan,"circle",{cx:x,cy:y,r:c===activeCap?5:4,
+        fill:color(i<0?"sheet":c===customBase?"base":"lid"),
+        stroke:color(c===activeCap?"line":"dim"),"stroke-width":1.6});
+      add(dot,"title",{},ids[c].toUpperCase()+" ("+p.join(", ")+")");
+      if (i>=0 && caps[c].length<=16) label(plan,[x,y+(c?12:-12)],ids[c]+i,"marker");
+    }
+  }
+  $("sizes").textContent="B "+caps[0].length+" · A "+caps[1].length;
+  $("undo").disabled=!undoStack.length;
+  $("clear").disabled=!points.some(ps=>ps.length);
+  for (const [c,id] of ["editB","editA"].entries()) {
+    $(id).setAttribute("aria-pressed",activeCap===c);
+    $(id).style.background=activeCap===c?color(c===customBase?"base":"lid"):"";
+  }
+  const missing=caps.findIndex(ps=>ps.length<3);
+  $("hint").textContent=missing<0 ? "Both polygons ready" :
+    caps[activeCap].length>=3 ? "Select "+ "BA"[missing]+" to draw the other polygon" :
+    "Draw "+ "BA"[activeCap]+" · "+caps[activeCap].length+" of 3 corners";
+}
+function updateShape() {
+  pause();
+  const caps=shape();
+  if (caps.some(ps=>ps.length<3)) {
+    pending(true);
+    mech=null; cut=null; time=0;
+    $("bases").replaceChildren();
+    net.replaceChildren();
+    $("path").textContent="";
+    $("mode").textContent="Waiting for two polygons";
+    drawEditor();
+    return;
+  }
+  pending(false);
+  const progress=mech ? time/mech.steps.length : 0;
+  example=customExample(caps);
+  chooseBase(customBase,progress);
+}
+$("custom").onclick=()=>{
+  if (editing) return chooseExample(Number($("sample").value));
+  setEditing(true);
+  height=customHeight;
+  in3D=false;
+  mech=null;
+  updateShape();
+};
+["editB","editA"].forEach((id,i)=>$(id).onclick=()=>{activeCap=i;drawEditor()});
+function remember(before) {
+  undoStack.push(before);
+  if (undoStack.length>100) undoStack.shift();
+}
+$("undo").onclick=()=>{
+  if (!undoStack.length) return;
+  [points,activeCap]=undoStack.pop();
+  updateShape();
+};
+$("clear").onclick=()=>{
+  remember([points,activeCap]);
+  points=[[],[]]; activeCap=0;
+  updateShape();
+};
+function gridPoint(e) {
+  const {w,h,unit}=grid(), box=plan.getBoundingClientRect();
+  return [e.clientX-box.left-w/2,h/2-e.clientY+box.top].map(d=>clamp(16+Math.round(d/unit),0,32));
+}
+function samePoint(a,b) { return a[0]===b[0] && a[1]===b[1] }
+plan.onpointerdown=e=>{
+  if (!editing || gesture || e.button!==0) return;
+  const {screen}=grid(), box=plan.getBoundingClientRect();
+  const x=e.clientX-box.left, y=e.clientY-box.top;
+  let index=-1, best=e.pointerType==="touch"?11:6;
+  points[activeCap].forEach((p,i)=>{
+    const [u,v]=screen(p), d=Math.hypot(u-x,v-y);
+    if (d<best) {best=d;index=i}
+  });
+  plan.setPointerCapture(e.pointerId);
+  gesture={id:e.pointerId,index,before:[points.map(ps=>ps.slice()),activeCap],moved:false};
+  pause();
+};
+plan.onpointermove=e=>{
+  if (!gesture || e.pointerId!==gesture.id || gesture.index<0) return;
+  const p=gridPoint(e), ps=points[activeCap];
+  if (ps.some(q=>samePoint(q,p))) return;
+  gesture.moved=true;
+  ps[gesture.index]=p;
+  updateShape();
+};
+plan.onpointerup=e=>{
+  if (!gesture || e.pointerId!==gesture.id) return;
+  const {before,index,moved}=gesture;
+  gesture=null;
+  const ps=points[activeCap];
+  if (index<0) {
+    const p=gridPoint(e);
+    if (ps.some(q=>samePoint(q,p))) return;
+    ps.push(p);
+  } else if (!moved) ps.splice(index,1);
+  remember(before);
+  updateShape();
+};
+plan.onlostpointercapture=plan.onpointercancel=e=>{
+  if (!gesture || e.pointerId!==gesture.id) return;
+  [points,activeCap]=gesture.before;
+  gesture=null;
+  updateShape();
+};
+
 $("sample").replaceChildren(...examples.map((item,i)=>new Option(item.name,i)));
 $("sample").onchange=e=>chooseExample(Number(e.target.value));
 if (examples.length) chooseExample(0);
 else $("description").textContent="Run draw_prismatoid.py to insert the examples.";
-window.addEventListener("resize",()=>{if (mech) {drawNet(); drawPlan()}});
+window.addEventListener("resize",()=>{if (mech) drawNet(); if (editing || mech) drawPlan()});
 </script>
 </body>
 </html>

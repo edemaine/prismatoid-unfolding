@@ -11,10 +11,9 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 from itertools import combinations, product
 import json
-from pathlib import Path
 import subprocess
 
-from draw_prismatoid import examples, record
+from draw_prismatoid import examples, page, record
 from exact_development import Radical
 from unfold_prismatoid import (
     Directions, choose_petal, choose_prescribed, convex_hull, develop,
@@ -156,10 +155,49 @@ def numeric(radical):
                          for k, v in radical.terms.items()))
 
 
+def check_editor(geometry):
+    """Compare the browser's hulls, cuts, and oriented motion with exact Python."""
+    from random import Random
+    rng = Random(411)
+    square = [(0, 0), (32, 0), (32, 32), (0, 32)]
+    samples = [(square, square), (square, [(1, 1), (20, 1), (10, 10)])]
+    for size in (4, 33):
+        for _ in range(125):
+            samples.append([rng.sample(list(product(range(size), repeat=2)), rng.randrange(3, 13))
+                            for _ in range(2)])
+    cases = []
+    for clouds in samples:
+        caps = [convex_hull(ps) for ps in clouds]
+        if min(map(len, caps)) < 3:
+            continue
+        cases.append([clouds, record("custom", *caps, 6)])
+    test = r"""
+const assert = require("node:assert/strict");
+const cases = JSON.parse(require("node:fs").readFileSync(0,"utf8"));
+const keys = edges => edges.map(e=>pairKey(...e)).sort();
+for (const [clouds,expected] of cases) {
+  const item = customExample(clouds.map(hull));
+  assert.deepEqual(item.xy,expected.xy);
+  for (const [i,v] of item.views.entries()) {
+    const ref = expected.views[i];
+    for (const k of ["base","root","case","facets","lid_face","opening"])
+      assert.deepEqual(v[k],ref[k],JSON.stringify(clouds)+" "+k);
+    assert.deepEqual(keys(v.cuts),keys(ref.cuts));
+    const m = mechanism(item,v,6);
+    for (const p of Object.values(m.pose(m.steps.length)).flat()) assert(Math.abs(p[2])<1e-9);
+  }
+}
+console.log("Editor matched the exact selector for",2*cases.length,"base choices");
+"""
+    subprocess.run(["node", "-e", geometry+test], input=json.dumps(cases),
+                   encoding="utf-8", check=True)
+
+
 def viewer():
     """Test the rotation code from the viewer without using a browser."""
-    html = Path(__file__).with_name("prismatoid_view.html").read_text(encoding="utf-8")
-    geometry = html.split("/*CASES*/[];", 1)[1].split("// The drawing uses", 1)[0]
+    html = page([])
+    geometry = html.split("const examples = [];", 1)[1].split("// The drawing uses", 1)[0]
+    check_editor(geometry)
     cases = []
     for case in examples():
         name, b, a, h = case

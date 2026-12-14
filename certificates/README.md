@@ -148,8 +148,18 @@ Open the [interactive examples](https://edemaine.github.io/prismatoid-unfolding/
 base, and press **Play** in **3D unfolding** or move a single hinge
 with the slider. Drag to rotate the view. The third example has both
 fans of a trapezoid below the base plane after the first two steps.
-In **Flat net**, click a cut to see its two copies. To build a viewer
-for other inputs run
+In **Flat net**, click a cut to see its two copies.
+
+**Draw your own** opens a grid with integer coordinates from 0 to 32.
+Place at least three noncollinear points for B, then select A and repeat.
+Drag points to move them or click to delete. The [JavaScript selector](custom_prismatoid.js)
+uses the two convex hulls and recomputes the cuts and opening order
+on each edit. Changing height preserves the cuts. During a drag the
+animation pauses at the same fraction of its duration, even when the
+number of hinges changes. The viewer test compares both base choices
+against the Python selector on a reproducible sample of point sets.
+
+To build a viewer for other inputs run
 
 ~~~sh
 python draw_prismatoid.py --out example.html input.json

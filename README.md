@@ -22,6 +22,11 @@ both files together, and open `index.html`. Press **Play** to unfold the
 solid one hinge at a time, or drag to rotate it. Switch to **Flat net**
 to inspect the cuts. The paper link opens the PDF from the same build.
 
+Choose **Draw your own** to place points for B, then select **A** and
+place its points. Each polygon is the convex hull of its points. Drag
+a point or change the height to update the net. Switch to **3D unfolding**
+and press **Play** to animate your prismatoid.
+
 | Question | Where to look |
 | --- | --- |
 | What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#page=1), [Lean definitions](certificates/PrismatoidGraphSpec.lean), [formal proof guide](certificates/FORMAL.md) |

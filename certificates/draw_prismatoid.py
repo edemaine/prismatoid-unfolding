@@ -2,7 +2,8 @@
 
 Run python draw_prismatoid.py --out nets.html [input.json ...].
 With no inputs, use the examples in the papers. The drawing uses floating
-point. All choices of edges are made in Python with rational arithmetic.
+point. Presets use Python rational arithmetic. Custom polygons use the
+embedded JavaScript selector on a bounded integer grid.
 """
 
 import argparse
@@ -79,6 +80,8 @@ def record(name, bottom, top, height, squared=None, check=False):
 def page(cases, paper=None):
     from html import escape
     template = Path(__file__).with_name("prismatoid_view.html").read_text(encoding="utf-8")
+    selector = Path(__file__).with_name("custom_prismatoid.js").read_text(encoding="utf-8")
+    template = template.replace("/*CUSTOM*/", selector)
     if paper:
         template = template.replace("<!--PAPER-->", f'<a href="{escape(paper)}">Read the paper (PDF)</a>')
     payload = json.dumps(cases, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
