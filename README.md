@@ -22,7 +22,9 @@ both files together, and open `index.html`. Press **Play** to unfold the
 solid one hinge at a time, or drag to rotate it. Switch to **Flat net**
 to inspect the cuts. The paper link opens the PDF from the same build.
 
-Choose **Draw your own** to place points for B, then select **A** and
+Choose **Random example** to generate two editable polygons. **Undo**
+restores your previous drawing. Or choose **Draw your own** to place
+points for B, then select **A** and
 place its points. Each polygon is the convex hull of its points. Drag
 a point or change the height to update the net. Switch to **3D unfolding**
 and press **Play** to animate your prismatoid.

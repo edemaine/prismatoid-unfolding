@@ -161,6 +161,19 @@ def check_editor(geometry):
     rng = Random(411)
     square = [(0, 0), (32, 0), (32, 32), (0, 32)]
     samples = [(square, square), (square, [(1, 1), (20, 1), (10, 10)])]
+    # Replay the actual Random example generator with a repeatable seed.
+    generate = r"""
+let seed=411;
+const next=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/2**32;
+console.log(JSON.stringify(Array.from({length:64},()=>randomFootprints(next))));
+"""
+    generated = json.loads(subprocess.check_output(
+        ["node", "-e", geometry+generate], encoding="utf-8", timeout=15))
+    for pair in generated:
+        for poly in pair:
+            assert len(poly) >= 3 and all(0 <= x <= 32 for p in poly for x in p)
+            assert list(map(tuple, poly)) == convex_hull(poly)
+    samples.extend(generated)
     for size in (4, 33):
         for _ in range(125):
             samples.append([rng.sample(list(product(range(size), repeat=2)), rng.randrange(3, 13))

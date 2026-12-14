@@ -145,6 +145,7 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
 <header>
   <select id="sample" aria-label="Example"></select>
   <button id="custom" aria-pressed="false">Draw your own</button>
+  <button id="random">Random example</button>
   <div class="controls" style="margin:0"><span>Base</span><div id="bases" role="group" aria-label="Prescribed base"></div></div>
 </header>
 <section id="editor" hidden>
@@ -712,6 +713,17 @@ function remember(before) {
   undoStack.push(before);
   if (undoStack.length>100) undoStack.shift();
 }
+$("random").onclick=()=>{
+  if (!editing) {
+    setEditing(true);
+    height=customHeight;
+  }
+  remember([points,activeCap]);
+  points=randomFootprints();
+  activeCap=customBase;
+  mech=null;
+  updateShape();
+};
 $("undo").onclick=()=>{
   if (!undoStack.length) return;
   [points,activeCap]=undoStack.pop();

@@ -19,6 +19,31 @@ function hull(points) {
   return chain(sorted).concat(chain(sorted.reverse()));
 }
 
+// Vary the size and position of each footprint independently. Keep only
+// hull vertices, with enough space between handles to edit them.
+function randomFootprints(random=Math.random) {
+  const pick = n => Math.floor(random()*n);
+  const caps = [];
+  const handles = [];
+  while (caps.length<2) {
+    const width = 12+pick(17), height = 12+pick(17);
+    const x = 2+pick(29-width), y = 2+pick(29-height);
+    const cloud = Array.from({length:3+pick(14)},()=>
+      [x+pick(width+1),y+pick(height+1)]);
+    const poly = hull(cloud);
+    const twiceArea = poly.reduce((sum,[u,v],i)=>{
+      const [a,b] = poly[(i+1)%poly.length];
+      return sum+u*b-v*a;
+    },0);
+    if (twiceArea<100) continue;
+    const all = handles.concat(poly);
+    if (all.some(([u,v],i)=>all.some(([a,b],j)=>j<i && (u-a)**2+(v-b)**2<9))) continue;
+    caps.push(poly);
+    handles.push(...poly);
+  }
+  return caps;
+}
+
 // Merge normal events including all quarter-turns, as in Directions in
 // unfold_prismatoid.py. One rank interval Q is exactly a right angle.
 function customExample(caps) {
