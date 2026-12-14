@@ -1,0 +1,57 @@
+name: Paper and visualizer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-extra texlive-pictures lmodern
+      - name: Build manuscript
+        run: |
+          mkdir -p build _site
+          latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir=build edge-unfolding.tex
+          cp build/edge-unfolding.pdf _site/
+      - name: Verify examples and build animation
+        run: |
+          python3 certificates/draw_prismatoid.py --check --paper edge-unfolding.pdf --out _site/index.html
+          node certificates/check_motion.mjs _site/index.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paper-and-visualizer
+          path: _site/
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v5
+        if: vars.PUBLISH_PAGES == 'true'
+        with:
+          path: _site/
+
+  deploy:
+    if: vars.PUBLISH_PAGES == 'true' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
