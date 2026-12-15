@@ -1,12 +1,15 @@
 # A guide to the formal proof
 
-Start with [the merged manuscript](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf) and the
-definitions of [edge unfolding](PrismatoidGraphSpec.lean),
+Start with [Abstract.lean](Abstract.lean). Its definitions and three theorem
+statements suffice to assess the main claims of the
+[paper](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf).
+Lean checks the proofs through [AbstractBridge.lean](AbstractBridge.lean).
+Use `import Abstract` for the namespace `Prismatoid.Abstract`.
+
+The guide below describes the underlying theorems in `Prismatoid` and the
+specifications of [edge unfolding](PrismatoidGraphSpec.lean),
 [net](PrismatoidSpec.lean) and [cut tree](PrismatoidCutSpec.lean).
-These three modules depend only on Mathlib and each other.
-All theorem names below are in `Prismatoid`. For a quick statement
-check, read the definitions and the last theorem in the
-[two-plane module](PrismatoidTwoPlanes.lean).
+For instance, the static theorem in [PrismatoidTwoPlanes.lean](PrismatoidTwoPlanes.lean) is
 
 ~~~lean
 theorem two_planes {K : Set Spec.Space} (hp : Spec.OnTwoPlanes K) :
@@ -86,10 +89,12 @@ are part of the proof.
 
 ## Rechecking
 
-Use Lean and Mathlib **4.35.0**. From a project with that Mathlib
-built, run the following with the appropriate absolute paths.
+Use Lean and Mathlib **4.35.0**. From a project with that Mathlib built,
+run the first command for the abstract and all its dependencies, or the
+second for the static theorem alone.
 
 ~~~sh
+lake env python /path/to/certificates/check_prismatoid_lean.py --bloom
 lake env python /path/to/certificates/check_prismatoid_lean.py --single
 ~~~
 
@@ -128,11 +133,10 @@ fan motions and swings of the outer petals.
 swing and completes the forward fan. The proof uses exact hinge
 identification from the flat net to control contacts at flat endpoints.
 
-To check the motion proof or replay its public theorems with all six checkers, run the corresponding
-command below.
+To replay the six static results, three motion results and three abstract
+theorems with all six checkers, run
 
 ~~~sh
-lake env python /path/to/certificates/check_prismatoid_lean.py --bloom
 lake env python /path/to/certificates/check_prismatoid_lean.py --bloom --kernels
 ~~~
 

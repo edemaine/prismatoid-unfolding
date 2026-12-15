@@ -26,7 +26,8 @@ PUBLIC = ("Prismatoid.edge_unfolding", "Prismatoid.all_prismatoids",
           "Prismatoid.prismatoid_net", "Prismatoid.caterpillar_unfolding",
           "Prismatoid.parallel_planes", "Prismatoid.two_planes")
 BLOOM_PUBLIC = ("Prismatoid.pyramid_blooms", "Prismatoid.parallel_planes_bloom",
-                "Prismatoid.two_planes_bloom")
+                "Prismatoid.two_planes_bloom", "Prismatoid.Abstract.edge_unfolding",
+                "Prismatoid.Abstract.prescribed_base", "Prismatoid.Abstract.all_heights")
 
 
 def combine(sources, goal="PrismatoidTwoPlanes"):
@@ -38,7 +39,7 @@ def combine(sources, goal="PrismatoidTwoPlanes"):
             return
         text = sources[module]
         for dep in re.findall(r"^import (\S+)", text, re.M):
-            if dep.startswith("Prismatoid"):
+            if dep in sources:
                 include(dep)
             elif dep.startswith("Mathlib."):
                 imports.add(dep)
@@ -93,7 +94,7 @@ def check(lean, env, folder, module, source):
     unexpected = {s.strip() for block in blocks for s in block.split(",")} - ALLOWED
     if unexpected:
         raise SystemExit(f"Unexpected axioms {unexpected}\n{result.stdout}")
-    for name in PUBLIC:
+    for name in PUBLIC + BLOOM_PUBLIC:
         if name in names and not re.search(rf"'{re.escape(name)}' (?:depends|does not depend)", result.stdout):
             raise SystemExit(f"Missing axiom report for {name}")
     print(f"{module} passed ({len(names)} theorems)", flush=True)
@@ -143,17 +144,18 @@ def main():
                         help="replay the public proofs with six checkers (implies --single)")
     args = parser.parse_args()
     sources = {p.stem: p.read_text(encoding="utf-8")
-               for p in sorted(Path(__file__).resolve().parent.glob("Prismatoid*.lean"))}
+               for p in sorted(Path(__file__).resolve().parent.glob("*.lean"))
+               if p.stem.startswith("Prismatoid") or p.stem in {"Abstract", "AbstractBridge"}}
     size = len(sources)
     public = PUBLIC + BLOOM_PUBLIC if args.bloom else PUBLIC
     if args.single or args.kernels or args.bloom:
-        goal = "PrismatoidBloomAbstract" if args.bloom else "PrismatoidTwoPlanes"
+        goal = "Abstract" if args.bloom else "PrismatoidTwoPlanes"
         combined, size = combine(sources, goal)
         if not set(public) <= set(declarations(combined)):
             raise ValueError("Missing public theorem in the combined proof")
         sources = {"PetalProof": combined}
     order = TopologicalSorter({
-        m: re.findall(r"^import (Prismatoid\w+)", text, re.MULTILINE)
+        m: [dep for dep in re.findall(r"^import (\S+)", text, re.MULTILINE) if dep in sources]
         for m, text in sources.items()}).static_order()
     prefix = subprocess.check_output(["lean", "--print-prefix"], encoding="utf-8").strip()
     lean = Path(prefix) / "bin" / ("lean.exe" if os.name == "nt" else "lean")
