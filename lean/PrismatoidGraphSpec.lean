@@ -66,10 +66,10 @@ def EdgeUnfolding.NoExtraContacts {K : Set Space} (D : EdgeUnfolding K) : Prop :
       Relation.EqvGen (fun a b : Faces K => D.hinges.Adj a b ∧ p ∈ a.val ∩ b.val) i j
 
 /-- The same face placements give a closed disk folding back onto
-the entire boundary. -/
+the entire boundary, with one rigid polygon per facet. -/
 def EdgeUnfolding.Folds {K : Set Space} (D : EdgeUnfolding K) : Prop :=
   ∃ (U : Set Plane) (f : U → Space), IsNetOf (frontier K) U f ∧
-    U = ⋃ i, D.place i '' i.val ∧
+    WholeFacets K U f ∧ U = ⋃ i, D.place i '' i.val ∧
     ∀ i, ∀ x ∈ i.val, ∃ hx : D.place i x ∈ U, f ⟨D.place i x,hx⟩ = x
 
 theorem IsPrismatoid.swap {K B A : Set Space} (hp : IsPrismatoid K B A) :

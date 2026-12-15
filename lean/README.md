@@ -1,21 +1,31 @@
 # A guide to the formal proof
 
-Start with [Abstract.lean](Abstract.lean). Its definitions and four theorem
+Start with [Abstract.lean](Abstract.lean). Its definitions and five theorem
 statements suffice to assess the main claims of the
 [paper](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf).
 Lean checks the proofs through [AbstractBridge.lean](AbstractBridge.lean).
 Use `import Abstract` for the namespace `Prismatoid.Abstract`.
 
-All four statements take a prismatoid `𝓟 : Prismatoid`. Its base `𝓟.B` and
+All five statements take a prismatoid `𝓟 : Prismatoid`. Its base `𝓟.B` and
 lid `𝓟.A` lie at heights zero and `𝓟.h`. Their convex hull `𝓟.body` is a
 polyhedron, denoted by `P : Set Space` in the general definitions.
-`all_heights` gives a single tree of retained hinges on the facets of `𝓟.body`.
+
+* `prismatoids_edge_unfold` gives a planar disk and a fold mapping one
+  polygon rigidly onto each facet.
+* `prismatoids_bloom` also gives a hinge tree and a continuous motion
+  from the solid to the planar net.
+* `prismatoids_bloom_with_prescribed_base` keeps every base edge and
+  exactly one lid edge intact when both polygons have positive area.
+* `prismatoids_admit_same_cutting_at_all_heights` gives a single tree of
+  retained hinges that works at every positive height.
+* `prismatoids_admit_caterpillar_cuts_at_all_heights` gives the cut edges
+  as a spanning caterpillar with the prescribed base when both polygons
+  have positive area.
+
 At height `h`, each facet is identified by scaling its vertical coordinates
 by `h / 𝓟.h`. [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
 point and segment caps too. For two segments, the same three endpoints
 form the base of a triangular pyramid at every height.
-With two positive-area polygons, `caterpillar_all_heights` also gives
-the cut edges explicitly as a spanning caterpillar with the prescribed base.
 
 The bridge proves in `vertex_iff` that, up to a rigid motion, the solid
 hulls are exactly the polytopes in the vertex formulation below. For polygonal caps,
@@ -149,7 +159,7 @@ fan motions and swings of the outer petals.
 swing and completes the forward fan. The proof uses exact hinge
 identification from the flat net to control contacts at flat endpoints.
 
-To replay the six static results, three motion results and four abstract
+To replay the six static results, three motion results and five abstract
 theorems with all six checkers, run
 
 ~~~sh

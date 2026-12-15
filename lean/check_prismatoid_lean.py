@@ -26,9 +26,12 @@ PUBLIC = ("Prismatoid.edge_unfolding", "Prismatoid.all_prismatoids",
           "Prismatoid.prismatoid_net", "Prismatoid.caterpillar_unfolding",
           "Prismatoid.parallel_planes", "Prismatoid.two_planes")
 BLOOM_PUBLIC = ("Prismatoid.pyramid_blooms", "Prismatoid.parallel_planes_bloom",
-                "Prismatoid.two_planes_bloom", "Prismatoid.Abstract.edge_unfolding",
-                "Prismatoid.Abstract.prescribed_base", "Prismatoid.Abstract.all_heights",
-                "Prismatoid.Abstract.caterpillar_all_heights")
+                "Prismatoid.two_planes_bloom",
+                "Prismatoid.Abstract.prismatoids_edge_unfold",
+                "Prismatoid.Abstract.prismatoids_bloom",
+                "Prismatoid.Abstract.prismatoids_bloom_with_prescribed_base",
+                "Prismatoid.Abstract.prismatoids_admit_same_cutting_at_all_heights",
+                "Prismatoid.Abstract.prismatoids_admit_caterpillar_cuts_at_all_heights")
 
 
 def combine(sources, goal="PrismatoidTwoPlanes"):
