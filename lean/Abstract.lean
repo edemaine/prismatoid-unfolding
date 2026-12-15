@@ -39,20 +39,21 @@ structure Prismatoid where
   a : Finset Plane
   h : ℝ
 
-/-- The base B of a prismatoid is the polygon spanned by b at height 0.
-`(P.b : Set Plane)` views the finite set as a set of planar points.
+/-- The base `P.B` of a prismatoid P is the polygon spanned by the finite
+planar point set `P.b` and lifted to height 0.
 `convexHull ℝ` takes the convex hull over the reals, and `f '' S` is
-the image of S under f. Write `P.B` for `Prismatoid.B P`. -/
+the image of S under f. -/
 def Prismatoid.B (P : Prismatoid) : Set Space :=
-  lift 0 '' convexHull ℝ (P.b : Set Plane)
+  lift 0 '' convexHull ℝ P.b
 
-/-- The lid A of a prismatoid is the polygon spanned by a at height h. -/
+/-- The lid `P.A` of a prismatoid P is the polygon spanned by the finite
+planar point set `P.a` and lifted to height `P.h`. -/
 def Prismatoid.A (P : Prismatoid) : Set Space :=
-  lift P.h '' convexHull ℝ (P.a : Set Plane)
+  lift P.h '' convexHull ℝ P.a
 
-/-- The convex hull of B and A can be formed directly from their generators. -/
+/-- The body of a prismatoid is the convex hull of its base and lid. -/
 def Prismatoid.body (P : Prismatoid) : Set Space :=
-  convexHull ℝ (lift 0 '' (P.b : Set Plane) ∪ lift P.h '' (P.a : Set Plane))
+  convexHull ℝ (P.B ∪ P.A)
 
 /-- A prismatoid has positive volume exactly when its convex body has
 nonempty interior in 3D space. `S.Nonempty` means that S contains a point. -/

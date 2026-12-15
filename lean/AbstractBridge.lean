@@ -104,8 +104,9 @@ theorem vertex_iff {K : Set Spec.Space} :
 
 theorem general {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
     (hh : 0 < h := by assumption)
-    (hi : (interior (prism b a h)).Nonempty := by assumption) :
-    ∃ (T : SimpleGraph (Faces (g '' prism b a h))), ∃ p, flat T p ∧ motion T p := by
+    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
+    ∃ (T : SimpleGraph (Faces (g '' convexHull ℝ (cap b 0 ∪ cap a h)))), ∃ p, flat T p ∧ motion T p := by
+  rw [hull_caps] at hi ⊢
   have hp : OnTwoPlanes (g '' prism b a h) := by
     refine vertex_iff.mpr ⟨?_,b,a,h,g,hh,rfl⟩
     change (interior (g.toHomeomorph '' prism b a h)).Nonempty
@@ -160,12 +161,13 @@ theorem prescribed {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ]
     (hh : 0 < h := by assumption) :
     let B := g '' cap b 0
     let A := g '' cap a h
-    let K := g '' prism b a h
+    let K := g '' convexHull ℝ (cap b 0 ∪ cap a h)
     ∃ (T : SimpleGraph (Faces K)), ∃ p, flat T p ∧ motion T p ∧
       ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
         (∀ i, T.Adj b i ↔ affineDimension (B ∩ i.val) = 1) ∧
         (∃! i, T.Adj i a) ∧
         ∃ i, T.Adj i a ∧ (T.Adj b i ∨ ∃ j, T.Adj b j ∧ T.Adj j i) := by
+  rw [hull_caps]
   obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned g hb ha hh)
   exact ⟨D.hinges,D.place,flatten D f c,m,t⟩
 
@@ -186,11 +188,14 @@ theorem pieces {K : Set Spec.Space} {U : Set Spec.Plane} {f : U → Spec.Space}
 
 theorem all_heights {b a : Finset Plane} {t : ℝ}
     (ht : 0 < t := by assumption)
-    (hi : (interior (prism b a t)).Nonempty := by assumption) :
-    ∃ T : SimpleGraph (Faces (prism b a t)), T.IsTree ∧ ∀ h : ℝ, 0 < h →
-      ∃ e : Faces (prism b a t) ≃ Faces (prism b a h),
+    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a t))).Nonempty := by assumption) :
+    let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)
+    ∃ T : SimpleGraph (Faces (K t)), T.IsTree ∧ ∀ h : ℝ, 0 < h →
+      ∃ e : Faces (K t) ≃ Faces (K h),
         (∀ i, (e i).val = stretch (h/t) '' i.val) ∧
         ∃ p, flat (T.comap e.symm) p := by
+  rw [hull_caps] at hi
+  rw [funext (hull_caps b a)]
   obtain ⟨⟨R,works⟩,ins⟩ := Height.horizontal ht hi
   obtain ⟨D,_,_,adj⟩ := works t ht
   refine ⟨D.hinges,D.tree,fun h hh => ?_⟩
@@ -229,7 +234,7 @@ theorem caterpillar_all_heights {b a : Finset Spec.Plane} {t : ℝ} (ht : 0 < t 
     ∃ C : Set (Set Spec.Space), C.Finite ∧ ∀ h : ℝ, 0 < h →
       let B := Spec.cap b 0
       let A := Spec.cap a h
-      let K := Spec.prism b a h
+      let K := convexHull ℝ (B ∪ A)
       let D := (fun E => Spec.stretch (h / t) '' E) '' C
       (Disjoint B A ∧ K.extremePoints ℝ = B.extremePoints ℝ ∪ A.extremePoints ℝ ∧
         ∃ n : ℕ, ∃ path : Fin (n+1) → Spec.Space, Function.Injective path ∧
@@ -244,6 +249,7 @@ theorem caterpillar_all_heights {b a : Finset Spec.Plane} {t : ℝ} (ht : 0 < t 
           ∀ z ∈ openSegment ℝ p q, ∃ x y : U, x ≠ y ∧ x.val ∈ frontier U ∧
             y.val ∈ frontier U ∧ f x = z ∧ f y = z) ∧
         (∀ E ∈ D, ¬ E ⊆ B) ∧ (∃! E, Spec.Edge K E ∧ E ⊆ A ∧ E ∉ D) := by
+  simp only [hull_caps]
   obtain ⟨C,hC,works⟩ := caterpillar_unfolding b a hb ha
   refine ⟨(fun E => Spec.stretch t '' E) '' C,hC.image _,fun h hh => ?_⟩
   simp only [rescale C ht h]
