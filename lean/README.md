@@ -17,8 +17,7 @@ With two positive-area polygons, `caterpillar_all_heights` also gives
 the cut edges explicitly as a spanning caterpillar with the prescribed base.
 
 The bridge proves in `vertex_iff` that, up to a rigid motion, the solid
-hulls are exactly the
-polytopes in the vertex formulation below. For polygonal caps,
+hulls are exactly the polytopes in the vertex formulation below. For polygonal caps,
 `Geometry.frame` and `AbstractBridge.positioned` translate in both
 directions while preserving which cap is the base.
 
@@ -110,8 +109,8 @@ run the first command for the abstract and all its dependencies, or the
 second for the static theorem alone.
 
 ~~~sh
-lake env python /path/to/certificates/check_prismatoid_lean.py --bloom
-lake env python /path/to/certificates/check_prismatoid_lean.py --single
+lake env python /path/to/lean/check_prismatoid_lean.py --bloom
+lake env python /path/to/lean/check_prismatoid_lean.py --single
 ~~~
 
 The [checker](check_prismatoid_lean.py) checks the axioms of every theorem
@@ -153,7 +152,7 @@ To replay the six static results, three motion results and four abstract
 theorems with all six checkers, run
 
 ~~~sh
-lake env python /path/to/certificates/check_prismatoid_lean.py --bloom --kernels
+lake env python /path/to/lean/check_prismatoid_lean.py --bloom --kernels
 ~~~
 
 ## Reading the construction
@@ -197,10 +196,10 @@ with `Prismatoid` and end with the names in the table.
 
 ## Scope
 
-The existence result covers the full vertex formulation. The public
-all-height and prescribed-base statements use two polygonal caps.
-The linear time bound is proved on paper for cyclic corner lists in
-the real arithmetic model. The [motion proof](../blooming.tex),
-Python selector and checks at specific heights are separate from the
-formal proof. The modules Partition, Stopping and Strip support
-alternative arguments. The main proof does not import them.
+The edge unfolding, blooming and all-height results cover every solid
+prismatoid. The prescribed-base and caterpillar conclusions assume two
+polygonal caps of positive area. The [paper](../edge-unfolding.tex)
+gives the linear-time bound and the explicit opening schedule.
+The [Python tools](../python/) implement the selector and check examples.
+The modules Partition, Stopping and Strip support alternative arguments
+and are outside the main proof.

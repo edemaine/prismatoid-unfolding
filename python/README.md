@@ -1,48 +1,18 @@
-# Prismatoid unfolding certificates and hinge selection
+# Python hinge selection and exact checks
 
-## One tree for every positive height
+Run these commands from this directory with Python 3. The selectors
+and exact checks use the standard library. The optional viewer test
+also uses Node.js.
 
-Start with the [merged manuscript](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
-([TeX](../edge-unfolding.tex)). Choose either cap. The tree keeps all
-edges of that cap and one edge of the other. It joins the caps through a
-trapezoid or two adjacent triangles. Section 2 gives the construction.
-Appendix A illustrates why three simpler choices can fail.
+The [paper](../edge-unfolding.tex) gives the construction in Section 2
+and the opening schedule in Section 3. For the general proofs, see
+the [Lean guide](../lean/). See also the [Mathematica notebook](../mathematica/).
 
-The [Lean proof](PrismatoidBloomAbstract.lean) verifies the
-edge unfolding and a continuous rigid opening for every convex
-prismatoid, including point and segment sections. It also verifies
-the all-height choice of cuts for polygonal caps. The
-[verification guide](FORMAL.md) links the precise statements and proofs.
-
-Section 3 proves the height-independent order in which the hinges open.
-The [interactive examples](https://edemaine.github.io/prismatoid-unfolding/) show the motion
-and physical cuts.
-
-The shorter [petal proof](../petal-unfolding.tex)
-([TeX](../petal-unfolding.tex)) lets the algorithm choose the base,
-which avoids the positive hinge turn. The [strip proof](../prismatoid-unfolding.tex)
-([TeX](../prismatoid-unfolding.tex)) uses longer bridges and proves a
-stopping rule. All three proofs are standalone drafts. Each construction
-depends only on the footprints.
-
-The separate [acute-face counterexamples](../acute-petals.tex)
-([TeX](../acute-petals.tex)) address the stronger conjecture that
-**every** petal choice works for a convex base and nonobtuse triangular
-remaining faces. Even cyclic quadrilaterals admit overlaps.
-
-[Section 4](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4)
-gives a counterexample to the published numerical bound for every
-petal choice and proves a replacement sufficient for an embedded
-net and continuous opening.
-
-See also the [Mathematica package and notebook](../mathematica/).
-
-### Selecting the hinges
+## Selecting the hinges
 
 Run the [selector](unfold_prismatoid.py) from this directory with
 `python unfold_prismatoid.py input.json` or pipe the JSON to standard
-input. The Python programs here use the standard library. For Figure 1
-of the petal proof use
+input. For Figure 1 of the [shorter petal proof](../petal-unfolding.tex) use
 
 ~~~json
 {"bottom":[[2,0],[3,0],[12,6],[2,11]],
@@ -99,7 +69,7 @@ For the longer bridge construction on two polygons pass `--strip`. For example,
 
 gives the strip `B2–B3–A1–A2` with `B–B2` and `A–A1` retained.
 
-### Unordered spatial vertices
+## Unordered spatial vertices
 
 For vertices already in three-space, use
 [unfold_vertices.py](unfold_vertices.py). For example, run
@@ -131,7 +101,7 @@ a separate enumeration of cross products of vertex chords. It checks
 (7,429 face pairs), plus 116 choices on rotated and sheared versions
 of the gallery examples (3,940 face pairs).
 
-### Opening the net
+## Opening the net
 
 Use `python unfold_prismatoid.py input.json --base B --cuts --order`.
 The `opening` list specifies a sequence of rigid rotations. At each step
@@ -144,34 +114,10 @@ brings the entire flat petal to the plane of the base. The rolls move
 the remaining folded faces together. The lid swings down as a leaf.
 The order applies to petal trees only.
 
-Open the [interactive examples](https://edemaine.github.io/prismatoid-unfolding/), choose the
-base, and press **Play** in **3D unfolding** or move a single hinge
-with the slider. Drag to rotate the view. The third example has both
-fans of a trapezoid below the base plane after the first two steps.
-In **Flat net**, click a cut to see its two copies.
+See the [visualizer guide](../web/) to animate the opening or build
+a self-contained HTML file from your own input.
 
-**Draw your own** opens a grid with integer coordinates from 0 to 32.
-Place at least three noncollinear points for B, then select A and repeat.
-Drag points to move them or click to delete. The [JavaScript selector](custom_prismatoid.js)
-uses the two convex hulls and recomputes the cuts and opening order
-on each edit. Changing height preserves the cuts. During a drag the
-animation pauses at the same fraction of its duration, even when the
-number of hinges changes. The viewer test compares both base choices
-against the Python selector on a reproducible sample of point sets.
-
-To build a viewer for other inputs run
-
-~~~sh
-python draw_prismatoid.py --out example.html input.json
-~~~
-
-Pass any number of files in the same corner format, or omit the input
-files to rebuild the gallery. The output path must be new. Add `--check`
-to verify each starting example's final net at its initial height.
-The selector uses exact arithmetic. Drawing and motion playback use
-floating point.
-
-### Starting with a particular petal tree
+## Starting with a particular petal tree
 
 For a given tree on two polygonal caps run
 `python open_petal.py input.json` with a base label, a positive height or
@@ -216,7 +162,7 @@ position. It includes long inward fans and exact tangencies. These
 checks concern passage through the plane. They do not assume that a
 crossing is a collision.
 
-### Exact checks
+## Exact checks
 
 For the first example, run
 `python unfold_prismatoid.py input.json --height 2 --height 10`.
@@ -280,7 +226,7 @@ the final nets against independent exact developments rounded for the
 comparison. The intermediate contact tests use a tolerance. The paper
 proofs cover all positive heights and the whole motion.
 
-### Acute faces and a bad choice of hinges
+## Acute faces and a bad choice of hinges
 
 Run [the acute-face verifier](verify_acute_petals.py) with
 `python verify_acute_petals.py`. It checks the supports, the strict
@@ -302,7 +248,7 @@ The selector retains `B1–A0`. Replacing it by `B2–A0` puts the point
 \((13,11)\) strictly inside both the lid and `A0` when the development
 starts from the input placement of the base.
 
-### A height above the published threshold
+## A height above the published threshold
 
 Run [the height verifier](verify_tall_petals.py) with
 `python verify_tall_petals.py`. It checks support, strict nesting
@@ -325,7 +271,7 @@ displayed tree is the only overlap at 400. All 18 choices with the
 bottom fixed work at 537 and 648, including the displayed tree. To produce
 a good tree for the same solid at 400, give the selector the two
 footprints and pass `--base B --height 400 --cuts --order`.
-The [interactive close-up](height-example.html) shows the
+The [interactive close-up](../web/height-example.html) shows the
 change in signed distance at the critical height. The verifier checks
 opposite signs at 420.0415924923 and 420.0415924924 with exact arithmetic.
 [Appendix E](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.E) proves uniqueness
@@ -338,28 +284,6 @@ overlaps with \(h\Delta/D_A>0.998\), three with strictly nested triangles
 and no trapezoids. The same trees pass all 147 face-pair tests above
 the second sufficient bound. The general bounds and their sharpness
 are paper proofs, separate from these finite checks.
-
-### Formal verification
-
-With Lean and Mathlib 4.35.0, run
-`lake env python /path/to/certificates/check_prismatoid_lean.py --bloom`
-from a project where Mathlib is built. The statement and definitions
-are in [GraphSpec](PrismatoidGraphSpec.lean), [Spec](PrismatoidSpec.lean)
-and [CutSpec](PrismatoidCutSpec.lean). The last theorem in
-[TwoPlanes](PrismatoidTwoPlanes.lean) uses the vertex definition.
-[Parallel](PrismatoidParallel.lean) gives the prescribed-base theorem
-in arbitrary spatial coordinates. Both use a tree on the supporting faces
-and exclude unintended boundary contacts.
-[Abstract](PrismatoidAbstract.lean) gives the all-height theorems.
-[Theorem](PrismatoidTheorem.lean) gives the dual tree and the
-homeomorphism from the cut surface to the developed disk.
-[BloomAbstract](PrismatoidBloomAbstract.lean) verifies
-the motion and the absence of new contacts.
-
-The [guide](FORMAL.md) includes commands to check all theorem
-dependencies, check the motion, or replay the exported
-proofs in multiple kernels. The selector and the running-time argument
-are separate from the Lean proof.
 
 ## When a quarter-turn leaves an overlapping upper fan
 

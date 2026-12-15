@@ -4,7 +4,7 @@ Open [Prismatoid.nb](Prismatoid.nb) for a self-contained notebook
 with the paper's worked examples and saved diagrams. Choose **Evaluation >
 Evaluate Notebook** in a fresh kernel. The closed setup group contains the
 package and example helpers. The overlap tests use 30-digit arithmetic.
-The [Python certificates](../certificates/) provide the exact checks.
+The [Python verifiers](../python/) provide the exact checks.
 
 To use the package separately, load [Prismatoid.wl](Prismatoid.wl) from
 the project root. This example reproduces the two nets in Figure 1.

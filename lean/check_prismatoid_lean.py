@@ -161,6 +161,11 @@ def main():
     prefix = subprocess.check_output(["lean", "--print-prefix"], encoding="utf-8").strip()
     lean = Path(prefix) / "bin" / ("lean.exe" if os.name == "nt" else "lean")
     paths = [os.path.abspath(p) for p in os.environ.get("LEAN_PATH", "").split(os.pathsep) if p]
+    # On case-insensitive filesystems the repository's lean/ can shadow
+    # the toolchain's Lean modules. Local modules are built in tmp below.
+    root = Path(__file__).resolve().parent.parent
+    if (root / "Lean").is_dir():
+        paths = [p for p in paths if Path(p).resolve() != root]
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([tmp, *paths]))
         count = sum(check(lean, env, Path(tmp), name, sources[name]) for name in order)

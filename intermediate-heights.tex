@@ -40,7 +40,7 @@ exterior turn of either polygon, in radians. A band unfolding exists if
 
 In particular the sufficient height tends to zero with $M$ if the
 exterior turns are bounded below, even for caps of fixed positive
-diameter. The \href{tall-petals.pdf}{corrected height bound
+diameter. The \href{edge-unfolding.pdf}{corrected height bound
 for every petal unfolding} uses a cap perimeter and
 the diameter of $A\cup B$. Either bound can be used.
 
@@ -688,7 +688,7 @@ same strictness property. Strict embeddings of finite triangulated
 disks persist under small perturbations of nondegenerate triangles,
 so compactness gives stability under footprint perturbations for all
 heights in $[0,H]$, for each fixed $H$. The
-\href{tall-petals.pdf}{threshold for every petal choice}
+\href{edge-unfolding.pdf}{threshold for every petal choice}
 is uniformly bounded near each such pair. Taking $H$ above that bound
 gives an open family of arbitrary independent perturbations of the
 two regular polygons for which every positive height admits a net.
@@ -811,11 +811,10 @@ projected hinges. When a separating orientation vanishes there, its
 strict sign for $t>0$ can be certified by its interval derivative.
 Strict hull support tests verify that the specified faces are the true
 facets throughout each coordinate box. The tail bound in each case is
-\href{tall-petals.pdf}{\emph{The height needed for every petal
-unfolding}, Theorem~1}. The code checks
+\href{edge-unfolding.pdf}{\emph{Edge Unfolding of Convex Prismatoids}, Section~4}. The code checks
 its footprint parameters with the same outward rounding.
 
-Run the two verifiers in the \texttt{certificates} directory with the
+Run the two verifiers in the \texttt{python} directory with the
 Python standard library.
 \begin{verbatim}
 python verify_decagon.py
@@ -828,7 +827,7 @@ At 100 and 180 fractional bits the two proofs use
 Theorem~\ref{t:bound} and the companion note
 \href{thin-prismatoids.pdf}{\emph{Edge unfoldings of thin prismatoids}}
 leave a possible intermediate interval for nonnested footprints.
-The later \href{prescribed-base.pdf}{prescribed-base construction}
+The later \href{edge-unfolding.pdf}{prescribed-base construction}
 covers this interval. \href{https://doi.org/10.1016/j.comgeo.2023.102033}{Radons}
 settles the nested case at all heights. The hexagon
 example rules out a proof that keeps the whole band intact at every

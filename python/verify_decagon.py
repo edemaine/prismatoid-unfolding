@@ -4,7 +4,7 @@ Run with Python 3.8 or later: python verify_decagon.py (standard library only).
 The 40 planar coordinates may each vary independently by up to 2**-14.
 The height parameter is t=h*h. For t in [0,128**2] the script checks
 all face pairs by separating axes. For larger h it checks the hypotheses
-of the replacement bound in tall-petals.tex. No samples or
+of the replacement bound in Section 4 of edge-unfolding.tex. No samples or
 floating-point signs are used to certify a separation.
 """
 

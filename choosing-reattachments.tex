@@ -110,7 +110,7 @@ Trying them exhausts all dual trees. The budget then measures changes
 outside each chosen bridge.
 
 \paragraph{Implementation and example.}
-The Python program \texttt{certificates/choose\_reattachments.py}
+The Python program \texttt{python/choose\_reattachments.py}
 accepts rational footprints and rational $h^2>0$. It constructs
 the true faces, keeping shared-normal trapezoids intact.
 For a child hinge $ab$, let $u=b-a,v=c-a$ be the horizontal
@@ -564,7 +564,7 @@ But making both choices causes a positive-area overlap. With
 $B$ developed by $(x,y)\mapsto(x,-y)$, the point $(105,-16)$
 is strictly inside both added triangles. All six signed edge
 determinants exceed $58$. The script
-\texttt{certificates/verify\_reattachment\_choices.py} checks these
+\texttt{python/verify\_reattachment\_choices.py} checks these
 inequalities exactly. Keeping the four other faces on their own
 caps succeeds for the very same bridge.
 
@@ -869,6 +869,6 @@ can reach it on the cap side. All other flat locations have the
 same separations as before. This supplies the same all-height
 conclusion with the designated two-triangle bridge.
 
-\texttt{certificates/verify\_refined\_bridge.py} checks the flat face pairs, endpoint sectors, and signed determinants used in these two constructions.
+\texttt{python/verify\_refined\_bridge.py} checks the flat face pairs, endpoint sectors, and signed determinants used in these two constructions.
 
 \end{document}

@@ -2,7 +2,7 @@
 
 The checks are combinatorial and use exact arithmetic. The optional --viewer
 test also samples the actual JavaScript rotations and checks the flat endpoint
-against a separate exact development. The continuous argument is in blooming.tex.
+against a separate exact development. The continuous argument is in Section 3 of edge-unfolding.tex.
 """
 
 import argparse
@@ -107,7 +107,7 @@ def check_schedule(d, tree):
 
 
 def below_table():
-    """The two exact signed distances in the example on page 1 of blooming.tex."""
+    """The two exact signed distances in the example in Section 3 of edge-unfolding.tex."""
     name, b, a, h = next(case for case in examples() if case[0].startswith("Both fans"))
     d = Directions(b, a)
     t = choose_prescribed(d)

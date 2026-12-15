@@ -79,8 +79,9 @@ def record(name, bottom, top, height, squared=None, check=False):
 
 def page(cases, paper=None):
     from html import escape
-    template = Path(__file__).with_name("prismatoid_view.html").read_text(encoding="utf-8")
-    selector = Path(__file__).with_name("custom_prismatoid.js").read_text(encoding="utf-8")
+    web = Path(__file__).resolve().parents[1] / "web"
+    template = (web / "prismatoid_view.html").read_text(encoding="utf-8")
+    selector = (web / "custom_prismatoid.js").read_text(encoding="utf-8")
     template = template.replace("/*CUSTOM*/", selector)
     if paper:
         template = template.replace("<!--PAPER-->", f'<a href="{escape(paper)}">Read the paper (PDF)</a>')

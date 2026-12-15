@@ -717,7 +717,7 @@ footprints. In each of the nine one-rib cuts the top cap overlaps a
 lateral face at each of its six possible hinges. A different net
 retains every cap edge and just one rib, $b_2a_2$.
 
-The companion program \texttt{certificates/verify\_disjoint\_band.py}
+The companion program \texttt{python/verify\_disjoint\_band.py}
 checks this using outward-rounded dyadic interval arithmetic. It
 verifies the hull incidences, then certifies strict overlap in each of
 the $54$ seam/top-hinge placements by the separating-axis test. A
@@ -762,7 +762,7 @@ works throughout $0.019\le h\le0.021$. Here the indexed faces are
 lateral triangles named by their cap and its edge normal. Reattach
 $B_{174^\circ}$ to $B_{180^\circ}$ along their shared rib and retain
 each remaining lateral face on its own cap. The standard-library
-verifier \texttt{certificates/verify\_long\_bridge.py} encloses the
+verifier \texttt{python/verify\_long\_bridge.py} encloses the
 trigonometric vertices using rational Taylor bounds and certifies
 all $190$ face pairs over the height interval. With \texttt{--bands}
 it also checks the $1{,}458$ one-rib seam and cap-hinge choices at

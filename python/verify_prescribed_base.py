@@ -28,7 +28,7 @@ EXTRA = [
 
 
 # (variation, base, lid, struck face, strict interior point).
-# The wrong direction and the two changes of split in prescribed-base.tex.
+# The wrong direction and the two changes of split in edge-unfolding.tex.
 OBSTRUCTIONS = (
     ("direction", ((3, 6), (14, 16), (10, 16)), ((1, 4), (15, 17), (5, 10)),
      "A1", (4, Fraction(77, 4))),

@@ -875,7 +875,7 @@ For the other test, put $A$ in its original planar position and
 develop the bridge in reverse. The tip of $F$ on its cap hinge is
 $(-13.0711,0)$ to four decimal places. Its four determinants against
 the developed $B$ exceed $2$. The values quoted are illustrative;
-\texttt{certificates/verify\_bridge\_cuts.py} verifies all strict
+\texttt{python/verify\_bridge\_cuts.py} verifies all strict
 signs with outward-rounded intervals. Its box allows every input
 coordinate and the height to vary independently by $\pm2^{-19}$.
 
@@ -896,7 +896,7 @@ remains on $D$. The interval verifier checks all 45 face pairs using
 through $h=1024$. At the zero limit it uses exact reflection identities
 and interval derivatives in $h^2$.
 For $h\ge1024$ the latter petal tree works by the
-\href{tall-petals.pdf}{corrected height bound, Theorem~1}.
+\href{edge-unfolding.pdf}{corrected height bound, Section~4}.
 The certificate bounds the top perimeter by 34, the combined
 footprint diameter by 17, and the least exterior turn of $B$
 below by $1/5$ radian, giving a threshold below $680$.

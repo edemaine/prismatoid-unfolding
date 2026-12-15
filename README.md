@@ -9,10 +9,10 @@
 > *Note: The paper is currently under active development.*
 
 **Every convex three-dimensional polytope whose vertices lie in two
-parallel planes has an edge unfolding.** When both parallel sections
-(caps) are polygons, either cap can be prescribed as the base $B$, and a
-single choice of cuts produces a nonoverlapping petal unfolding for
-every positive distance (height) between the two planes.
+parallel planes has an edge unfolding.** One hinge tree works for every
+positive distance between the planes, including when a cap is a point
+or segment. When both caps are polygons, either can be prescribed as
+the base $B$ of a petal unfolding.
 
 The paper proves this all-height prescribed-base edge-unfolding theorem
 with a linear-time construction, shows that every resulting net blooms
@@ -26,16 +26,18 @@ constructions are checked in exact arithmetic.
 
 | Question | Where to look |
 | --- | --- |
-| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=theorem.1), [Lean overview](certificates/Abstract.lean), [formal proof guide](certificates/FORMAL.md) |
-| Which edges are cut? | [Choosing the hinges](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.1), [hinge selector](certificates/unfold_prismatoid.py) (`--cuts`) |
-| What if I only know the 3D vertices? | [Appendix B](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.B), [spatial selector](certificates/unfold_vertices.py), [input format](certificates/README.md#unordered-spatial-vertices) |
+| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=theorem.1), [Lean overview](lean/Abstract.lean), [formal proof guide](lean/README.md) |
+| Which edges are cut? | [Choosing the hinges](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.1), [hinge selector](python/unfold_prismatoid.py) (`--cuts`) |
+| What if I only know the 3D vertices? | [Appendix B](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.B), [spatial selector](python/unfold_vertices.py), [input format](python/README.md#unordered-spatial-vertices) |
 | Why do distinct petals clear one another? | [Comparison arcs and petal separation](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.4) |
 | Why does the lid clear every petal? | [Supporting lines for the lid](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.5) (including unmarked triangles and the exceptional hinge triangle) |
 | Why must the bridge direction and split be chosen carefully? | [Three certified failures and corrections](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.A) |
-| Can the same net be opened continuously? | [Continuous blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.3), [opening schedule and checks](certificates/README.md#opening-the-net) |
-| What if I start with a different embedded petal net? | [Sufficient conditions for blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C), [test a supplied net](certificates/README.md#starting-with-a-particular-petal-tree) |
-| Does every petal choice work for tall prismatoids? | [Counterexample and corrected height bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4), [exact witness](certificates/verify_tall_petals.py) |
-| How can I check the formal Lean proof? | [Abstract statements](certificates/Abstract.lean), [blooming module](certificates/PrismatoidBloomAbstract.lean), [verification instructions](certificates/FORMAL.md#continuous-opening) (Lean & Mathlib 4.35.0) |
+| Can the same net be opened continuously? | [Continuous blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.3), [opening schedule and checks](python/README.md#opening-the-net) |
+| What if I start with a different embedded petal net? | [Sufficient conditions for blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C), [test a supplied net](python/README.md#starting-with-a-particular-petal-tree) |
+| Does every petal choice work for tall prismatoids? | [Counterexample and corrected height bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4), [exact witness](python/verify_tall_petals.py) |
+| How can I check the formal Lean proof? | [Abstract statements](lean/Abstract.lean), [blooming module](lean/PrismatoidBloomAbstract.lean), [verification instructions](lean/README.md#continuous-opening) (Lean & Mathlib 4.35.0) |
+
+[Lean proofs](lean/) · [Python tools and checks](python/) · [Visualizer source](web/) · [Mathematica](mathematica/)
 
 ## Interactive visualizer
 
@@ -114,33 +116,34 @@ Save the following footprints as `figure.json`:
 From the repository root, run:
 
 ```sh
-python certificates/unfold_prismatoid.py figure.json --base B --cuts --order --height 1/2 --height 4
+python python/unfold_prismatoid.py figure.json --base B --cuts --order --height 1/2 --height 4
 ```
 
 The bridge between caps is `B – B2 – A0 – A`, and `A1` continues the
 initial fan past the lid hinge. All 45 pairs of faces pass the exact
 nonoverlap checks at both heights. See the
-[certificate guide](certificates/README.md) for input conventions and
+[Python guide](python/README.md) for input conventions and
 additional checks. When starting from unordered 3D vertices without the
 parallel planes given, run:
 
 ```sh
-python certificates/unfold_vertices.py input.json --order --check
+python python/unfold_vertices.py input.json --order --check
 ```
 
 ## Formal verification and exact checks
 
-The Lean 4 formalization in `certificates/` (starting from
-[Abstract.lean](certificates/Abstract.lean)) verifies both an embedded
+The Lean 4 formalization in [lean/](lean/) (starting from
+[Abstract.lean](lean/Abstract.lean)) verifies both an embedded
 edge unfolding and a continuous rigid blooming for every convex
 prismatoid, including point and segment caps. It identifies the actual
 supporting facets, builds a planar disk with only prescribed contacts,
-proves that no new contact forms during opening, and certifies an
-all-height caterpillar cut tree for polygonal caps. The written paper
+proves that no new contact forms during opening, and verifies one
+hinge tree for all heights. For polygonal caps it also verifies the
+caterpillar cut tree. The written paper
 proves the explicit one-hinge opening schedule, the linear-time
 rational algorithm, and the corrected height bound. See the
-[formal proof guide](certificates/FORMAL.md) and the
-[certificate guide](certificates/README.md) for replay instructions and
+[formal proof guide](lean/README.md) and the
+[Python guide](python/README.md) for replay instructions and
 the separate exact-arithmetic Python verifiers.
 
 ## Correction to the height bound
@@ -155,7 +158,7 @@ choices with the outer triangle as base. For this choice, the
 [exact overlap transition](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.E)
 occurs at $h_0 \approx 420.04159249$. You can inspect the overlap and
 transition interactively by opening
-[certificates/height-example.html](certificates/height-example.html)
+[web/height-example.html](web/height-example.html)
 locally in a browser.
 
 Writing $D = \operatorname{diam}(A \cup B)$, $P = \operatorname{perimeter}(A)$,

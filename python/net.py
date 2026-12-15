@@ -229,7 +229,7 @@ def check_tall_bound(xy, faces, perimeter_bound, diameter_bound, turn_reciprocal
         a, c = base[n-1], base[(n+1) % len(base)]
         u, v = sub(xy[b], xy[a]), sub(xy[c], xy[b])
         assert (Q(turn_reciprocal)*det(u, v) - dot(u, u).sqrt()*dot(v, v).sqrt()).lo > 0
-    # Theorem 1 of tall-petals.tex. Both tests hold throughout the box.
+    # Section 4 of edge-unfolding.tex. Both tests hold throughout the box.
     # h/D > sqrt(1 + sqrt(3/2)), with positive integer bounds.
     assert 0 < diameter_bound < height_cutoff
     assert 2*(height_cutoff**2-diameter_bound**2)**2 > 3*diameter_bound**4

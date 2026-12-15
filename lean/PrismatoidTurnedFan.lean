@@ -2,7 +2,7 @@ import PrismatoidAssembly
 
 /-!
 A common tilted comparison for the fan carrying the hinge and the
-other nearby fans in prescribed-base.tex. In the coordinates of the
+other nearby fans in edge-unfolding.tex. In the coordinates of the
 travel frame the root tip is (v,0). The lid is reflected by d+r and
 the supporting line is normal to n_d. The proof allows θ-d < 0 at the
 initial fan, whose native prefix is empty. The actual projection is

@@ -2,7 +2,7 @@
 
 Run python open_petal.py [input.json]. Supply two counterclockwise polygons,
 a positive height or squared height, the name of the base and all retained
-face pairs in 'hinges'. See the appendix of blooming.tex for the two tests.
+face pairs in 'hinges'. See Appendix C of edge-unfolding.tex for the two tests.
 Failure of both sufficient conditions leaves the motion undecided.
 """
 

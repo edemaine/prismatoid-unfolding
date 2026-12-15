@@ -62,7 +62,7 @@ def verify():
         completed.verify_range(lo, hi, pairs, small_counts)
 
     # Beyond h=16 keep every B hinge, with D on C as before. Verify
-    # through h=1024 and then apply Theorem 1 of tall-petals.tex.
+    # through h=1024 and then apply Section 4 of edge-unfolding.tex.
     petal = make_net({(0, 2), (0, 4), (0, 6), (0, 8), (1, 5),
                       (3, 4), (4, 5), (6, 7), (8, 9)})
     large_counts = [0, 0]
