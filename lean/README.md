@@ -6,11 +6,12 @@ statements suffice to assess the main claims of the
 Lean checks the proofs through [AbstractBridge.lean](AbstractBridge.lean).
 Use `import Abstract` for the namespace `Prismatoid.Abstract`.
 
-All four statements take a `Prismatoid` P. Its base `P.B` and lid `P.A`
-lie at heights zero and `P.h`, and `P.body` is their convex hull.
-`all_heights` gives a single tree of retained hinges on the facets of P.
+All four statements take a prismatoid `𝓟 : Prismatoid`. Its base `𝓟.B` and
+lid `𝓟.A` lie at heights zero and `𝓟.h`. Their convex hull `𝓟.body` is a
+polyhedron, denoted by `P : Set Space` in the general definitions.
+`all_heights` gives a single tree of retained hinges on the facets of `𝓟.body`.
 At height `h`, each facet is identified by scaling its vertical coordinates
-by `h / P.h`. [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
+by `h / 𝓟.h`. [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
 point and segment caps too. For two segments, the same three endpoints
 form the base of a triangular pyramid at every height.
 With two positive-area polygons, `caterpillar_all_heights` also gives

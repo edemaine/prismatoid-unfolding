@@ -1,4 +1,6 @@
 import PrismatoidHeight
+import Mathlib.Analysis.Convex.KreinMilman
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Transfer to the formal abstract
@@ -14,6 +16,65 @@ namespace Prismatoid.AbstractBridge
 
 open Spec Set
 
+def hullPolygon (Q : Set Plane) : Prop :=
+  (interior Q).Nonempty ∧ ∃ q : Finset Plane, Q = convexHull ℝ q
+
+/-- The tight inequalities distinguish extreme points. If x and y have
+the same tight inequalities, the line from x through y can continue
+a little beyond y without leaving Q, contradicting extremality. -/
+theorem polygon_of_halfplanes {Q : Set Plane} (h : Spec.Polygon Q) : hullPolygon Q := by
+  obtain ⟨hc,hi,n,L,eq⟩ := h
+  have mem (x : Plane) : x ∈ Q ↔ ∀ i, 0 ≤ L i x := Set.ext_iff.mp eq x
+  have cv : Convex ℝ Q := by
+    have e : Q = ⋂ i, (L i) ⁻¹' Ici 0 := by ext x; simp [mem]
+    rw [e]
+    exact convex_iInter fun i => (convex_Ici _).affine_preimage (L i)
+  let tight (x : Plane) := {i | L i x = 0}
+  have inj : InjOn tight (Q.extremePoints ℝ) := by
+    intro x hx y hy he
+    by_contra hn
+    let line : ℝ →ᵃ[ℝ] Plane := AffineMap.lineMap x y
+    have near : ∀ᶠ t in nhds (1 : ℝ), line t ∈ Q := by
+      simp only [mem,Filter.eventually_all]
+      intro i
+      rcases ((mem y).mp hy.1 i).eq_or_lt with h | h
+      · have hx' : L i x = 0 := (Set.ext_iff.mp he i).mpr h.symm
+        exact Filter.Eventually.of_forall fun t => by
+          simp [line,AffineMap.apply_lineMap,hx',h.symm]
+      · have cont : Continuous (fun t => L i (line t)) :=
+          (L i).continuous_of_finiteDimensional.comp line.continuous_of_finiteDimensional
+        exact (cont.continuousAt.eventually (lt_mem_nhds (by simpa [line] using h))).mono
+          fun _ ht => le_of_lt ht
+    obtain ⟨t,ht,hq⟩ := (Filter.Eventually.and
+      (show ∀ᶠ t in nhdsWithin (1 : ℝ) (Ioi 1), 1 < t from self_mem_nhdsWithin)
+      (near.filter_mono nhdsWithin_le_nhds)).exists
+    have hs : Sbtw ℝ x y (line t) :=
+      sbtw_iff_left_ne_and_right_mem_image_Ioi.mpr ⟨hn,t,ht,rfl⟩
+    exact hn ((mem_extremePoints.mp hy).2 _ hx.1 _ hq
+      (mem_openSegment_of_ne_left_right hs.left_ne hs.right_ne hs.wbtw.mem_segment)).1
+  have hf : (Q.extremePoints ℝ).Finite :=
+    (finite_univ : (univ : Set (Set (Fin n))).Finite).of_injOn (mapsTo_univ tight _) inj
+  refine ⟨hi,hf.toFinset,?_⟩
+  rw [hf.coe_toFinset]
+  exact (closure_convexHull_extremePoints hc cv).symm.trans
+    (hf.isCompact_convexHull ℝ).isClosed.closure_eq
+
+def hullNet (K : Set Spec.Space) (U : Set Plane) (f : U → Spec.Space) : Prop :=
+  Nonempty (U ≃ₜ Metric.closedBall (0 : Plane) 1) ∧
+  Continuous f ∧ Set.range f = frontier K ∧ Set.InjOn f {x : U | x.val ∈ interior U} ∧
+  (∃ n : ℕ, ∃ Q : Fin n → Set Plane,
+    (∀ i, hullPolygon (Q i)) ∧
+    Pairwise (fun i j => Disjoint (interior (Q i)) (interior (Q j))) ∧
+    (⋃ i, Q i) = U ∧ ∃ G : Fin n → Plane →ᵃⁱ[ℝ] Spec.Space,
+      ∀ i (x : Q i), ∃ hx : x.val ∈ U, f ⟨x.val,hx⟩ = G i x.val) ∧
+  ∃ n : ℕ, ∃ a b : Fin n → Plane, frontier U = ⋃ i, segment ℝ (a i) (b i)
+
+theorem hull_net {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
+    (h : IsNetOf (frontier K) U f) : hullNet K U f := by
+  obtain ⟨disk,cont,surface,inj,⟨n,Q,hQ,disj,cover,fold⟩,boundary⟩ := h
+  exact ⟨disk,cont,surface,inj,
+    ⟨n,Q,fun i => polygon_of_halfplanes (hQ i),disj,cover,fold⟩,boundary⟩
+
 def flat {K : Set Spec.Space} (T : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
   T.IsTree ∧
   (∀ i j, T.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1) ∧
@@ -22,7 +83,7 @@ def flat {K : Set Spec.Space} (T : SimpleGraph (Faces K)) (p : Faces K → Spec.
   (∀ i j, i ≠ j → Disjoint (interior (p i '' i.val)) (interior (p j '' j.val))) ∧
   (∀ i j : Faces K, ∀ x ∈ i.val, ∀ y ∈ j.val, p i x = p j y ↔ x = y ∧
     Relation.EqvGen (fun a b : Faces K => T.Adj a b ∧ x ∈ a.val ∩ b.val) i j) ∧
-  ∃ (U : Set Plane) (f : U → Spec.Space), IsNetOf (frontier K) U f ∧
+  ∃ (U : Set Plane) (f : U → Spec.Space), hullNet K U f ∧
     U = ⋃ i, p i '' i.val ∧ ∀ i, ∀ x ∈ i.val, ∃ hx : p i x ∈ U, f ⟨p i x,hx⟩ = x
 
 def motion {K : Set Spec.Space} (T : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
@@ -35,8 +96,9 @@ def motion {K : Set Spec.Space} (T : SimpleGraph (Faces K)) (p : Faces K → Spe
     ContactsDecrease (P := fun i => i.val) f
 
 theorem flatten {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.Folds) (c : D.NoExtraContacts) :
-    flat D.hinges D.place :=
-  ⟨D.tree, D.original_edges, D.rigid, D.joined, D.nonoverlap, c, h⟩
+    flat D.hinges D.place := by
+  obtain ⟨U,f,net,cover,fold⟩ := h
+  exact ⟨D.tree,D.original_edges,D.rigid,D.joined,D.nonoverlap,c,U,f,hull_net net,cover,fold⟩
 
 /-- A rigid image of horizontal levels has a common unit normal. -/
 theorem normal (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
@@ -173,7 +235,7 @@ theorem prescribed {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ]
 
 def facetPieces (K : Set Spec.Space) (U : Set Spec.Plane) (f : U → Spec.Space) : Prop :=
     ∃ n : ℕ, ∃ P : Fin n → Set Spec.Plane, ∃ G : Fin n → Spec.Plane →ᵃⁱ[ℝ] Spec.Space,
-      (∀ i, Spec.Polygon (P i)) ∧
+      (∀ i, hullPolygon (P i)) ∧
       Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))) ∧
       (⋃ i, P i) = U ∧
       (∀ i (x : P i), ∃ hx : x.val ∈ U, f ⟨x.val,hx⟩ = G i x.val) ∧
@@ -183,7 +245,7 @@ def facetPieces (K : Set Spec.Space) (U : Set Spec.Plane) (f : U → Spec.Space)
 theorem pieces {K : Set Spec.Space} {U : Set Spec.Plane} {f : U → Spec.Space}
     (hi : (interior K).Nonempty) (hp : WholeFacets K U f) : facetPieces K U f := by
   obtain ⟨n,P,G,hp,hd,hu,hf,hs,ha⟩ := hp
-  exact ⟨n,P,G,hp,hd,hu,hf,fun i => Geometry.to_support (hs i)
+  exact ⟨n,P,G,fun i => polygon_of_halfplanes (hp i),hd,hu,hf,fun i => Geometry.to_support (hs i)
     (Geometry.dimension_plane (hp i).2.1 (G i)),fun S h => ha S (Geometry.of_support h hi)⟩
 
 theorem all_heights {b a : Finset Plane} {t : ℝ}
@@ -210,6 +272,50 @@ theorem all_heights {b a : Finset Plane} {t : ℝ}
     rw [e.symm_apply_apply,e.symm_apply_apply,adj,adj',he,he,Height.ratio t hh,Height.ratio t hh]
   rw [eq]
   exact flatten E f c
+
+/-- On a compact convex body, a one-dimensional exposed set is a whole
+segment. Its farthest pair of points must be its two endpoints. -/
+theorem edge_iff {K E : Set Spec.Space} (hc : IsCompact K) (hv : Convex ℝ K) :
+    Spec.Edge K E ↔ IsExposed ℝ K E ∧ (affineSpan ℝ E).finDim = 1 := by
+  rw [Geometry.finDim_eq_one]
+  constructor
+  · rintro ⟨he,p,q,hne,rfl⟩
+    exact ⟨he,Geometry.dimension_segment hne⟩
+  rintro ⟨he,hd⟩
+  have nt : E.Nontrivial := by
+    by_contra hn
+    rw [Geometry.dimension_small (Set.not_nontrivial_iff.mp hn)] at hd
+    contradiction
+  have line : Collinear ℝ E := by
+    rw [collinear_iff_finrank_le_one,← direction_affineSpan]
+    exact le_of_eq hd
+  have compact := he.isCompact hc
+  obtain ⟨⟨p,q⟩,⟨hp,hq⟩,hm⟩ := (compact.prod compact).exists_isMaxOn
+    (nt.nonempty.prod nt.nonempty) (continuous_fst.dist continuous_snd).continuousOn
+  have far {x y} (hx : x ∈ E) (hy : y ∈ E) : dist x y ≤ dist p q := hm (a := (x,y)) ⟨hx,hy⟩
+  obtain ⟨u,hu,v,hv',hne⟩ := nt
+  refine ⟨he,p,q,dist_pos.mp ((dist_pos.mpr hne).trans_le (far hu hv')),
+    Subset.antisymm ?_ ((he.convex hv).segment_subset hp hq)⟩
+  intro x hx
+  have col : Collinear ℝ ({p,x,q} : Set Spec.Space) :=
+    Collinear.subset (by
+      intro y hy
+      simp only [mem_insert_iff,mem_singleton_iff] at hy
+      rcases hy with rfl | rfl | rfl <;> assumption) line
+  rcases col.wbtw_or_wbtw_or_wbtw with h | h | h
+  · exact h.mem_segment
+  · have eq := h.dist_add_dist
+    rw [dist_comm q p] at eq
+    have e : x = q := dist_eq_zero.mp
+      (le_antisymm (add_le_iff_nonpos_left.mp (eq.trans_le (far hx hp))) dist_nonneg)
+    rw [e]
+    exact right_mem_segment _ _ _
+  · have eq := h.dist_add_dist
+    rw [dist_comm q p,add_comm] at eq
+    have e : p = x := dist_eq_zero.mp
+      (le_antisymm (add_le_iff_nonpos_left.mp (eq.trans_le (far hq hx))) dist_nonneg)
+    rw [← e]
+    exact left_mem_segment _ _ _
 
 /-- Moving the unit-height cuts first to t and then to h gives the same
 edges as moving them directly to h. -/
@@ -242,19 +348,24 @@ theorem caterpillar_all_heights {b a : Finset Spec.Plane} {t : ℝ} (ht : 0 < t 
           ∃ tip : Spec.Space → Spec.Space, (∀ x ∈ B.extremePoints ℝ, tip x ∈ A.extremePoints ℝ) ∧
           D = Set.range (fun i : Fin n => segment ℝ (path i.castSucc) (path i.succ)) ∪
             (fun x => segment ℝ x (tip x)) '' B.extremePoints ℝ) ∧
-      ∃ (U : Set Spec.Plane) (f : U → Spec.Space), IsNetOf (frontier K) U f ∧
+      ∃ (U : Set Spec.Plane) (f : U → Spec.Space), hullNet K U f ∧
         (∀ x y : U, x.val ∈ interior U → f x = f y → x = y) ∧ facetPieces K U f ∧
-        (∀ E ∈ D, Spec.Edge K E) ∧ f '' {x : U | x.val ∈ frontier U} = ⋃₀ D ∧
+        (∀ E ∈ D, (IsExposed ℝ K E ∧ (affineSpan ℝ E).finDim = 1)) ∧
+        f '' {x : U | x.val ∈ frontier U} = ⋃₀ D ∧
         (∀ E ∈ D, ∃ p q : Spec.Space, p ≠ q ∧ E = segment ℝ p q ∧
           ∀ z ∈ openSegment ℝ p q, ∃ x y : U, x ≠ y ∧ x.val ∈ frontier U ∧
             y.val ∈ frontier U ∧ f x = z ∧ f y = z) ∧
-        (∀ E ∈ D, ¬ E ⊆ B) ∧ (∃! E, Spec.Edge K E ∧ E ⊆ A ∧ E ∉ D) := by
+        (∀ E ∈ D, ¬ E ⊆ B) ∧ (∃! E, (IsExposed ℝ K E ∧ (affineSpan ℝ E).finDim = 1) ∧ E ⊆ A ∧ E ∉ D) := by
   simp only [hull_caps]
   obtain ⟨C,hC,works⟩ := caterpillar_unfolding b a hb ha
   refine ⟨(fun E => Spec.stretch t '' E) '' C,hC.image _,fun h hh => ?_⟩
   simp only [rescale C ht h]
   obtain ⟨tree,U,f,net⟩ := works h hh
-  exact ⟨⟨tree.separate,tree.vertices,tree.cuts⟩, U, f, net.net, net.unique,
+  have hc : IsCompact (prism b a h) :=
+    ((b.finite_toSet.image (level 0)).union (a.finite_toSet.image (level h))).isCompact_convexHull ℝ
+  have hv : Convex ℝ (prism b a h) := convex_convexHull ℝ _
+  simp_rw [← edge_iff hc hv]
+  exact ⟨⟨tree.separate,tree.vertices,tree.cuts⟩, U, f, hull_net net.net, net.unique,
     pieces (inside hb ha hh) net.pieces,
     net.edges,net.boundary,net.split,net.base,net.lid⟩
 

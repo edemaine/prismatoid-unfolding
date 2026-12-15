@@ -33,11 +33,9 @@ def OnTwoPlanes (K : Set Space) : Prop :=
     ∃ (v : Space) (c d : ℝ), v ≠ 0 ∧ c < d ∧
       ∀ p ∈ K.extremePoints ℝ, inner ℝ v p = c ∨ inner ℝ v p = d
 
-/-- A whole two-dimensional section by a supporting plane. -/
+/-- A two-dimensional exposed face of the solid. -/
 def SupportingFace (K S : Set Space) : Prop :=
-  (affineSpan ℝ S).finDim = 2 ∧
-    ∃ (v : Space) (c : ℝ), v ≠ 0 ∧ (∀ p ∈ K, inner ℝ v p ≤ c) ∧
-      S = {p ∈ K | inner ℝ v p = c}
+  IsExposed ℝ K S ∧ (affineSpan ℝ S).finDim = 2
 
 abbrev Faces (K : Set Space) := {S : Set Space // SupportingFace K S}
 
