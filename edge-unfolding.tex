@@ -62,13 +62,13 @@
 \begin{abstract}
 We prove that every convex prismatoid---that is, every three-dimensional
 convex polytope whose vertices lie in two parallel planes---admits a
-nonoverlapping edge unfolding. When both parallel sections (caps) are
-polygons, either cap may be prescribed as the base: we construct a single
-tree of retained face adjacencies (a \emph{petal unfolding}) that keeps
-every edge of the base intact, attaches the lid across a single lid edge
-through a bridge of one or two lateral faces, and develops into an
-embedded planar disk for \emph{every} positive distance (height) between
-the two planes. Given the cyclic vertex lists of the two caps, the
+nonoverlapping edge unfolding. A single tree of retained face adjacencies
+works for \emph{every} positive distance (height) between the planes,
+even when one or both parallel sections (caps) are points or segments.
+When both caps are polygons, either may be prescribed as the base.
+Our \emph{petal unfolding} keeps every edge of the base intact and
+attaches the lid across a single lid edge through a bridge of one or two
+lateral faces. Given the cyclic vertex lists of the two caps, the
 hinges can be computed in linear time using only rational arithmetic on
 rational inputs, and the cut edges form a spanning caterpillar with its
 spine on the lid.
@@ -121,16 +121,20 @@ heights.
 
 \begin{theorem}[All-height prescribed-base edge unfolding]\label{thm:all}
 Every convex three-dimensional polytope whose vertices lie in the union
-of two parallel planes has an edge unfolding.
+of two parallel planes has an edge unfolding. A single tree of retained
+face adjacencies works at every positive height.
 
-More precisely, for any two convex polygons $B,A\subset\R^2$ with
-nonempty interiors, there is a single tree of retained face adjacencies
-for the family of prismatoids
+More precisely, let $B,A\subset\R^2$ be convex polygons, either or both
+of which may degenerate to a segment or a point. Suppose that
 \[
   P_h=\conv\big((B\times\{0\})\cup(A\times\{h\})\big),\qquad h>0,
 \]
-whose planar development is an embedded disk for every $h>0$. This tree
-retains every edge of $B$ and exactly one edge of $A$, and connects the
+is three-dimensional for some $h>0$. Then there is a tree of retained
+face adjacencies of $P_1$ whose planar development is an embedded disk
+for every $h>0$, identifying faces by $(x,y,z)\mapsto(x,y,hz)$.
+
+If both polygons have nonempty interiors, we can choose this tree to
+retain every edge of $B$ and exactly one edge of $A$, and to connect the
 two caps through either one trapezoid or two triangles. Equivalently,
 the cut edges form a spanning caterpillar of the $1$-skeleton of $P_h$
 whose spine lies on $A$. Given the cyclic vertex lists of $B$ and $A$,
@@ -1754,25 +1758,31 @@ signs. Every step takes $O(|B|+|A|)$ time and uses only rational
 arithmetic on rational inputs.
 
 \emph{Degenerate caps.}
-Finally, for the general first assertion of Theorem~\ref{thm:all},
-partition the vertices of the three-dimensional polytope between the
-two parallel planes and form the planar convex hull in each plane.
+For the general assertion of Theorem~\ref{thm:all}, take the planar
+convex hull of the vertices in each of the two planes. Vertical scaling
+by a positive factor is an invertible affine map, so it preserves the
+face incidences and dimension of the polytope. We choose the hinges
+once for the entire family.
 \begin{itemize}
 \item If both hulls have nonempty interiors, the construction above
   applies.
 \item If one hull is a polygon $B$ and the other is a single apex (a
-  pyramid), the native placement of all lateral triangles directly
-  yields an embedded unfolding.
+  pyramid), keep every base edge and cut every edge incident to the
+  apex. The native placement of the lateral triangles gives an embedded
+  unfolding at every height.
 \item If one hull is a polygon $B$ and the other is a line segment $A$,
   cut along the segment $A$ itself and unfold using the native bottom
   faces together with the ordinary splits~\eqref{eq:ordinary} of
   Lemma~\ref{lem:shortfans}. The two normals perpendicular to $A$
   expose its two incident faces (possibly trapezoids), and the
   comparison-arc and fan proofs require only convexity of $A$ and
-  bottom gaps of width less than $\pi$; there is no lid to attach.
+  bottom gaps of width less than $\pi$. The splits depend only on the
+  planar normals, and there is no lid to attach.
 \item If both hulls are line segments, the polytope is a
-  three-dimensional tetrahedron, which can be viewed as a triangular
-  pyramid by choosing any face as the base. \qedhere
+  tetrahedron. Fix three of the four endpoints as the vertices of a
+  triangular base and cut the three edges incident to the fourth.
+  The base changes shape with $h$, but these same cuts give a pyramid
+  unfolding for every $h>0$. \qedhere
 \end{itemize}
 \end{proof}
 
@@ -1783,7 +1793,9 @@ Section~\ref{sec:bloom} have been formally verified in Lean. In
 takes only the two-parallel-planes vertex hypothesis and produces a
 spanning tree on all two-dimensional facets together with a rigid
 planar placement whose union is an embedded disk with only prescribed
-contacts. For polygonal caps, \texttt{parallel\_planes} prescribes
+contacts. In \texttt{Abstract.lean}, \texttt{all\_heights} verifies that
+one hinge tree works for every positive height, including all degenerate
+cap cases. For polygonal caps, \texttt{parallel\_planes} prescribes
 either cap as the base, \texttt{caterpillar\_unfolding} certifies a
 single height-independent cut tree, and \texttt{edge\_unfolding}
 identifies the cut surface with the planar disk. In
