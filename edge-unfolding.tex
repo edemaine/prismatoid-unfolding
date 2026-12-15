@@ -7,6 +7,7 @@
 \usetikzlibrary{arrows.meta,calc}
 \usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
 \hypersetup{pdftitle={Edge unfolding of convex prismatoids},
+  pdfauthor={MIT CompGeom Group, Erik D. Demaine, and Joseph O'Rourke},
   pdfsubject={Petal unfoldings, continuous blooming, and a corrected height bound.}}
 
 % Unified color palette used consistently across all figures:
@@ -51,11 +52,12 @@
 \setlength{\emergencystretch}{1em}
 \raggedbottom
 
+\title{Edge Unfolding of Convex Prismatoids}
+\author{MIT CompGeom Group \and Erik D. Demaine \and Joseph O'Rourke}
+\date{Working draft (under development)}
+
 \begin{document}
-\begin{center}
-{\LARGE\bfseries Edge Unfolding of Convex Prismatoids\par}
-\end{center}
-\medskip
+\maketitle
 
 \begin{abstract}
 We prove that every convex prismatoid---that is, every three-dimensional
@@ -1725,11 +1727,13 @@ tree of hinges works for all $h>0$.
 
 \emph{Linear time and rational arithmetic.}
 Given the cyclic vertex lists of $B$ and $A$, we obtain their cyclic
-lists of unnormalized outward edge normals in linear time. Merge these
+lists of unnormalized outward edge normals in linear time. We apply the
+\emph{rotating calipers} technique~\cite{toussaint}: merge these normal
 lists together with their three quarter-turn rotations using only
-half-plane and $2\times 2$ determinant comparisons, and advance the
-supporting vertices of $B$ and $A$ cyclically around the merged list in
-a single linear scan. For an unnormalized normal $v$, let
+half-plane and $2\times 2$ determinant comparisons, and sweep a pair of
+parallel supporting lines around $B$ and $A$ by advancing their
+supporting vertices cyclically around the merged list in a single
+linear scan. For an unnormalized normal $v$, let
 $w=s_B(v)-s_A(v)$ and compare the signed squared ratios
 \[
   \frac{w|w|}{v\cdot v},
@@ -3565,6 +3569,11 @@ Manuel Radons.
 Edge-unfolding nested prismatoids.
 \emph{Computational Geometry: Theory and Applications}, 116:102033,
 2024.
+
+\bibitem[Tou83]{toussaint}
+Godfried~T. Toussaint.
+Solving geometric problems with the rotating calipers.
+In \emph{Proceedings of IEEE MELECON '83}, pages A10.02/1--4, May 1983.
 \end{thebibliography}
 \endgroup
 \end{document}

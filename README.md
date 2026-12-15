@@ -1,8 +1,12 @@
 # Edge Unfolding of Convex Prismatoids
 
+*MIT CompGeom Group, Erik D. Demaine, and Joseph O'Rourke*
+
 [**Read the paper (PDF)**](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
 · [**Animate the unfolding**](https://edemaine.github.io/prismatoid-unfolding/)
 · [**Mathematica examples**](mathematica/)
+
+> *Note: The paper is currently under active development.*
 
 **Every convex three-dimensional polytope whose vertices lie in two
 parallel planes has an edge unfolding.** When both parallel sections
@@ -59,14 +63,18 @@ list.
 
 For each unit normal $n_x$, define the signed support gap
 $p(x) = s_B(n_x) - s_A(n_x)$ measuring how far the supporting line of
-$B$ extends past that of $A$. Maximizing $p$ **over the marked bottom
-faces** chooses a root face that connects directly to the lid through
-either one trapezoid or two triangles, while keeping every bottom face
-attached to its own base edge. Each gap between consecutive bottom faces
-contributes exactly one cut rib (splitting its upper triangles into at
-most two fans), and every edge of $A$ except the chosen lid hinge is
-cut. The resulting cuts form a spanning caterpillar whose spine runs
-through the vertices of $A$.
+$B$ extends past that of $A$. Rotating a pair of parallel supporting
+lines around $B$ and $A$—a **rotating calipers** sweep over the merged
+normal cycle and its quarter-turn rotations—tracks both supporting
+vertices and evaluates all scores, bridge choices, and gap splits in
+linear time using only rational arithmetic. Maximizing $p$ **over the
+marked bottom faces** chooses a root face that connects directly to the
+lid through either one trapezoid or two triangles, while keeping every
+bottom face attached to its own base edge. Each gap between consecutive
+bottom faces contributes exactly one cut rib (splitting its upper
+triangles into at most two fans), and every edge of $A$ except the
+chosen lid hinge is cut. The resulting cuts form a spanning caterpillar
+whose spine runs through the vertices of $A$.
 
 ## Why the construction works
 
