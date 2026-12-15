@@ -3,12 +3,15 @@ import AbstractBridge
 /-!
 # Edge unfolding of convex prismatoids
 
-This file proves continuous edge unfolding, the prescribed-base version,
-and a single choice of cuts for all positive heights. It defines the solid,
-the planar net, its motion, and the cuts in Euclidean coordinates.
-To judge whether these results say what you intend, read just the definitions
-and theorem statements here. Lean checks their proofs through AbstractBridge
-and the rest of the development.
+We prove that every convex polyhedron with vertices on two parallel planes
+can be cut along edges and unfolded continuously into a planar disk without
+overlap. One choice of cuts gives a net at every positive distance between
+the planes. If both planes contain polygonal faces, either can serve as
+the base, keeping all its edges and exactly one edge of the other face intact.
+
+To check that the results are stated correctly, you need only review the
+definitions and theorem statements in this file. Lean checks the proofs
+through `AbstractBridge`.
 -/
 
 noncomputable section
@@ -60,16 +63,13 @@ nonempty interior in 3D space. `S.Nonempty` means that S contains a point. -/
 def Prismatoid.HasPositiveVolume (P : Prismatoid) : Prop :=
   (interior P.body).Nonempty
 
-/-- The dimension of S is the dimension of its affine span.
-`.direction` gives the parallel vector space and `Module.finrank ℝ`
-gives its dimension over the reals. -/
-def dim (S : Set Space) := Module.finrank ℝ (affineSpan ℝ S).direction
-
 /-- A facet S of a solid K is its entire two-dimensional intersection
 with a supporting plane.
+`(affineSpan ℝ S).finDim` is the dimension of the smallest affine
+subspace containing the set S of points in 3D space.
 `inner ℝ v x` is the dot product of the outward normal v with x. -/
 def Facet (K S : Set Space) : Prop :=
-  dim S = 2 ∧ ∃ (v : Space) (c : ℝ), v ≠ 0 ∧
+  (affineSpan ℝ S).finDim = 2 ∧ ∃ (v : Space) (c : ℝ), v ≠ 0 ∧
     (∀ x ∈ K, inner ℝ v x ≤ c) ∧ S = {x ∈ K | inner ℝ v x = c}
 
 /-- The faces used in the unfolding are exactly the facets of K.
@@ -120,7 +120,7 @@ takes the equivalence closure, allowing a chain of zero or more hinges
 through x. -/
 def Unfolding (T : SimpleGraph (Face K)) (p : Face K → Space → Plane) : Prop :=
   T.IsTree ∧
-  (∀ i j, T.Adj i j → dim (i.val ∩ j.val) = 1) ∧
+  (∀ i j, T.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1) ∧
   (∀ i, ∀ x ∈ i.val, ∀ y ∈ i.val, dist (p i x) (p i y) = dist x y) ∧
   (∀ i j, T.Adj i j → ∀ x ∈ i.val ∩ j.val, p i x = p j x) ∧
   (∀ i j, i ≠ j → Disjoint (interior (p i '' i.val)) (interior (p j '' j.val))) ∧
@@ -160,7 +160,7 @@ At most two lateral faces connect the base to the lid.
 `∃! i, T.Adj i a` says exactly one face i is hinged to the lid a. -/
 def Petals (T : SimpleGraph (Face K)) (B A : Set Space) : Prop :=
   ∃ b a : Face K, b.val = B ∧ a.val = A ∧
-    (∀ i, T.Adj b i ↔ dim (B ∩ i.val) = 1) ∧ (∃! i, T.Adj i a) ∧
+    (∀ i, T.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧ (∃! i, T.Adj i a) ∧
     ∃ i, T.Adj i a ∧ (T.Adj b i ∨ ∃ j, T.Adj b j ∧ T.Adj j i)
 
 /-- A finite planar point set b spans a polygon if its convex hull has

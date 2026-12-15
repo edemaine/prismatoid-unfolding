@@ -39,7 +39,7 @@ theorem present_image (i : Spec.Faces (restore g '' K)) :
   simp only [originalPlace,Homeomorph.symm_apply_apply]
 
 theorem pivot_dim (i j : Spec.Faces (restore g '' K)) :
-    Spec.affineDimension (i.val ∩ j.val) = 1 ↔
+    (affineSpan ℝ (i.val ∩ j.val)).finDim = 1 ↔
       EdgeSegment (V (M.index g i).val ∩ V (M.index g j).val) := by
   rw [← M.corner_dim g (M.index g i).property (M.index g j).property,
     M.index_set g i,M.index_set g j]

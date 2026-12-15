@@ -16,7 +16,7 @@ open Spec Set
 
 def flat {K : Set Spec.Space} (T : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
   T.IsTree ∧
-  (∀ i j, T.Adj i j → affineDimension (i.val ∩ j.val) = 1) ∧
+  (∀ i j, T.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1) ∧
   (∀ i, ∀ x ∈ i.val, ∀ y ∈ i.val, dist (p i x) (p i y) = dist x y) ∧
   (∀ i j, T.Adj i j → ∀ x ∈ i.val ∩ j.val, p i x = p j x) ∧
   (∀ i j, i ≠ j → Disjoint (interior (p i '' i.val)) (interior (p j '' j.val))) ∧
@@ -124,12 +124,12 @@ theorem positioned {b a : Finset Plane} {h : ℝ} (g : Spec.Space ≃ᵃⁱ[ℝ]
   have polygon (s : Finset Plane) (t : ℝ)
       (hs : (interior (convexHull ℝ (s : Set Plane))).Nonempty) :
       (∃ V : Finset Spec.Space, g '' cap s t = convexHull ℝ (V : Set Spec.Space)) ∧
-      affineDimension (g '' cap s t) = 2 := by
+      (affineSpan ℝ (g '' cap s t)).finDim = 2 := by
     constructor
     · have fin := (s.finite_toSet.image (level t)).image g
       exact ⟨fin.toFinset,by rw [fin.coe_toFinset,cap,(Geometry.level_aff _).convex_hull,
         Geometry.image_hull]⟩
-    · rw [Geometry.dimension_motion]
+    · rw [Geometry.finDim_eq_two,Geometry.dimension_motion]
       exact (Geometry.dimension_image (Geometry.level_aff t).map (Geometry.level_injective t) _).trans
         ((Geometry.full_rank hs).trans finrank_euclideanSpace_fin)
   obtain ⟨fb,db⟩ := polygon b 0 hb
@@ -164,7 +164,7 @@ theorem prescribed {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ]
     let K := g '' convexHull ℝ (cap b 0 ∪ cap a h)
     ∃ (T : SimpleGraph (Faces K)), ∃ p, flat T p ∧ motion T p ∧
       ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-        (∀ i, T.Adj b i ↔ affineDimension (B ∩ i.val) = 1) ∧
+        (∀ i, T.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
         (∃! i, T.Adj i a) ∧
         ∃ i, T.Adj i a ∧ (T.Adj b i ∨ ∃ j, T.Adj b j ∧ T.Adj j i) := by
   rw [hull_caps]

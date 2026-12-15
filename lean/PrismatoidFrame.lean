@@ -73,6 +73,7 @@ theorem frame (hp : IsPrismatoid K B A) :
       (interior (convexHull ℝ (a : Set Spec.Plane))).Nonempty ∧ 0 < h ∧
       K = g '' prism b a h ∧ B = g '' cap b 0 ∧ A = g '' cap a h := by
   obtain ⟨hk,hb,ha,db,da,v,c,d,hn,hl,hc,hd⟩ := hp
+  rw [finDim_eq_two] at db da
   obtain ⟨g,hg⟩ := axis v hn c
   let h := (d-c)/‖v‖
   obtain ⟨b,ib,eb⟩ := cap_to_plane g hb db 0 (fun p hp => by rw [hg,hc _ hp,sub_self,zero_div])

@@ -306,7 +306,7 @@ theorem scale_face (hh : 0 < h) {K S : Set Spec.Space} (hi : (interior K).Nonemp
   · have inj : Function.Injective (Spec.stretch h) :=
       fun _ _ e => xyz.symm.injective ((stretch_bijective hh).1 (congrArg xyz.symm e))
     exact (Geometry.dimension_image (scale_aff h).map inj S).trans
-      (by rw [← direction_affineSpan]; exact hs.1)
+      (by rw [← direction_affineSpan]; exact Geometry.finDim_eq_two.mp hs.1)
 
 theorem ratio (t : ℝ) (hh : 0 < h) (S : Set Spec.Space) :
     Spec.stretch h⁻¹ '' (Spec.stretch (h/t) '' S) = Spec.stretch t⁻¹ '' S := by

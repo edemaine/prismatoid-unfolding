@@ -72,6 +72,7 @@ theorem shift_facet_iff (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
 theorem of_support (h : SupportingFace K S) (hi : (interior K).Nonempty) :
     Facet K S := by
   obtain ⟨hd,v,c,_,hl,rfl⟩ := h
+  rw [finDim_eq_two] at hd
   refine ⟨?_,fun e => ?_,not_thin hd⟩
   · rintro ⟨p,hp,hc⟩
     refine ⟨innerSL ℝ v,?_⟩
@@ -94,7 +95,7 @@ theorem to_support (h : Facet K S) (hd : affineDimension S = 2) :
     rfl
   obtain ⟨p,hp⟩ := hs
   obtain ⟨hp,hl⟩ := (eq _).mp hp
-  refine ⟨hd,v,inner ℝ v p,?_,hl,?_⟩
+  refine ⟨finDim_eq_two.mpr hd,v,inner ℝ v p,?_,hl,?_⟩
   · rintro rfl
     exact h.2.1 (Set.ext fun x => by simp [eq])
   · ext x

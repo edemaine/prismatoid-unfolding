@@ -14,6 +14,27 @@ open Set Spec
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {S T : Set Spec.Space}
 
+def affineDimension (S : Set Spec.Space) : ℕ :=
+  Module.finrank ℝ (affineSpan ℝ S).direction
+
+/-- The empty affine span has dimension ⊥. For positive dimensions
+we can use the rank of the direction space even in the empty case. -/
+theorem finDim_eq_pos {n : ℕ} (hn : n ≠ 0) :
+    (affineSpan ℝ S).finDim = n ↔ affineDimension S = n := by
+  by_cases h : affineSpan ℝ S = ⊥
+  · rw [affineDimension,h,AffineSubspace.direction_bot]
+    simp [Ne.symm hn]
+  rw [AffineSubspace.finDim_eq_finrank h,affineDimension]
+  norm_cast
+
+theorem finDim_eq_one :
+    (affineSpan ℝ S).finDim = 1 ↔ affineDimension S = 1 := by
+  simpa using (finDim_eq_pos (S := S) (n := 1) (by decide))
+
+theorem finDim_eq_two :
+    (affineSpan ℝ S).finDim = 2 ↔ affineDimension S = 2 := by
+  simpa using (finDim_eq_pos (S := S) (n := 2) (by decide))
+
 theorem dimension_image (f : E →ᵃ[ℝ] Spec.Space) (hf : Function.Injective f) (U : Set E) :
     affineDimension (f '' U) = Module.finrank ℝ (vectorSpan ℝ U) := by
   rw [affineDimension,direction_affineSpan,← f.map_vectorSpan]

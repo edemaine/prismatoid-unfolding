@@ -1,4 +1,5 @@
 import PrismatoidSpec
+import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
@@ -14,15 +15,12 @@ namespace Prismatoid.Spec
 
 open Set
 
-def affineDimension (S : Set Space) : ℕ :=
-  Module.finrank ℝ (affineSpan ℝ S).direction
-
 /-- K is the hull of two polygons on distinct parallel planes. -/
 def IsPrismatoid (K B A : Set Space) : Prop :=
   K = convexHull ℝ (B ∪ A) ∧
   (∃ b : Finset Space, B = convexHull ℝ (b : Set Space)) ∧
   (∃ a : Finset Space, A = convexHull ℝ (a : Set Space)) ∧
-  affineDimension B = 2 ∧ affineDimension A = 2 ∧
+  (affineSpan ℝ B).finDim = 2 ∧ (affineSpan ℝ A).finDim = 2 ∧
     ∃ (v : Space) (c d : ℝ), v ≠ 0 ∧ c < d ∧
       (∀ x ∈ B, inner ℝ v x = c) ∧ (∀ x ∈ A, inner ℝ v x = d)
 
@@ -37,7 +35,7 @@ def OnTwoPlanes (K : Set Space) : Prop :=
 
 /-- A whole two-dimensional section by a supporting plane. -/
 def SupportingFace (K S : Set Space) : Prop :=
-  affineDimension S = 2 ∧
+  (affineSpan ℝ S).finDim = 2 ∧
     ∃ (v : Space) (c : ℝ), v ≠ 0 ∧ (∀ p ∈ K, inner ℝ v p ≤ c) ∧
       S = {p ∈ K | inner ℝ v p = c}
 
@@ -48,7 +46,7 @@ structure EdgeUnfolding (K : Set Space) where
   place : Faces K → Space → Plane
   hinges : SimpleGraph (Faces K)
   tree : hinges.IsTree
-  original_edges : ∀ i j, hinges.Adj i j → affineDimension (i.val ∩ j.val) = 1
+  original_edges : ∀ i j, hinges.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1
   rigid : ∀ i, ∀ p ∈ i.val, ∀ q ∈ i.val, dist (place i p) (place i q) = dist p q
   joined : ∀ i j, hinges.Adj i j → ∀ p ∈ i.val ∩ j.val, place i p = place j p
   nonoverlap : ∀ i j, i ≠ j →
@@ -58,7 +56,7 @@ structure EdgeUnfolding (K : Set Space) where
 between B and A uses at most two other faces. -/
 def EdgeUnfolding.PetalChoice {K : Set Space} (D : EdgeUnfolding K) (B A : Set Space) : Prop :=
   ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-    (∀ i, D.hinges.Adj b i ↔ affineDimension (B ∩ i.val) = 1) ∧
+    (∀ i, D.hinges.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
     (∃! i, D.hinges.Adj i a) ∧
     (∃ i, D.hinges.Adj i a ∧ (D.hinges.Adj b i ∨ ∃ j, D.hinges.Adj b j ∧ D.hinges.Adj j i))
 

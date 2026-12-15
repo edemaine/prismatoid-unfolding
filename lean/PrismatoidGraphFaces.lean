@@ -35,7 +35,7 @@ theorem restore_segment (p q : Space) :
   rfl
 
 theorem restore_dim {S : Set Space} (he : EdgeSegment S) :
-    Spec.affineDimension (restore g '' S) = 1 := by
+    affineDimension (restore g '' S) = 1 := by
   obtain ⟨p,q,hn,rfl⟩ := he
   rw [restore_segment]
   exact dimension_segment (fun e => hn ((restore g).injective e))
@@ -43,9 +43,9 @@ theorem restore_dim {S : Set Space} (he : EdgeSegment S) :
 include M
 
 theorem corner_dim (hi : valid i) (hj : valid j) :
-    Spec.affineDimension (restore g '' V i ∩ restore g '' V j) = 1 ↔
+    (affineSpan ℝ (restore g '' V i ∩ restore g '' V j)).finDim = 1 ↔
       EdgeSegment (V i ∩ V j) := by
-  rw [← image_inter (restore g).injective]
+  rw [finDim_eq_one,← image_inter (restore g).injective]
   refine ⟨fun hd => ?_,restore_dim g⟩
   have hl : ¬(V i ∩ V j).Subsingleton := by
     intro h
