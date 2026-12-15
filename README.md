@@ -1,6 +1,6 @@
 # Edge Unfolding of Convex Prismatoids
 
-*MIT CompGeom Group, Erik D. Demaine, and Joseph O'Rourke*
+*Erik D. Demaine and Joseph O'Rourke*
 
 [**Read the paper (PDF)**](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
 · [**Animate the unfolding**](https://edemaine.github.io/prismatoid-unfolding/)
@@ -26,7 +26,7 @@ constructions are checked in exact arithmetic.
 
 | Question | Where to look |
 | --- | --- |
-| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#page=1), [Lean overview](certificates/Abstract.lean), [formal proof guide](certificates/FORMAL.md) |
+| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=theorem.1), [Lean overview](certificates/Abstract.lean), [formal proof guide](certificates/FORMAL.md) |
 | Which edges are cut? | [Choosing the hinges](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.1), [hinge selector](certificates/unfold_prismatoid.py) (`--cuts`) |
 | What if I only know the 3D vertices? | [Appendix B](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.B), [spatial selector](certificates/unfold_vertices.py), [input format](certificates/README.md#unordered-spatial-vertices) |
 | Why do distinct petals clear one another? | [Comparison arcs and petal separation](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.4) |

@@ -7,7 +7,7 @@
 \usetikzlibrary{arrows.meta,calc}
 \usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
 \hypersetup{pdftitle={Edge unfolding of convex prismatoids},
-  pdfauthor={MIT CompGeom Group, Erik D. Demaine, and Joseph O'Rourke},
+  pdfauthor={Erik D. Demaine and Joseph O'Rourke},
   pdfsubject={Petal unfoldings, continuous blooming, and a corrected height bound.}}
 
 % Unified color palette used consistently across all figures:
@@ -53,7 +53,7 @@
 \raggedbottom
 
 \title{Edge Unfolding of Convex Prismatoids}
-\author{MIT CompGeom Group \and Erik D. Demaine \and Joseph O'Rourke}
+\author{Erik D. Demaine \and Joseph O'Rourke}
 \date{Working draft (under development)}
 
 \begin{document}
@@ -87,16 +87,19 @@ $\sqrt{1+\sqrt{3/2}}$ is best possible.
 \section{Introduction}
 Whether every convex three-dimensional polyhedron can be cut along its
 edges and unfolded flat into the plane without overlap---often called
-D\"urer's conjecture---remains one of the central open problems in
-discrete geometry. In this paper we resolve the problem completely for
-\emph{convex prismatoids}: three-dimensional convex polytopes whose
-vertices lie in the union of two parallel planes. We call the
-intersections of a prismatoid with these two planes its \emph{caps}.
-When both caps are polygons with nonempty interiors, either cap may be
-designated as the \emph{base} $B$, with the other serving as the
-\emph{lid} $A$.
+D\"urer's or Shephard's conjecture~\cite{durer,shephard,do07}---remains
+one of the central open problems in discrete geometry. In this paper we
+resolve the problem completely for \emph{convex prismatoids}:
+three-dimensional convex polytopes whose vertices lie in the union of
+two parallel planes. We call the intersections of a prismatoid with
+these two planes its \emph{caps}. When both caps are polygons with
+nonempty interiors, either cap may be designated as the \emph{base} $B$,
+with the other serving as the \emph{lid} $A$.
 
-A natural family of unfoldings for prismatoids is that of \emph{petal
+Although the lateral band of any nested prismatoid (without its caps)
+always admits a nonoverlapping band unfolding~\cite{band},
+O'Rourke~\cite{orourke-band} showed that band unfoldings cannot unfold
+all prismatoids once the caps are included. This motivated \emph{petal
 unfoldings}, in which every edge of the base $B$ and exactly one edge of
 the lid $A$ remain uncut (hinged). The uncut edges of the lateral band
 partition the lateral faces into \emph{petals}, one hinged to each base
@@ -306,9 +309,10 @@ vector $n\in S^1$, the three-dimensional outward normal
 attains its maximum on $P_h$ simultaneously on the supporting face of $B$
 in direction $n$ (at height $0$) and the supporting face of $A$ in
 direction $n$ (at height $h$). Hence it exposes the convex hull of those
-two support sets. Merging the two cyclic lists of outward unit edge
-normals of $B$ and $A$ therefore accounts for all lateral facets and
-lateral edges of $P_h$, in a cyclic order independent of $h$:
+two support sets. Merging the two cyclic lists of outward unit edge normals of $B$ and
+$A$---the planar normal-fan or slope-diagram merge~\cite{grs83}---therefore
+accounts for all lateral facets and lateral edges of $P_h$, in a cyclic
+order independent of $h$:
 \begin{itemize}
 \item Each distinct edge normal in the merged list is an \emph{event},
   corresponding to one lateral facet: a normal belonging to $B$ alone
@@ -681,11 +685,12 @@ $x,y$ of the fan. The same formula applies to backward development
 comparison direction is inserted in a gap.
 
 \subsection{Comparison arcs and petal separation}\label{sec:fans}
-To show that distinct petals do not overlap without having to construct
-an explicit global subdivision of $\R^2\setminus B$, we foliate the
-exterior of $B$ by bent rays indexed by normal directions. For any
-angle $x$ and supporting pair $b\in B$, $a\in A$ at $n_x$, define the
-\emph{comparison arc}
+Motivated by O'Rourke's altitude partition for topless
+prismatoids~\cite{orourke}, we foliate the exterior of $B$ by bent rays
+indexed by normal directions, allowing us to separate distinct petals
+without constructing an explicit global subdivision of $\R^2\setminus B$.
+For any angle $x$ and supporting pair $b\in B$, $a\in A$ at $n_x$,
+define the \emph{comparison arc}
 \begin{equation}\label{eq:arc}
   \mathcal C(x;b,a)=[b,e]\;\cup\;(e+\R_{\ge 0}n_x),\qquad
   e=a+U(p(x))n_x.
@@ -1793,9 +1798,14 @@ bound are proved in the present paper.
 \section{Continuous blooming}\label{sec:bloom}
 An edge unfolding \emph{blooms continuously} if the cut polyhedron can
 be opened rigidly into its flat planar net without any face passing
-through another. We now show that every prescribed-base net constructed
-in Theorem~\ref{thm:all} blooms continuously by opening a single hinge
-at a time.
+through another. The question of whether every unfolding of a convex
+polyhedron blooms continuously was posed by Robert Connelly (see Miller
+and Pak~\cite{mp08}, who studied continuous blooming for source
+unfoldings), and Demaine et al.~\cite{bloom} proved that every unfolding
+can be refined with additional cuts to bloom continuously. We now show
+that every prescribed-base net constructed in Theorem~\ref{thm:all}
+blooms continuously without any extra cuts, by opening a single hinge at
+a time.
 
 \begin{theorem}[Continuous blooming]\label{thm:bloom}
 Every convex prismatoid has an edge unfolding that blooms continuously.
@@ -3101,12 +3111,12 @@ bound $1$ for $N\ge 9$. For $N\le 8$, let $S$ be the set of accepted
 normals from the binary test together with $0$. If
 $\dim\operatorname{span}(S)\le 2$, then at most two coordinates of
 $(\epsilon_1,\epsilon_2,\epsilon_3)$ are independent on $S$, so
-$|S|\le 4$ (at most $3$ nonzero normals). Otherwise $\operatorname{span}(S)=\R^3$,
-and applying the binary scalar product theorem of Kupavskii and
-Weltge~\cite{kw} to $S$ and the translated vertex set $\{p-p_0\}$
-(whose cross scalar products all lie in $\{0,1\}$) gives
-$N|S|\le (3+1)2^3=32$; subtracting the zero normal yields the stated
-bounds. Equality is achieved by a tetrahedron ($7$), a square pyramid
+$|S|\le 4$ (at most $3$ nonzero normals). Otherwise $\operatorname{span}(S)=\R^3$, and applying the binary scalar
+product theorem of Kupavskii and Weltge~\cite{kw} (originally motivated
+by bounding vertices and facets of $2$-level polytopes~\cite{bff19}) to
+$S$ and the translated vertex set $\{p-p_0\}$ (whose cross scalar
+products all lie in $\{0,1\}$) gives $N|S|\le (3+1)2^3=32$; subtracting
+the zero normal yields the stated bounds. Equality is achieved by a tetrahedron ($7$), a square pyramid
 ($5$: separating the apex, or taking opposite base edges with either
 choice for the apex), a regular octahedron ($4$: opposite face pairs),
 a cube with or without one vertex ($3$: coordinate directions), and a
@@ -3402,8 +3412,9 @@ We first prove the upper bound and then construct the matching
 asymptotic obstruction.
 
 \paragraph{Part 1: Separating distinct petals.}
-Set $d=D/h\le 1/7$. Integrating the width of $A$ over a half-turn gives
-$P\le\pi D_A\le\pi D$, so $P/h\le\pi/7<0.7$ and $h>P$. Together with
+Set $d=D/h\le 1/7$. By Cauchy's perimeter formula, integrating the width
+of $A$ over a half-turn gives $P\le\pi D_A\le\pi D$, so $P/h\le\pi/7<0.7$
+and $h>P$. Together with
 $d\le 1/7<1/c_*$, this guarantees that all single-petal and blooming
 arguments of Section~\ref{sec:height} and Proposition~\ref{prop:more}
 apply unchanged; only the separation of distinct petals needs a sharper
@@ -3533,47 +3544,7 @@ proves the asymptotic sharpness of $D_A/\Delta$.
 \end{proof}
 
 \begingroup\small
-\begin{thebibliography}{DDH\textsuperscript{+}11}
-\bibitem[BDM21]{bdm}
-Vincent Bian, Erik~D. Demaine, and Rachana Madhukara.
-Edge-unfolding prismatoids: Tall or rectangular base.
-In \emph{Proceedings of the 33rd Canadian Conference on Computational
-Geometry (CCCG 2021)}, pages 343--347, 2021.
-
-\bibitem[DDH\textsuperscript{+}11]{bloom}
-Erik~D. Demaine, Martin~L. Demaine, Vi Hart, John Iacono, Stefan
-Langerman, and Joseph O'Rourke.
-Continuous blooming of convex polyhedra.
-\emph{Graphs and Combinatorics}, 27(3):363--376, 2011.
-
-\bibitem[Epp25]{eppstein}
-David Eppstein.
-Blooming caterpillars.
-Blog post, February 24, 2025.
-\url{https://11011110.github.io/blog/2025/02/24/blooming-caterpillars.html}.
-
-\bibitem[KW22]{kw}
-Andrey Kupavskii and Stefan Weltge.
-Binary scalar products.
-\emph{Journal of Combinatorial Theory, Series B}, 156:18--30, 2022.
-
-\bibitem[O'R12]{orourke}
-Joseph O'Rourke.
-Unfolding prismatoids as convex patches: Counterexamples and positive
-results.
-arXiv:1205.2048, May 2012.
-\url{https://arxiv.org/abs/1205.2048}.
-
-\bibitem[Rad24]{radons}
-Manuel Radons.
-Edge-unfolding nested prismatoids.
-\emph{Computational Geometry: Theory and Applications}, 116:102033,
-2024.
-
-\bibitem[Tou83]{toussaint}
-Godfried~T. Toussaint.
-Solving geometric problems with the rotating calipers.
-In \emph{Proceedings of IEEE MELECON '83}, pages A10.02/1--4, May 1983.
-\end{thebibliography}
+\bibliographystyle{alpha}
+\bibliography{edge-unfolding}
 \endgroup
 \end{document}
