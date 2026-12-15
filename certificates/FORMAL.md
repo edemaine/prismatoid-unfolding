@@ -1,10 +1,26 @@
 # A guide to the formal proof
 
-Start with [Abstract.lean](Abstract.lean). Its definitions and three theorem
+Start with [Abstract.lean](Abstract.lean). Its definitions and four theorem
 statements suffice to assess the main claims of the
 [paper](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf).
 Lean checks the proofs through [AbstractBridge.lean](AbstractBridge.lean).
 Use `import Abstract` for the namespace `Prismatoid.Abstract`.
+
+All four statements take a `Prismatoid` P. Its base `P.B` and lid `P.A`
+lie at heights zero and `P.h`, and `P.body` is their convex hull.
+`all_heights` gives a single tree of retained hinges on the facets of P.
+At height `h`, each facet is identified by scaling its vertical coordinates
+by `h / P.h`. [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
+point and segment caps too. For two segments, the same three endpoints
+form the base of a triangular pyramid at every height.
+With two positive-area polygons, `caterpillar_all_heights` also gives
+the cut edges explicitly as a spanning caterpillar with the prescribed base.
+
+The bridge proves in `vertex_iff` that, up to a rigid motion, the solid
+hulls are exactly the
+polytopes in the vertex formulation below. For polygonal caps,
+`Geometry.frame` and `AbstractBridge.positioned` translate in both
+directions while preserving which cap is the base.
 
 The guide below describes the underlying theorems in `Prismatoid` and the
 specifications of [edge unfolding](PrismatoidGraphSpec.lean),
@@ -133,7 +149,7 @@ fan motions and swings of the outer petals.
 swing and completes the forward fan. The proof uses exact hinge
 identification from the flat net to control contacts at flat endpoints.
 
-To replay the six static results, three motion results and three abstract
+To replay the six static results, three motion results and four abstract
 theorems with all six checkers, run
 
 ~~~sh

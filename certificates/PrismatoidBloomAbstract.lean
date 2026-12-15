@@ -177,20 +177,6 @@ theorem two_planes_bloom {K : Set Spec.Space} (hp : Spec.OnTwoPlanes K) :
     ext
     simp
     tauto
-  obtain ⟨v,c,hn,hc⟩ := Geometry.common_plane p q r
-  have hne : inner ℝ v s ≠ c := by
-    intro e
-    have hi := h.inside
-    rw [he] at hi
-    apply Geometry.one_level_impossible hi hn (c := c)
-    apply Geometry.keep_level
-    rintro x (hx | hx)
-    · exact hc _ hx
-    · exact (mem_singleton_iff.mp hx).symm ▸ e
-  apply pyramid_blooms
-  classical
-  refine ⟨h.inside,{p,q,r},s,v,c,?_,hn,hne,?_⟩
-  · simpa only [Finset.coe_insert,Finset.coe_singleton] using he
-  · simpa only [← Finset.mem_coe,Finset.coe_insert,Finset.coe_singleton] using hc
+  exact Bloom.pyramid_of_layers (Geometry.tetra_layers h.inside he)
 
 end Prismatoid

@@ -228,9 +228,11 @@ theorem horizontal_pyramid {B : Set Point} {a : Point} (hb : Footprint B) (hh : 
   rw [← hg]
   exact chart_pyramid_blooms c w ha hh hi' g'
 
-theorem pyramid_of_layers {K B : Set Spec.Space} {s : Spec.Space}
+theorem pyramid_position {K B : Set Spec.Space} {s : Spec.Space}
     (hp : Geometry.Layers K B {s}) :
-    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+    ∃ (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) (b : Set Point) (p : Point) (h : ℝ),
+      Footprint b ∧ 0 < h ∧ (interior (hull b {p} h)).Nonempty ∧
+      K = Layout.restore g '' hull b {p} h ∧ B = Layout.restore g '' layer b 0 := by
   obtain ⟨g,b,a,h,hb,ha,hh,ek,eb,ea⟩ := hp.position
   obtain ⟨p,hp₁⟩ := ha.nonempty
   have ha' : a = {p} := by
@@ -254,7 +256,13 @@ theorem pyramid_of_layers {K B : Set Spec.Space} {s : Spec.Space}
     exact Geometry.three_flat hp.inside (by rw [hp.body,eB])
   have hi := hp.inside
   rw [ek,← (Layout.restore g).image_interior,image_nonempty,ha'] at hi
-  rw [ek,ha']
-  exact horizontal_pyramid ⟨hb,hb'⟩ hh hi g
+  exact ⟨g,b,p,h,⟨hb,hb'⟩,hh,hi,by rwa [ha'] at ek,eb⟩
+
+theorem pyramid_of_layers {K B : Set Spec.Space} {s : Spec.Space}
+    (hp : Geometry.Layers K B {s}) :
+    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+  obtain ⟨g,b,p,h,hb,hh,hi,ek,_⟩ := pyramid_position hp
+  rw [ek]
+  exact horizontal_pyramid hb hh hi g
 
 end Prismatoid.Bloom

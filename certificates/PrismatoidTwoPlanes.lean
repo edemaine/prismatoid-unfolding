@@ -48,6 +48,26 @@ theorem single_apex (hp : Layers K B {s}) : HasNet K := by
   · exact h
   exact (three_flat (p := p) (q := q) (r := s) hp.inside (by rw [hp.body,he])).elim
 
+/-- Any three vertices of a solid tetrahedron form a pyramid base. -/
+theorem tetra_layers (hi : (interior K).Nonempty)
+    (he : K = convexHull ℝ (({p,q,r} : Set Spec.Space) ∪ {s})) :
+    Layers K (convexHull ℝ ({p,q,r} : Set Spec.Space)) {s} := by
+  obtain ⟨v,c,hn,hc⟩ := common_plane p q r
+  have hne : c ≠ inner ℝ v s := by
+    intro e
+    rw [he] at hi
+    apply one_level_impossible hi hn (c := c)
+    apply keep_level
+    rintro x (hx | hx)
+    · exact hc _ hx
+    · exact (mem_singleton_iff.mp hx).symm ▸ e.symm
+  refine ⟨hi,by rw [convexHull_convexHull_union_left,← he],
+    ⟨_,((finite_singleton _).insert _).insert _,rfl⟩,
+    ⟨{s},finite_singleton _,(convexHull_singleton _).symm⟩,v,c,inner ℝ v s,hn,hne,
+    keep_level hc,?_⟩
+  intro x hx
+  rw [mem_singleton_iff.mp hx]
+
 /-- A solid which is a join of two segments is a pyramid over three
 of their endpoints. Interior rules out coincidence or coplanarity. -/
 theorem two_segments (hp : Layers K (segment ℝ p q) (segment ℝ r s)) : HasNet K := by
@@ -56,23 +76,7 @@ theorem two_segments (hp : Layers K (segment ℝ p q) (segment ℝ r s)) : HasNe
       convexHull_convexHull_union_left,convexHull_convexHull_union_right]
     congr 1
     ext; simp; tauto
-  obtain ⟨v,c,hn,hc⟩ := common_plane p q r
-  have hne : c ≠ inner ℝ v s := by
-    intro e
-    have hi := hp.inside
-    rw [he] at hi
-    apply one_level_impossible hi hn (c := c)
-    apply keep_level
-    rintro x (hx | hx)
-    · exact hc _ hx
-    · exact (mem_singleton_iff.mp hx).symm ▸ e.symm
-  apply single_apex (B := convexHull ℝ ({p,q,r} : Set Spec.Space)) (s := s)
-  refine ⟨hp.inside,by rw [convexHull_convexHull_union_left,← he],
-    ⟨_,((finite_singleton _).insert _).insert _,rfl⟩,
-    ⟨{s},finite_singleton _,(convexHull_singleton _).symm⟩,v,c,inner ℝ v s,hn,hne,
-    keep_level hc,?_⟩
-  intro x hx
-  rw [mem_singleton_iff.mp hx]
+  exact single_apex (tetra_layers hp.inside he)
 
 end Geometry
 
