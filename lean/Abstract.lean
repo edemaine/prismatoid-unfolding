@@ -51,7 +51,7 @@ planar point set `P.a` and lifted to height `P.h`. -/
 def Prismatoid.A (P : Prismatoid) : Set Space :=
   lift P.h '' convexHull ℝ P.a
 
-/-- The body of a prismatoid is the convex hull of its base and lid. -/
+/-- The body `P.body` is the convex hull of the base `P.B` and lid `P.A`. -/
 def Prismatoid.body (P : Prismatoid) : Set Space :=
   convexHull ℝ (P.B ∪ P.A)
 
@@ -65,7 +65,8 @@ def Prismatoid.HasPositiveVolume (P : Prismatoid) : Prop :=
 gives its dimension over the reals. -/
 def dim (S : Set Space) := Module.finrank ℝ (affineSpan ℝ S).direction
 
-/-- A facet is the entire two-dimensional section by a supporting plane.
+/-- A facet S of a solid K is its entire two-dimensional intersection
+with a supporting plane.
 `inner ℝ v x` is the dot product of the outward normal v with x. -/
 def Facet (K S : Set Space) : Prop :=
   dim S = 2 ∧ ∃ (v : Space) (c : ℝ), v ≠ 0 ∧
@@ -85,13 +86,15 @@ def Polygon (P : Set Plane) : Prop :=
   IsCompact P ∧ (interior P).Nonempty ∧
     ∃ n : ℕ, ∃ L : Fin n → Plane →ᵃ[ℝ] ℝ, P = {x | ∀ i, 0 ≤ L i x}
 
-/-- A net is a closed disk with polygonal boundary. Its continuous fold
-covers the surface, is injective on the interior, and acts by an affine
-isometry on each polygon in a finite subdivision.
+/-- A net of a solid K is a planar region U homeomorphic to a closed disk,
+with polygonal boundary. The continuous fold f maps U onto the surface
+of K, is injective on the interior of U, and acts by an affine isometry
+on each polygon in a finite subdivision.
 `Nonempty (U ≃ₜ Metric.closedBall (0 : Plane) 1)` says U is homeomorphic
 to the closed unit disk. `frontier` means boundary, `Set.range f` is the
 image of f, and `Set.InjOn f` restricts injectivity to the indicated set.
 `Pairwise` tests distinct indices and `⋃ i, P i` unions all the pieces.
+`segment ℝ x y` is the closed segment from x to y.
 `→ᵃⁱ[ℝ]` denotes an affine isometry. For `x : P i`, the pair `⟨x.val,hx⟩`
 represents the same point in U using the membership proof hx. -/
 def Net (K : Set Space) (U : Set Plane) (f : U → Space) : Prop :=
@@ -106,10 +109,11 @@ def Net (K : Set Space) (U : Set Plane) (f : U → Space) : Prop :=
 
 variable {K : Set Space}
 
-/-- An edge unfolding keeps a tree T of original hinges. The planar maps p
-place the whole facets rigidly, agree on each hinge, and form a net folding
-back face by face. Even boundary contacts must follow a chain of retained
-hinges all containing the same point.
+/-- An edge unfolding of K retains a tree T of hinges between facets.
+Each map `p i` places facet i rigidly in the plane. The placements agree
+along hinges and form a net that folds back onto K face by face.
+Two face copies meet in the net exactly at points joined by a chain
+of retained hinges through the same spatial point.
 `T.Adj i j` means faces i and j share a retained hinge. `T.IsTree` says
 the graph on all facets is connected and acyclic. `Relation.EqvGen`
 takes the equivalence closure, allowing a chain of zero or more hinges
@@ -128,6 +132,8 @@ def Unfolding (T : SimpleGraph (Face K)) (p : Face K → Space → Plane) : Prop
 /-- A blooming moves the closed facets continuously and rigidly from the
 solid to the planar placement, preserving hinges. Contacts only disappear.
 Any two points touching at time t already touched at every earlier time s.
+`f t i x` is the position at time t of point x on facet i. The isometry e
+embeds the final planar net in space.
 `Set.Icc 0 1 ×ˢ i.val` is the Cartesian product of the closed time interval
 [0, 1] and face i. In `ContinuousOn`, `z.1` is time and `z.2` is the
 material point, so continuity is joint in both. -/
@@ -157,11 +163,14 @@ def Petals (T : SimpleGraph (Face K)) (B A : Set Space) : Prop :=
     (∀ i, T.Adj b i ↔ dim (B ∩ i.val) = 1) ∧ (∃! i, T.Adj i a) ∧
     ∃ i, T.Adj i a ∧ (T.Adj b i ∨ ∃ j, T.Adj b j ∧ T.Adj j i)
 
-/-- A point set spans a polygon exactly when its convex hull has positive area. -/
+/-- A finite planar point set b spans a polygon if its convex hull has
+positive area. `(b : Set Plane)` views the finite set as a set of points. -/
 def SpansPolygon (b : Finset Plane) : Prop :=
   (interior (convexHull ℝ (b : Set Plane))).Nonempty
 
-/-- Theorem. Either polygonal cap may be prescribed as the base. -/
+/-- Theorem. When both caps have positive area, there is a petal unfolding
+with prescribed base `P.B` that blooms. The isometry g places the
+prismatoid in space. -/
 theorem prescribed_base (P : Prismatoid) (hh : 0 < P.h)
     (hb : SpansPolygon P.b) (ha : SpansPolygon P.a) (g : Space ≃ᵃⁱ[ℝ] Space) :
     let B := g '' P.B
@@ -170,19 +179,21 @@ theorem prescribed_base (P : Prismatoid) (hh : 0 < P.h)
     ∃ (T : SimpleGraph (Face K)), ∃ p, Unfolding T p ∧ Blooms T p ∧ Petals T B A :=
   AbstractBridge.prescribed
 
-/-- A caterpillar cut tree follows a simple path through all lid vertices.
-Each base vertex is a leaf attached to a lid vertex. The two sets of
-vertices together exhaust the solid's vertices.
-`K.extremePoints ℝ` is the vertex set of K. For `i : Fin n`, the indices
-`i.castSucc` and `i.succ` are i and i + 1 in `Fin (n+1)`. They select the
-endpoints of the ith closed segment of the path. -/
-def Caterpillar (K B A : Set Space) (C : Set (Set Space)) : Prop :=
-  Disjoint B A ∧ K.extremePoints ℝ = B.extremePoints ℝ ∪ A.extremePoints ℝ ∧
+/-- The cuts C form a caterpillar on the vertices of prismatoid P.
+Its spine is a simple path through all lid vertices. Each base vertex b
+is a leaf joined to the lid vertex `tip b`.
+`S.extremePoints ℝ` is the vertex set of a convex polytope S.
+For `i : Fin n`, the indices `i.castSucc` and `i.succ` are i and i + 1
+in `Fin (n+1)`. They select consecutive vertices of the path. -/
+def Caterpillar (P : Prismatoid) (C : Set (Set Space)) : Prop :=
+  let baseVertices := P.B.extremePoints ℝ
+  let lidVertices := P.A.extremePoints ℝ
+  Disjoint P.B P.A ∧ P.body.extremePoints ℝ = baseVertices ∪ lidVertices ∧
   ∃ n : ℕ, ∃ path : Fin (n+1) → Space, Function.Injective path ∧
-    Set.range path = A.extremePoints ℝ ∧
-    ∃ tip : Space → Space, (∀ b ∈ B.extremePoints ℝ, tip b ∈ A.extremePoints ℝ) ∧
+    Set.range path = lidVertices ∧
+    ∃ tip : Space → Space, (∀ b ∈ baseVertices, tip b ∈ lidVertices) ∧
     C = Set.range (fun i : Fin n => segment ℝ (path i.castSucc) (path i.succ)) ∪
-      (fun b => segment ℝ b (tip b)) '' B.extremePoints ℝ
+      (fun b => segment ℝ b (tip b)) '' baseVertices
 
 /-- A whole edge is a nontrivial segment exposed by a supporting plane.
 `IsExposed ℝ K E` says that E is the set of maximizers of a linear
@@ -190,34 +201,36 @@ functional on K. -/
 def Edge (K E : Set Space) : Prop :=
   IsExposed ℝ K E ∧ ∃ x y : Space, x ≠ y ∧ E = segment ℝ x y
 
-/-- Cutting C gives a net with one rigid polygon per facet. Its perimeter
-folds exactly onto the cuts, with two distinct copies along each open cut.
+/-- Cutting prismatoid P along the edges in C gives a net with one rigid
+polygon per facet. Its boundary folds exactly onto the cuts. Each point
+in the interior of a cut edge has at least two distinct boundary copies.
 No interior point folds onto the same point as any other point of the net.
 All base edges and exactly one lid edge remain intact.
 `⋃₀ C` is the union of all the edges in C. `openSegment ℝ p q` omits
 the endpoints of the segment from p to q. -/
-def CutNet (K B A : Set Space) (C : Set (Set Space)) : Prop :=
+def CutNet (P : Prismatoid) (C : Set (Set Space)) : Prop :=
+  let K := P.body
   ∃ (U : Set Plane) (f : U → Space), Net K U f ∧
     (∀ x y : U, x.val ∈ interior U → f x = f y → x = y) ∧
-    (∃ n : ℕ, ∃ P : Fin n → Set Plane, ∃ G : Fin n → Plane →ᵃⁱ[ℝ] Space,
-      (∀ i, Polygon (P i)) ∧
-      Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))) ∧
-      (⋃ i, P i) = U ∧
-      (∀ i (x : P i), ∃ hx : x.val ∈ U, f ⟨x.val,hx⟩ = G i x.val) ∧
-      (∀ i, Facet K (G i '' P i)) ∧ (∀ S, Facet K S → ∃! i, G i '' P i = S)) ∧
+    (∃ n : ℕ, ∃ piece : Fin n → Set Plane, ∃ G : Fin n → Plane →ᵃⁱ[ℝ] Space,
+      (∀ i, Polygon (piece i)) ∧
+      Pairwise (fun i j => Disjoint (interior (piece i)) (interior (piece j))) ∧
+      (⋃ i, piece i) = U ∧
+      (∀ i (x : piece i), ∃ hx : x.val ∈ U, f ⟨x.val,hx⟩ = G i x.val) ∧
+      (∀ i, Facet K (G i '' piece i)) ∧ (∀ S, Facet K S → ∃! i, G i '' piece i = S)) ∧
     (∀ E ∈ C, Edge K E) ∧ f '' {x : U | x.val ∈ frontier U} = ⋃₀ C ∧
     (∀ E ∈ C, ∃ p q : Space, p ≠ q ∧ E = segment ℝ p q ∧
       ∀ z ∈ openSegment ℝ p q, ∃ x y : U, x ≠ y ∧ x.val ∈ frontier U ∧
         y.val ∈ frontier U ∧ f x = z ∧ f y = z) ∧
-    (∀ E ∈ C, ¬ E ⊆ B) ∧ (∃! E, Edge K E ∧ E ⊆ A ∧ E ∉ C)
+    (∀ E ∈ C, ¬ E ⊆ P.B) ∧ (∃! E, Edge K E ∧ E ⊆ P.A ∧ E ∉ C)
 
-/-- Scale the vertical coordinate by h. -/
+/-- Multiply the vertical coordinate of a spatial point x by the factor h. -/
 def stretch (h : ℝ) (x : Space) : Space := !₂[x 0, x 1, h * x 2]
 
 /-- Theorem. Every solid prismatoid has a single tree of retained hinges
 that unfolds it at every positive height, even for point or segment caps.
-`{ P with h := h }` copies P with only its height changed. The bijection
-`e` sends each facet to its vertical stretch. In `T.comap e.symm`, two
+`{ P with h := h }` copies P with only its height changed. `≃` denotes a bijection.
+Here e sends each facet to its vertical stretch. In `T.comap e.symm`, two
 new facets are adjacent exactly when their preimages are adjacent in T. -/
 theorem all_heights (P : Prismatoid) (hp : 0 < P.h)
     (hi : P.HasPositiveVolume) :
@@ -228,8 +241,9 @@ theorem all_heights (P : Prismatoid) (hp : 0 < P.h)
         ∃ p, Unfolding (T.comap e.symm) p :=
   AbstractBridge.all_heights
 
-/-- Theorem. One finite set of cuts on P works at every positive height h
-after scaling vertically by h / P.h, with B as the prescribed base.
+/-- Theorem. When both caps have positive area, one caterpillar of cuts
+on P works at every positive height h with prescribed base `P.B`.
+Scale each cut vertically by `h / P.h`.
 In `(fun E => stretch (h / P.h) '' E) '' C`, the inner image stretches
 one edge point by point. The outer image applies this to every cut. -/
 theorem caterpillar_all_heights (P : Prismatoid) (hp : 0 < P.h)
@@ -237,7 +251,7 @@ theorem caterpillar_all_heights (P : Prismatoid) (hp : 0 < P.h)
     ∃ C : Set (Set Space), C.Finite ∧ ∀ h : ℝ, 0 < h →
       let Q := { P with h := h }
       let cuts := (fun E => stretch (h / P.h) '' E) '' C
-      Caterpillar Q.body Q.B Q.A cuts ∧ CutNet Q.body Q.B Q.A cuts :=
+      Caterpillar Q cuts ∧ CutNet Q cuts :=
   AbstractBridge.caterpillar_all_heights
 
 end Prismatoid.Abstract
