@@ -56,30 +56,10 @@ theorem refold_motion :
     obtain ⟨h,e⟩ := hG i x
     exact ⟨h,congrArg g e⟩
 
-/-- Moving the solid by g preserves the correspondence between the
-polygons in the net and the facets of the solid. -/
-theorem whole_motion :
-    Spec.WholeFacets (restore g '' K) (paper valid V F) (g ∘ M.refold) := by
-  obtain ⟨n,P,G,hP,hs,hu,hG,faces,all⟩ := M.whole
-  have moved (i : Fin n) : (g ∘ G i) '' P i = g '' (G i '' P i) :=
-    (image_image g (G i) (P i)).symm
-  rw [restore_image]
-  refine ⟨n,P,fun i => g.toAffineIsometry.comp (G i),hP,hs,hu,?_,?_,?_⟩
-  · intro i x
-    obtain ⟨h,e⟩ := hG i x
-    exact ⟨h,congrArg g e⟩
-  · intro i
-    change Spec.Facet _ ((g ∘ G i) '' P i)
-    rw [moved]
-    exact shift_facet g (faces i)
-  · intro S hS
-    obtain ⟨S,rfl⟩ : ∃ T, g '' T = S := ⟨_,g.toHomeomorph.image_preimage S⟩
-    change ∃! i, (g ∘ G i) '' P i = g '' S
-    simp only [moved, image_eq_image g.injective]
-    exact all S ((shift_facet_iff g).mp hS)
-
 theorem folds : (M.graphNet g).Folds := by
-  refine ⟨paper valid V F,g ∘ M.refold,M.refold_motion g,M.whole_motion g,?_,?_⟩
+  have finite : Finite (Spec.Faces (restore g '' K)) :=
+    (M.index g).finite_iff.mpr M.tree.finite
+  refine ⟨paper valid V F,g ∘ M.refold,M.refold_motion g,finite,?_,?_,?_⟩
   · change paper valid V F = ⋃ i, M.originalPlace g i '' i.val
     simp only [M.present_image]
     ext x
@@ -104,6 +84,16 @@ theorem folds : (M.graphNet g).Folds := by
     have e : M.fold z = p := M.fold_on j.property hp _
     rw [e]
     exact (restore g).apply_symm_apply x
+  · intro i
+    let j := M.index g i
+    change Spec.Polygon (M.originalPlace g i '' i.val) ∧
+      ∃ e : Spec.Plane →ᵃⁱ[ℝ] Spec.Space, ∀ x : ↥(M.originalPlace g i '' i.val),
+        ∃ hx : x.val ∈ paper valid V F, (g ∘ M.refold) ⟨x.val,hx⟩ = e x.val
+    rw [M.present_image g i]
+    refine ⟨M.piece_polygon j.property, g.toAffineIsometry.comp (M.panel j.property).intoSpace, ?_⟩
+    intro x
+    obtain ⟨hu,hf⟩ := M.refold_piece j.property x
+    exact ⟨hu,congrArg g hf⟩
 
 end Prismatoid.Solid.Layout
 

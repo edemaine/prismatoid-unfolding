@@ -1,8 +1,8 @@
 import Mathlib.Analysis.Convex.Exposed
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Affine.Isometry
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.LinearAlgebra.AffineSpace.Dimension
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 -- Only the proofs below depend on this project import.
 import AbstractBridge
@@ -84,41 +84,54 @@ where the hull must have positive area (`(interior Q).Nonempty`). -/
 def IsConvexPolygon (Q : Set Plane) : Prop :=
   (interior Q).Nonempty ∧ ∃ q : Finset Plane, Q = convexHull ℝ q
 
-/-- A net for an edge unfolding of a polyhedron P consists of a planar
-polygonal disk U and a function f that folds U continuously onto the
-surface of P. The fold must be injective on the interior of U. The disk
-must admit a finite subdivision into convex polygons such that f maps
-exactly one polygon rigidly onto each facet.
-Only the values of f on U matter. `Nonempty (U ≃ₜ Metric.closedBall (0 : Plane) 1)`
-says U is homeomorphic to the closed unit disk. `frontier` means boundary,
-`f '' U` is the image of U, and `Set.InjOn` restricts injectivity to a set.
-`⋃₀ 𝒬` is the union of the polygons in 𝒬. `𝒬.PairwiseDisjoint interior`
-says distinct polygons have disjoint interiors. `Set.BijOn (Set.image f)`
-says taking images under f gives a bijection from polygons to facets.
-`→ᵃⁱ[ℝ]` denotes an affine isometry, and `Set.EqOn f g Q` says f and g
-agree on Q. `⋃ i` takes an indexed union, and `segment ℝ x y` is the
-closed segment from x to y. -/
-def IsEdgeNet (P : Set Space) (U : Set Plane) (f : Plane → Space) : Prop :=
-  Nonempty (U ≃ₜ Metric.closedBall (0 : Plane) 1) ∧
-  ContinuousOn f U ∧ f '' U = frontier P ∧ Set.InjOn f (interior U) ∧
-  (∃ 𝒬 : Set (Set Plane), 𝒬.Finite ∧ ⋃₀ 𝒬 = U ∧ 𝒬.PairwiseDisjoint interior ∧
-    Set.BijOn (Set.image f) 𝒬 {S | IsFace P S 2} ∧
-    ∀ Q ∈ 𝒬, IsConvexPolygon Q ∧ ∃ g : Plane →ᵃⁱ[ℝ] Space, Set.EqOn f g Q) ∧
-  ∃ n : ℕ, ∃ a b : Fin n → Plane, frontier U = ⋃ i, segment ℝ (a i) (b i)
-
-/-- Theorem. Every solid prismatoid has an edge net, even when either
-or both caps are points or segments. The rigid motion g places the solid
-in arbitrary spatial coordinates. `Space ≃ᵃⁱ[ℝ] Space` denotes a bijective
-affine isometry of space. -/
-theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hi : 𝓟.HasPositiveVolume) (g : Space ≃ᵃⁱ[ℝ] Space) :
-    ∃ U f, IsEdgeNet (g '' 𝓟.body) U f :=
-  AbstractBridge.prismatoids_edge_unfold
-
 /-- `Facet P` is the type of facets of the polyhedron P.
 `{S : Set Space // IsFace P S 2}` pairs each set S with a proof that it is
 a facet. For `F : Facet P`, `F.val` is its underlying set of points. -/
 abbrev Facet (P : Set Space) := {S : Set Space // IsFace P S 2}
+
+/-- The region U of a net is the union of its planar facet copies.
+`net place` gives U directly from the placements.
+The notation `place F '' F.val` takes the image of F under its placement,
+and `⋃ F` unions all the copies. -/
+def net {P : Set Space} (place : Facet P → Space → Plane) : Set Plane :=
+  ⋃ F, place F '' F.val
+
+/-- An edge unfolding of a polyhedron P places one rigid copy of each
+of P's facets in a planar polygonal disk that folds onto the surface of P. -/
+structure EdgeUnfolding (P : Set Space) where
+  /-- The planar placement of each facet F, used only on points of F. -/
+  place : Facet P → Space → Plane
+  /-- The fold map from the planar region onto the surface of P.
+  Only its values on the planar region matter. -/
+  fold : Plane → Space
+  /-- Each copy is a convex polygon, and the fold agrees there with an
+  affine isometry that returns every placed point to its original point.
+  The notation `→ᵃⁱ[ℝ]` denotes an affine isometry and `Set.EqOn` means
+  equality on the given set. -/
+  rigid : ∀ F, let Q := place F '' F.val
+    IsConvexPolygon Q ∧ (∀ x ∈ F.val, fold (place F x) = x) ∧
+      ∃ g : Plane →ᵃⁱ[ℝ] Space, Set.EqOn fold g Q
+  /-- The planar region is homeomorphic to the closed unit disk. -/
+  disk : Nonempty (net place ≃ₜ Metric.closedBall (0 : Plane) 1)
+  /-- The image of the planar region under the fold is the boundary of P. -/
+  surface : fold '' net place = frontier P
+  /-- The fold is injective on the interior of the planar region. -/
+  injective : Set.InjOn fold (interior (net place))
+  /-- There are finitely many facets. -/
+  finite : Finite (Facet P)
+
+/-- The planar net of the edge unfolding N.
+We qualify `Abstract.net` because an unqualified `net` would refer to
+the method being defined. -/
+def EdgeUnfolding.net {P : Set Space} (N : EdgeUnfolding P) : Set Plane :=
+  Abstract.net N.place
+
+/-- Theorem. Every solid prismatoid has an edge net, even when either
+or both caps are points or segments. -/
+theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
+    (hi : 𝓟.HasPositiveVolume) :
+    ∃ _ : EdgeUnfolding 𝓟.body, True :=
+  AbstractBridge.prismatoids_edge_unfold
 
 variable {P : Set Space}
 
@@ -130,23 +143,17 @@ def IsPlacement {X : Type} [MetricSpace X] (T : SimpleGraph (Facet P))
   (∀ F, ∀ x ∈ F.val, ∀ y ∈ F.val, dist (p F x) (p F y) = dist x y) ∧
   (∀ F F', T.Adj F F' → ∀ x ∈ F.val ∩ F'.val, p F x = p F' x)
 
-/-- An edge unfolding of P retains a tree T of hinges between facets.
-Each map `p F` places facet F rigidly in the plane. The placements agree
-along hinges and form a net that folds back onto P face by face.
-Two face copies meet in the net exactly at points joined by a chain
-of retained hinges through the same spatial point.
+/-- The tree T gives the hinges of an edge net N. Adjacent facets share
+a whole edge, and copies of a spatial point meet exactly when a chain
+of retained hinges contains that point.
 `T.IsTree` says the graph on all facets is connected and acyclic.
 `Relation.EqvGen` takes the equivalence closure, allowing a chain of zero
-or more hinges through x. `p F '' F.val` is the planar image of facet F. -/
-def IsEdgeUnfolding (T : SimpleGraph (Facet P)) (p : Facet P → Space → Plane) : Prop :=
+or more hinges through x. -/
+def EdgeUnfolding.HasHinges (N : EdgeUnfolding P) (T : SimpleGraph (Facet P)) : Prop :=
   T.IsTree ∧
-  (∀ F F', T.Adj F F' → (affineSpan ℝ (F.val ∩ F'.val)).finDim = 1) ∧
-  IsPlacement T p ∧
-  (∀ F F', F ≠ F' → Disjoint (interior (p F '' F.val)) (interior (p F' '' F'.val))) ∧
-  (∀ F F' : Facet P, ∀ x ∈ F.val, ∀ y ∈ F'.val, p F x = p F' y ↔ x = y ∧
-    Relation.EqvGen (fun a b : Facet P => T.Adj a b ∧ x ∈ a.val ∩ b.val) F F') ∧
-  ∃ (U : Set Plane) (f : Plane → Space), IsEdgeNet P U f ∧ U = ⋃ F, p F '' F.val ∧
-    ∀ F, ∀ x ∈ F.val, f (p F x) = x
+  (∀ F G, T.Adj F G → (affineSpan ℝ (F.val ∩ G.val)).finDim = 1) ∧
+  ∀ F G, ∀ x ∈ F.val ∩ G.val, N.place F x = N.place G x ↔
+    Relation.EqvGen (fun a b : Facet P => T.Adj a b ∧ x ∈ a.val ∩ b.val) F G
 
 /-- A blooming moves the closed facets continuously and rigidly from the
 solid to the planar placement, preserving hinges. Contacts only disappear.
@@ -156,18 +163,20 @@ embeds the final planar net in space.
 `Set.Icc 0 1 ×ˢ F.val` is the Cartesian product of the closed time interval
 [0, 1] and facet F. In `ContinuousOn`, `z.1` is time and `z.2` is the
 material point, so continuity is joint in both. -/
-def Blooms (T : SimpleGraph (Facet P)) (p : Facet P → Space → Plane) : Prop :=
+def EdgeUnfolding.Blooms (N : EdgeUnfolding P) (T : SimpleGraph (Facet P)) : Prop :=
   ∃ f : ℝ → Facet P → Space → Space, ∃ e : Plane →ᵃⁱ[ℝ] Space,
     (∀ F, ContinuousOn (fun z : ℝ × Space => f z.1 F z.2) (Set.Icc 0 1 ×ˢ F.val)) ∧
     (∀ t ∈ Set.Icc (0 : ℝ) 1, IsPlacement T (f t)) ∧
-    (∀ F, ∀ x ∈ F.val, f 0 F x = x ∧ f 1 F x = e (p F x)) ∧
+    (∀ F, ∀ x ∈ F.val, f 0 F x = x ∧ f 1 F x = e (N.place F x)) ∧
     ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1, s ≤ t →
       ∀ F F' : Facet P, ∀ x ∈ F.val, ∀ y ∈ F'.val, f t F x = f t F' y → f s F x = f s F' y
 
-/-- Theorem. Every solid prismatoid admits an edge unfolding that blooms. -/
+/-- Theorem. Every solid prismatoid admits an edge unfolding that blooms.
+The rigid motion g places the solid in arbitrary spatial coordinates.
+`Space ≃ᵃⁱ[ℝ] Space` denotes a bijective affine isometry. -/
 theorem prismatoids_bloom (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
     (hi : 𝓟.HasPositiveVolume) (g : Space ≃ᵃⁱ[ℝ] Space) :
-    ∃ (T : SimpleGraph (Facet (g '' 𝓟.body))), ∃ p, IsEdgeUnfolding T p ∧ Blooms T p :=
+    ∃ N : EdgeUnfolding (g '' 𝓟.body), ∃ T, N.HasHinges T ∧ N.Blooms T :=
   AbstractBridge.prismatoids_bloom
 
 /-- A petal tree keeps every base edge and just one lid edge.
@@ -191,8 +200,7 @@ theorem prismatoids_bloom_with_prescribed_base
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) (g : Space ≃ᵃⁱ[ℝ] Space) :
     let B := g '' 𝓟.B
     let A := g '' 𝓟.A
-    ∃ (T : SimpleGraph (Facet (g '' 𝓟.body))), ∃ p,
-      IsEdgeUnfolding T p ∧ Blooms T p ∧ Petals T B A :=
+    ∃ N : EdgeUnfolding (g '' 𝓟.body), ∃ T, N.HasHinges T ∧ N.Blooms T ∧ Petals T B A :=
   AbstractBridge.prismatoids_bloom_with_prescribed_base
 
 /-- Multiply the vertical coordinate of a spatial point x by the factor h. -/
@@ -211,7 +219,7 @@ theorem prismatoids_admit_same_cutting_at_all_heights
       let 𝓟' := { 𝓟 with h := h }
       ∃ e : Facet 𝓟.body ≃ Facet 𝓟'.body,
         (∀ F, (e F).val = stretch (h / 𝓟.h) '' F.val) ∧
-        ∃ p, IsEdgeUnfolding (T.comap e.symm) p :=
+        ∃ N : EdgeUnfolding 𝓟'.body, N.HasHinges (T.comap e.symm) :=
   AbstractBridge.prismatoids_admit_same_cutting_at_all_heights
 
 /-- The cuts C form a caterpillar on the vertices of prismatoid 𝓟.
@@ -219,6 +227,7 @@ Its spine is a simple path through all lid vertices. Each base vertex b
 is a leaf joined to the lid vertex `tip b`.
 `S.extremePoints ℝ` is the vertex set of a convex polytope S.
 `Set.range path` is the set of vertices visited by the path.
+`segment ℝ p q` is the closed segment from p to q.
 For `i : Fin n`, the indices `i.castSucc` and `i.succ` are i and i + 1
 in `Fin (n+1)`. They select consecutive vertices of the path. -/
 def Caterpillar (𝓟 : Prismatoid) (C : Set (Set Space)) : Prop :=
@@ -235,7 +244,9 @@ def Caterpillar (𝓟 : Prismatoid) (C : Set (Set Space)) : Prop :=
 onto the cut edges, with at least two distinct boundary copies of every
 point in each open cut edge. No interior point shares its image with any
 other point of U. `openSegment ℝ p q` omits the endpoints p and q. -/
-def RealizesCuts (P : Set Space) (C : Set (Set Space)) (U : Set Plane) (f : Plane → Space) : Prop :=
+def EdgeUnfolding.RealizesCuts (N : EdgeUnfolding P) (C : Set (Set Space)) : Prop :=
+  let U := N.net
+  let f := N.fold
   (∀ x ∈ interior U, ∀ y ∈ U, f x = f y → x = y) ∧
   (∀ E ∈ C, IsFace P E 1) ∧ f '' frontier U = ⋃₀ C ∧
   ∀ E ∈ C, ∃ p q : Space, p ≠ q ∧ E = segment ℝ p q ∧
@@ -255,7 +266,7 @@ theorem prismatoids_admit_caterpillar_cuts_at_all_heights
       let cuts := (fun E => stretch (h / 𝓟.h) '' E) '' C
       Caterpillar 𝓟' cuts ∧
       (∀ E ∈ cuts, ¬ E ⊆ 𝓟'.B) ∧ (∃! E, IsFace 𝓟'.body E 1 ∧ E ⊆ 𝓟'.A ∧ E ∉ cuts) ∧
-      ∃ U f, IsEdgeNet 𝓟'.body U f ∧ RealizesCuts 𝓟'.body cuts U f :=
+      ∃ N : EdgeUnfolding 𝓟'.body, N.RealizesCuts cuts :=
   AbstractBridge.prismatoids_admit_caterpillar_cuts_at_all_heights
 
 end Prismatoid.Abstract

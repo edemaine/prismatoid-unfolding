@@ -10,8 +10,8 @@ All five statements take a prismatoid `𝓟 : Prismatoid`. Its base `𝓟.B` and
 lid `𝓟.A` lie at heights zero and `𝓟.h`. Their convex hull `𝓟.body` is a
 polyhedron, denoted by `P : Set Space` in the general definitions.
 
-* `prismatoids_edge_unfold` gives a planar disk and a fold mapping one
-  polygon rigidly onto each facet.
+* `prismatoids_edge_unfold` gives an `EdgeUnfolding` for `𝓟.body` in its given
+  coordinates. The facet placements determine the planar net.
 * `prismatoids_bloom` also gives a hinge tree and a continuous motion
   from the solid to the planar net.
 * `prismatoids_bloom_with_prescribed_base` keeps every base edge and
