@@ -556,7 +556,7 @@ def Net.motion {K : Set Spec.Space} (N : Net K) : Prop :=
     (∀ t F, Isometry (f t ∘ N.facetPlacement F)) ∧
     (∀ F G, N.hinges.Adj F G → ∀ (x : F.val) (y : G.val),
       Monotone (fun t => dist (f t (N.facetPlacement F x)) (f t (N.facetPlacement G y)))) ∧
-    ∀ x ∈ R, ∀ y ∈ R, Antitone (fun t => f t x = f t y)
+    ∀ x y : R, Antitone (fun t => f t x = f t y)
 
 theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfolding K)
     (h : D.Folds) (c : D.NoExtraContacts) :
@@ -750,7 +750,7 @@ theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.BloomsMonotonica
     rw [hinges] at edge
     simp only [Path.pi_coe,onFacet,(iso s).dist_eq,(iso t).dist_eq]
     exact mono F G edge x x.property y y.property s.property t.property hst
-  · intro z hz w hw s t hst
+  · rintro ⟨z,hz⟩ ⟨w,hw⟩ s t hst
     obtain ⟨F,x,rfl⟩ := mem_iUnion.mp hz
     obtain ⟨G,y,rfl⟩ := mem_iUnion.mp hw
     simp only [Path.pi_coe,onFacet,(iso s).injective.eq_iff,(iso t).injective.eq_iff]

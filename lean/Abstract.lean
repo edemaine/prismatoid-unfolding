@@ -15,12 +15,14 @@ import AbstractBridge
 /-!
 # Edge unfolding of convex prismatoids
 
-We prove that every convex polyhedron with vertices on two parallel planes
-can be cut along edges and unfolded continuously without overlap into an
-interior-connected planar region. One choice of cuts gives a net at every
-positive distance between the planes. If both planes contain polygonal faces,
-either can serve as the base, keeping all its edges and exactly one edge of
-the other face intact.
+We prove that every convex 3D polytope with vertices on two parallel planes
+can be cut along edges and unfolded continuously (bloomed) without
+collisions into an interior-connected planar region, with each hinge
+angle nondecreasing.
+One choice of cuts works at every positive distance between the planes.
+If both planes contain polygonal faces, either can serve as the base.
+We can then keep every base edge and exactly one lid edge intact, with
+the cuts forming a spanning caterpillar whose spine lies on the lid.
 
 To check that the results are stated correctly, you need only review the
 definitions and theorem statements in this file. Lean checks the proofs
@@ -51,7 +53,8 @@ def lift (h : ℝ) (x : Plane) : Space := !₂[x 0, x 1, h]
 
 /-- A prismatoid 𝓟 is the convex hull of two convex polygons in parallel
 planes at heights 0 and h. The finite planar point sets b and a generate
-the polygons. Either polygon may degenerate to a segment or a point.
+the polygons and may include points that are not vertices. Either polygon
+may degenerate to a segment or a point.
 The theorems require a solid body, so h is nonzero. A negative h
 places the lid below the base.
 In this file, we use `𝓟 : Prismatoid` for the data `𝓟.b`, `𝓟.a` and
@@ -181,10 +184,11 @@ each hinge never decrease, so neither does its interior dihedral angle.
 
 `f : Path a b` gives a continuous map on [0, 1] together with proofs
 that `f 0 = a` and `f 1 = b`. In `Path U.fold (lift 0)`, both endpoints
-are maps from the plane to space. The map `lift 0` places each planar
-point at height zero.
+are maps from the plane to space. Continuity is pointwise in time, so for
+each fixed z in the plane, `f t z` varies continuously with t.
 For a point x of facet F, let `z = U.place F x` be its position in the net.
-Then `f t z` moves continuously from `f 0 z = U.fold z = x` to `f 1 z = lift 0 z`.
+Its trajectory starts at `f 0 z = U.fold z = x` and ends at `f 1 z = lift 0 z`
+in the plane at height zero.
 `Isometry (f t ∘ U.place F)` requires all distances within F to stay
 constant throughout the motion.
 `Monotone` means nondecreasing, here applied to pairwise distances
@@ -197,7 +201,7 @@ def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
     (∀ t F, Isometry (f t ∘ U.place F)) ∧
     (∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
       Monotone (fun t => dist (f t (U.place F x)) (f t (U.place G y)))) ∧
-    ∀ x ∈ U.net, ∀ y ∈ U.net, Antitone (fun t => f t x = f t y)
+    ∀ x y : U.net, Antitone (fun t => f t x = f t y)
 
 /-- Theorem. Every solid prismatoid admits an edge unfolding that blooms
 monotonically. -/
@@ -215,14 +219,15 @@ Two distinct facets share an edge exactly when they have at least two
 points in common.
 
 For a facet F, `↑F` denotes its underlying point set `(F : Set Space)`.
-`∃ b a : Facet P, ↑b = B ∧ ↑a = A ∧ …` pairs B and A with proofs that
-they are facets of P, giving the base b and lid a as vertices of the hinge graph.
+`∃ b a : Facet 𝓟.body, ↑b = 𝓟.B ∧ ↑a = 𝓟.A ∧ …` pairs the base and lid
+with proofs that they are facets of `𝓟.body`, giving vertices b and a
+of the hinge graph.
 `∃! F, U.hinges.Adj F a` says exactly one facet F is hinged to the lid a.
 `U.hinges.edist b a` counts hinges on a shortest path from base b to
 lid a, or is ∞ if no path exists. Two intermediate facets give three hinges. -/
-def EdgeUnfolding.IsPetal (U : EdgeUnfolding P) (B A : Set Space) : Prop :=
-  ∃ b a : Facet P, ↑b = B ∧ ↑a = A ∧
-    (∀ F, U.hinges.Adj b F ↔ F ≠ b ∧ (B ∩ F).Nontrivial) ∧
+def IsPetal (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
+  ∃ b a : Facet 𝓟.body, ↑b = 𝓟.B ∧ ↑a = 𝓟.A ∧
+    (∀ F, U.hinges.Adj b F ↔ F ≠ b ∧ (𝓟.B ∩ F).Nontrivial) ∧
     (∃! F, U.hinges.Adj F a) ∧
     U.hinges.edist b a ≤ 3
 
@@ -236,7 +241,7 @@ a petal unfolding with prescribed base `𝓟.B` that blooms monotonically. -/
 theorem prismatoids_petal_bloom
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
-    ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically ∧ U.IsPetal 𝓟.B 𝓟.A :=
+    ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically ∧ IsPetal 𝓟 U :=
   AbstractBridge.prismatoids_petal_bloom
 
 /-!
@@ -285,7 +290,9 @@ is a leaf joined to the lid vertex `tip b`.
 Each edge `e ∈ U.cuts` is a set of points, the closed segment `segment ℝ p q`
 between its endpoints p and q.
 The bijection `spine : Fin n ≃ lidVertices` numbers the n lid vertices
-from 0 to n − 1. `SimpleGraph.pathGraph n` joins consecutive indices. -/
+from 0 to n − 1. `SimpleGraph.pathGraph n` joins consecutive indices.
+`{edge b (tip b) | b : baseVertices}` collects the leaf edges, one for
+each base vertex b. -/
 def IsCaterpillar (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
   let baseVertices := 𝓟.B.extremePoints ℝ
   let lidVertices := 𝓟.A.extremePoints ℝ
@@ -303,7 +310,7 @@ theorem prismatoids_same_caterpillar_cuts_at_all_heights
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
     ∃ U : EdgeUnfolding 𝓟.body,
-      U.IsPetal 𝓟.B 𝓟.A ∧
+      IsPetal 𝓟 U ∧
       IsCaterpillar 𝓟 U ∧
       WorksAtAllHeights 𝓟 U :=
   AbstractBridge.prismatoids_same_caterpillar_cuts_at_all_heights
