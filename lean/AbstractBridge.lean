@@ -1221,13 +1221,16 @@ theorem inside {b a : Finset Spec.Plane} {h : ℝ}
   rw [xyz.image_interior,he,xyz_aff.convex_hull,image_union,xyz_layer,xyz_layer,hs,ht] at hi
   exact hi
 
-def Net.petals {K : Set Spec.Space} (N : Net K) (B A : Set Spec.Space) : Prop :=
-  let hinged := N.hinges.Adj
+/-- The base, lid and bridge conditions depend only on the labeled hinges. -/
+def PetalHinges {K : Set Spec.Space} (H : SimpleGraph (Faces K)) (B A : Set Spec.Space) : Prop :=
+  let hinged := H.Adj
   ∃ b a F G : Faces K, b.val = B ∧ a.val = A ∧
     (∀ J ≠ b, (B ∩ J.val).Nontrivial → hinged b J) ∧
     (∀ J, hinged J a ↔ J = G) ∧
     hinged b F ∧
     (F = G ∨ hinged F G ∧ (A ∩ F.val).Subsingleton ∧ (B ∩ G.val).Subsingleton)
+
+abbrev Net.petals {K : Set Spec.Space} (N : Net K) := PetalHinges N.hinges
 
 /-- A rigid motion of the solid leaves the planar pieces in place.
 Reindex them by the moved facets and move only the values of the fold. -/
@@ -1970,20 +1973,181 @@ theorem boundary_at_all_heights
     exact ⟨x.val,hx,y.val,hy,fun h => hne (Subtype.ext h),
       congrArg g ((eq x).trans ex),congrArg g ((eq y).trans ey)⟩
 
+/-!
+## Petals and caterpillar cuts under changes of height
+
+Both transfer lemmas use just the hinge isomorphism and the facet images
+supplied by `WorksAtAllHeights`. Thus they apply to the very same unfolding
+that realizes the transported blooming schedule.
+-/
+
+private def cutEdges {K : Set Spec.Space} (H : SimpleGraph (Faces K)) : Set (Set Spec.Space) :=
+  {e | (IsExposed ℝ K e ∧ (affineSpan ℝ e).finDim = 1) ∧
+    ¬ ∃ i j, H.Adj i j ∧ e = i.val ∩ j.val}
+
+/-- The caterpillar condition with the same path and leaf data as in the abstract. -/
+def CaterpillarCuts {K : Set Spec.Space} (H : SimpleGraph (Faces K)) (B A : Set Spec.Space) : Prop :=
+  let edge (p q : Spec.Space) := segment ℝ p q
+  ∃ n : ℕ, ∃ spine : Fin n ≃ A.extremePoints ℝ,
+    ∃ tip : B.extremePoints ℝ → A.extremePoints ℝ,
+      let G := SimpleGraph.pathGraph n
+      cutEdges H = {E | ∃ i j, G.Adj i j ∧ E = edge (spine i) (spine j)} ∪
+        {edge x (tip x) | x : B.extremePoints ℝ}
+
+private def verticalScale (r : ℝ) (hr : r ≠ 0) : Spec.Space ≃ₗ[ℝ] Spec.Space where
+  toFun := stretch r
+  invFun := stretch r⁻¹
+  left_inv := by
+    intro x
+    change !₂[x 0, x 1, r⁻¹ * (r * x 2)] = x
+    rw [inv_mul_cancel_left₀ hr]
+    ext i
+    fin_cases i <;> rfl
+  right_inv := by
+    intro x
+    change !₂[x 0, x 1, r * (r⁻¹ * x 2)] = x
+    rw [mul_inv_cancel_left₀ hr]
+    ext i
+    fin_cases i <;> rfl
+  map_add' := by
+    intro x y
+    ext i
+    fin_cases i <;> simp [stretch,mul_add]
+  map_smul' := by
+    intro a x
+    ext i
+    fin_cases i <;> simp [stretch,mul_left_comm]
+
+private theorem scale_caps (b a : Finset Plane) {t : ℝ} (ht : t ≠ 0) (h : ℝ) :
+    stretch (h/t) '' cap b 0 = cap b 0 ∧ stretch (h/t) '' cap a t = cap a h := by
+  have send (q : Finset Plane) (z : ℝ) :
+      stretch (h/t) '' cap q z = cap q (h/t*z) := by
+    rw [cap,cap,image_image]
+    rfl
+  rw [send,send,mul_zero,div_mul_cancel₀ _ ht]
+  exact ⟨rfl,rfl⟩
+
+/-- A linear change of coordinates carries the cut edges exactly onto
+the new cuts if it carries facets according to the hinge isomorphism. -/
+private theorem map_cutEdges {K L : Set Spec.Space} {H : SimpleGraph (Faces K)}
+    {J : SimpleGraph (Faces L)} (e : H ≃g J) (g : Spec.Space ≃ₗ[ℝ] Spec.Space)
+    (body : g '' K = L) (faces : ∀ i, (e i).val = g '' i.val) :
+    cutEdges J = image g '' cutEdges H := by
+  have exposed {P S : Set Spec.Space} (f : Spec.Space ≃ₗ[ℝ] Spec.Space)
+      (hs : IsExposed ℝ P S) : IsExposed ℝ (f '' P) (f '' S) := by
+    intro hn
+    obtain ⟨u,hu⟩ := hs (image_nonempty.mp hn)
+    refine ⟨u.comp f.symm.toLinearMap.toContinuousLinearMap,?_⟩
+    ext x
+    obtain ⟨x,rfl⟩ := f.surjective x
+    have inv (y : Spec.Space) : f.symm.toLinearMap.toContinuousLinearMap (f y) = y :=
+      f.symm_apply_apply y
+    simp only [f.injective.mem_set_image,hu,mem_ofPred_eq,Set.forall_mem_image,
+      ContinuousLinearMap.comp_apply,inv]
+  ext E
+  obtain ⟨S,rfl⟩ : ∃ S, g '' S = E := ⟨_,image_preimage_eq _ g.surjective⟩
+  have ex : IsExposed ℝ L (g '' S) ↔ IsExposed ℝ K S := by
+    rw [← body]
+    refine ⟨fun hs => ?_,exposed g⟩
+    simpa only [image_image,LinearEquiv.symm_apply_apply,image_id'] using exposed g.symm hs
+  have dim : (affineSpan ℝ (g '' S)).finDim = (affineSpan ℝ S).finDim := by
+    let f := g.toLinearMap.toAffineMap
+    rw [show g '' S = f '' S from rfl,← AffineSubspace.map_span]
+    exact AffineSubspace.finDim_map_of_injective (f := f) g.injective _
+  have inj : Function.Injective (image g) := fun _ _ => (image_eq_image g.injective).mp
+  rw [inj.mem_set_image,cutEdges,cutEdges,mem_ofPred_eq,mem_ofPred_eq,ex,dim]
+  simp only [e.surjective.exists, e.map_rel_iff, faces, ← image_inter g.injective,
+    image_eq_image g.injective]
+
+/-- The same bridge facets still meet the appropriate base and lid edges
+after any nonzero change of height, including a reflection. -/
+theorem petals_at_height {b a : Finset Plane} {t h : ℝ} (ht : t ≠ 0) (hh : h ≠ 0)
+    {H : SimpleGraph (Faces (convexHull ℝ (cap b 0 ∪ cap a t)))}
+    {J : SimpleGraph (Faces (convexHull ℝ (cap b 0 ∪ cap a h)))}
+    (e : H ≃g J) (faces : ∀ i, (e i).val = stretch (h/t) '' i.val)
+    (petal : PetalHinges H (cap b 0) (cap a t)) :
+    PetalHinges J (cap b 0) (cap a h) := by
+  obtain ⟨B,A,F,G,hB,hA,kept,onlyG,first,step⟩ := petal
+  have inj : Function.Injective (stretch (h/t)) := (verticalScale _ (div_ne_zero hh ht)).injective
+  obtain ⟨base,lid⟩ := scale_caps b a ht h
+  refine ⟨e B,e A,e F,e G,?_,?_,?_,?_,e.map_rel_iff.mpr first,?_⟩
+  · rw [faces,hB,base]
+  · rw [faces,hA,lid]
+  · intro X ne points
+    obtain ⟨Y,rfl⟩ := e.surjective X
+    apply e.map_rel_iff.mpr
+    apply kept Y (fun eq => ne (congrArg e eq))
+    rw [← image_nontrivial inj,image_inter inj,base,← faces]
+    exact points
+  · intro X
+    obtain ⟨Y,rfl⟩ := e.surjective X
+    rw [e.map_rel_iff,e.injective.eq_iff]
+    exact onlyG Y
+  rcases step with eq | ⟨adj,top,bot⟩
+  · exact Or.inl (congrArg e eq)
+  refine Or.inr ⟨e.map_rel_iff.mpr adj,?_,?_⟩
+  · have sub := top.image (stretch (h/t))
+    rwa [image_inter inj,lid,← faces] at sub
+  · have sub := bot.image (stretch (h/t))
+    rwa [image_inter inj,base,← faces] at sub
+
+/-- The stretched lid vertices occur in the same spine order. Each
+stretched base vertex attaches to the image of its original lid vertex. -/
+theorem caterpillar_at_height {b a : Finset Plane} {t h : ℝ} (ht : t ≠ 0) (hh : h ≠ 0)
+    {H : SimpleGraph (Faces (convexHull ℝ (cap b 0 ∪ cap a t)))}
+    {J : SimpleGraph (Faces (convexHull ℝ (cap b 0 ∪ cap a h)))}
+    (e : H ≃g J) (faces : ∀ i, (e i).val = stretch (h/t) '' i.val)
+    (tree : CaterpillarCuts H (cap b 0) (cap a t)) :
+    CaterpillarCuts J (cap b 0) (cap a h) := by
+  let g := verticalScale (h/t) (div_ne_zero hh ht)
+  have base : g '' cap b 0 = cap b 0 := (scale_caps b a ht h).1
+  have lid : g '' cap a t = cap a h := (scale_caps b a ht h).2
+  have body : g '' convexHull ℝ (cap b 0 ∪ cap a t) = convexHull ℝ (cap b 0 ∪ cap a h) := by
+    rw [show g '' convexHull ℝ (cap b 0 ∪ cap a t) = convexHull ℝ (g '' (cap b 0 ∪ cap a t))
+      from g.toLinearMap.image_convexHull _,image_union,base,lid]
+  have vertices (S : Set Spec.Space) : (g '' S).extremePoints ℝ = g '' S.extremePoints ℝ := by
+    have seg (x y : Spec.Space) : g '' openSegment ℝ x y = openSegment ℝ (g x) (g y) :=
+      image_openSegment ℝ g.toLinearMap.toAffineMap x y
+    ext x
+    obtain ⟨x,rfl⟩ := g.surjective x
+    simp only [g.injective.mem_set_image,mem_extremePoints,Set.forall_mem_image,
+      g.injective.eq_iff,← seg]
+  have seg (x y : Spec.Space) : g '' segment ℝ x y = segment ℝ (g x) (g y) :=
+    image_segment ℝ g.toLinearMap.toAffineMap x y
+  obtain ⟨n,spine,tip,eq⟩ := tree
+  let top := Equiv.Set.image g ((cap a t).extremePoints ℝ) g.injective
+  let bot := Equiv.Set.image g ((cap b 0).extremePoints ℝ) g.injective
+  unfold CaterpillarCuts
+  have botEq := vertices (cap b 0)
+  have topEq := vertices (cap a t)
+  rw [base] at botEq
+  rw [lid] at topEq
+  rw [botEq,topEq]
+  refine ⟨n,spine.trans top,top ∘ tip ∘ bot.symm,?_⟩
+  dsimp only at eq ⊢
+  rw [map_cutEdges e g body faces,eq,image_union]
+  congr 1
+  · ext E
+    constructor
+    · rintro ⟨_,⟨i,j,adj,rfl⟩,rfl⟩
+      exact ⟨i,j,adj,seg _ _⟩
+    · rintro ⟨i,j,adj,rfl⟩
+      exact ⟨_,⟨i,j,adj,rfl⟩,seg _ _⟩
+  · ext E
+    constructor
+    · rintro ⟨_,⟨x,rfl⟩,rfl⟩
+      refine ⟨bot x,?_⟩
+      rw [Function.comp_apply,Function.comp_apply,bot.symm_apply_apply]
+      exact (seg _ _).symm
+    · rintro ⟨y,rfl⟩
+      obtain ⟨x,rfl⟩ := bot.surjective y
+      rw [Function.comp_apply,Function.comp_apply,bot.symm_apply_apply]
+      exact ⟨_,⟨x,rfl⟩,seg _ _⟩
+
 abbrev same_caterpillar_cuts_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
-  let B := cap b 0
-  let A := cap a t
   let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)
-  ∃ D : Net (K t), D.petals B A ∧
-    (let C := {e | (IsExposed ℝ (K t) e ∧ (affineSpan ℝ e).finDim = 1) ∧
-       ¬ ∃ i j, D.hinges.Adj i j ∧ e = i.val ∩ j.val}
-     let edge (p q : Spec.Space) := segment ℝ p q
-     ∃ n : ℕ, ∃ spine : Fin n ≃ A.extremePoints ℝ,
-       ∃ tip : B.extremePoints ℝ → A.extremePoints ℝ,
-         let G := SimpleGraph.pathGraph n
-         C = {E | ∃ i j, G.Adj i j ∧ E = edge (spine i) (spine j)} ∪
-           {edge x (tip x) | x : B.extremePoints ℝ}) ∧
-    worksAtAllHeights K t D
+  ∃ D : Net (K t), D.petals (cap b 0) (cap a t) ∧
+    CaterpillarCuts D.hinges (cap b 0) (cap a t) ∧ worksAtAllHeights K t D
 
 theorem same_caterpillar_cuts_at_all_heights_witness
     {b a : Finset Plane} {t : ℝ}
@@ -2002,6 +2166,7 @@ theorem same_caterpillar_cuts_at_all_heights_witness
       ((b.finite_toSet.image (level 0)).union (a.finite_toSet.image (level t))).isCompact_convexHull ℝ
     have hv : Convex ℝ (prism b a t) := convex_convexHull ℝ _
     obtain ⟨m,path,hp,hr,tip,htip,hcuts⟩ := tree.cuts
+    unfold CaterpillarCuts cutEdges
     simp_rw [← edge_iff hc hv]
     rw [← hr] at htip ⊢
     refine ⟨m + 1,Equiv.ofInjective path hp,fun x => ⟨tip x,htip x x.property⟩,?_⟩
