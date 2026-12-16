@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Convex.Exposed
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Affine.Isometry
 import Mathlib.Basic.SetLike.Basic
 import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -9,6 +8,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Set.Pairwise.Basic
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Topology.MetricSpace.Isometry
 import Mathlib.Topology.Path
 import Mathlib.Topology.UnitInterval
 
@@ -124,13 +124,6 @@ Lean can infer P from an argument such as `F : Facet P`.
 -/
 variable {P : Set Space}
 
-/-- Given a map `develop F` placing each facet F of P into the plane,
-`net develop` is the union of the resulting images.
-`Set.range f` is the set of all values of `f`, and
-`⋃ F : Facet P` takes the union over all facets. -/
-def net (develop : (F : Facet P) → F → Plane) : Set Plane :=
-  ⋃ F : Facet P, Set.range (develop F)
-
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
 of P's facets in the plane without overlap, forming an interior-connected
 polygonal region. -/
@@ -146,9 +139,11 @@ structure EdgeUnfolding (P : Set Space) where
   contacts. A point on a cut may have several planar copies. -/
   nonoverlap : ∀ F G : Facet P, ∀ (x : F) (y : G),
     develop F x = develop G y → (x : Space) = (y : Space)
-  /-- The interior of the net is nonempty, and any two of its points can
-  be joined by a path staying in the interior. -/
-  connected : IsPathConnected (interior (net develop))
+  /-- The net is the union of the developed facets. Its interior must
+  be nonempty and path-connected.
+  `Set.range f` is the set of all values of `f`, and `⋃ F` takes
+  the union over all facets. -/
+  connected : IsPathConnected (interior (⋃ F, Set.range (develop F)))
 
 /-- Theorem. Every solid prismatoid has an edge unfolding, even when the
 base, the lid, or both degenerate to points or segments. -/
