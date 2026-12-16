@@ -447,22 +447,21 @@ theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
     union_eq inverse rigid
   exact ⟨N,hu,hf⟩
 
-def hasHinges {K : Set Spec.Space} (N : Net K) (T : SimpleGraph (Faces K)) : Prop :=
-  T.IsTree ∧
-  (∀ i j, T.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1) ∧
+def hasHinges {K : Set Spec.Space} (N : Net K) (H : SimpleGraph (Faces K)) : Prop :=
+  (∀ i j, H.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1) ∧
   ∀ (i j : Faces K) (x : i.val) (y : j.val), N.facetPlacement i x = N.facetPlacement j y ↔
     x.val = y.val ∧
-      Relation.EqvGen (fun a b : Faces K => T.Adj a b ∧ x.val ∈ a.val ∩ b.val) i j
+      Relation.EqvGen (fun a b : Faces K => H.Adj a b ∧ x.val ∈ a.val ∩ b.val) i j
 
 def placement {K : Set Spec.Space} {X : Type} [MetricSpace X]
-    (T : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → X) : Prop :=
+    (H : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → X) : Prop :=
   (∀ i, ∀ x ∈ i.val, ∀ y ∈ i.val, dist (p i x) (p i y) = dist x y) ∧
-  (∀ i j, T.Adj i j → ∀ x ∈ i.val ∩ j.val, p i x = p j x)
+  (∀ i j, H.Adj i j → ∀ x ∈ i.val ∩ j.val, p i x = p j x)
 
-def motion {K : Set Spec.Space} (T : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
+def motion {K : Set Spec.Space} (H : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
   ∃ f : ℝ → Faces K → Spec.Space → Spec.Space, ∃ e : Plane →ᵃⁱ[ℝ] Spec.Space,
     (∀ i, ContinuousOn (fun z : ℝ × Spec.Space => f z.1 i z.2) (Icc 0 1 ×ˢ i.val)) ∧
-    (∀ t ∈ Icc (0 : ℝ) 1, placement T (f t)) ∧
+    (∀ t ∈ Icc (0 : ℝ) 1, placement H (f t)) ∧
     (∀ i, ∀ x : i.val, f 0 i x = x.val ∧ f 1 i x = e (p i x.val)) ∧
     ContactsDecrease (P := fun i => i.val) f
 
@@ -471,7 +470,7 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
     ∃ N : Net K, N.place = D.place ∧ hasHinges N D.hinges := by
   obtain ⟨U,f,net,_,cover,inverse,pieces⟩ := h
   obtain ⟨N,_,place,_⟩ := net_of_placements D.place net solid cover inverse (fun i => (pieces i).2)
-  refine ⟨N,place,D.tree,D.original_edges,?_⟩
+  refine ⟨N,place,D.original_edges,?_⟩
   intro i j x y
   simpa only [Net.facetPlacement,place] using c i j x.val x.property y.val y.property
 
@@ -569,8 +568,8 @@ theorem edge_unfold_witness {b a : Finset Plane} {h : ℝ}
   exact ⟨N⟩
 
 abbrev bloom_result (b a : Finset Plane) (h : ℝ) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) : Prop :=
-    ∃ N : Net (g '' convexHull ℝ (cap b 0 ∪ cap a h)), ∃ T,
-      hasHinges N T ∧ motion T N.place
+    ∃ N : Net (g '' convexHull ℝ (cap b 0 ∪ cap a h)), ∃ H,
+      hasHinges N H ∧ motion H N.place
 
 theorem bloom_witness {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
     (hh : 0 < h := by assumption)
@@ -626,11 +625,11 @@ abbrev bloom_with_prescribed_base_result (b a : Finset Plane) (h : ℝ) (g : Spe
     let B := g '' cap b 0
     let A := g '' cap a h
     let K := g '' convexHull ℝ (cap b 0 ∪ cap a h)
-    ∃ N : Net K, ∃ T, hasHinges N T ∧ motion T N.place ∧
+    ∃ N : Net K, ∃ H, hasHinges N H ∧ motion H N.place ∧
       ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-        (∀ i, T.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
-        (∃! i, T.Adj i a) ∧
-        ∃ i, T.Adj i a ∧ (T.Adj b i ∨ ∃ j, T.Adj b j ∧ T.Adj j i)
+        (∀ i, H.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
+        (∃! i, H.Adj i a) ∧
+        ∃ i, H.Adj i a ∧ (H.Adj b i ∨ ∃ j, H.Adj b j ∧ H.Adj j i)
 
 theorem bloom_with_prescribed_base_witness
     {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
@@ -646,10 +645,10 @@ theorem bloom_with_prescribed_base_witness
 
 abbrev admit_same_cutting_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
     let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)
-    ∃ T : SimpleGraph (Faces (K t)), T.IsTree ∧ ∀ h : ℝ, 0 < h →
+    ∃ H : SimpleGraph (Faces (K t)), ∀ h : ℝ, 0 < h →
       ∃ e : Faces (K t) ≃ Faces (K h),
         (∀ i, (e i).val = stretch (h/t) '' i.val) ∧
-        ∃ N : Net (K h), hasHinges N (T.comap e.symm)
+        ∃ N : Net (K h), hasHinges N (H.comap e.symm)
 
 theorem admit_same_cutting_at_all_heights_witness
     {b a : Finset Plane} {t : ℝ}
@@ -661,7 +660,7 @@ theorem admit_same_cutting_at_all_heights_witness
   rw [funext (hull_caps b a)]
   obtain ⟨⟨_,works⟩,ins⟩ := Height.horizontal ht hi
   obtain ⟨D,_,_,adj⟩ := works t ht
-  refine ⟨D.hinges,D.tree,fun h hh => ?_⟩
+  refine ⟨D.hinges,fun h hh => ?_⟩
   obtain ⟨E,f,c,adj'⟩ := works h hh
   obtain ⟨e,he⟩ := Height.correspondence ht hh ins
   refine ⟨e,he,?_⟩
@@ -825,8 +824,8 @@ theorem prismatoids_edge_unfold {b a : Finset Plane} {h : ℝ}
 theorem prismatoids_bloom {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
     {Goal : Prop}
     (transfer : bloom_result b a h g → Goal := by
-      rintro ⟨N,T,hinges,motion⟩
-      exact ⟨prismatoid_edge_net% N,T,hinges,motion⟩)
+      rintro ⟨N,H,hinges,motion⟩
+      exact ⟨prismatoid_edge_net% N,H,hinges,motion⟩)
     (hh : 0 < h := by assumption)
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) : Goal :=
   transfer (bloom_witness hh hi)
@@ -834,8 +833,8 @@ theorem prismatoids_bloom {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃ�
 theorem prismatoids_bloom_with_prescribed_base {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
     {Goal : Prop}
     (transfer : bloom_with_prescribed_base_result b a h g → Goal := by
-      rintro ⟨N,T,hinges,motion,petals⟩
-      exact ⟨prismatoid_edge_net% N,T,hinges,motion,petals⟩)
+      rintro ⟨N,H,hinges,motion,petals⟩
+      exact ⟨prismatoid_edge_net% N,H,hinges,motion,petals⟩)
     (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
     (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
     (hh : 0 < h := by assumption) : Goal :=
@@ -844,8 +843,8 @@ theorem prismatoids_bloom_with_prescribed_base {b a : Finset Plane} {h : ℝ} {g
 theorem prismatoids_admit_same_cutting_at_all_heights {b a : Finset Plane} {t : ℝ}
     {Goal : Prop}
     (transfer : admit_same_cutting_at_all_heights_result b a t → Goal := by
-      rintro ⟨T,tree,all⟩
-      refine ⟨T,tree,fun h hh => ?_⟩
+      rintro ⟨H,all⟩
+      refine ⟨H,fun h hh => ?_⟩
       obtain ⟨e,stretchFacet,N,hinges⟩ := all h hh
       exact ⟨e,stretchFacet,prismatoid_edge_net% N,hinges⟩)
     (ht : 0 < t := by assumption)

@@ -12,11 +12,11 @@ polyhedron, denoted by `P : Set Space` in the general definitions.
 
 * `prismatoids_edge_unfold` gives an `EdgeUnfolding` for `𝓟.body` in its given
   coordinates. The facet placements determine the planar net.
-* `prismatoids_bloom` also gives a hinge tree and a continuous motion
+* `prismatoids_bloom` also gives a hinge graph and a continuous motion
   from the solid to the planar net.
 * `prismatoids_bloom_with_prescribed_base` keeps every base edge and
   exactly one lid edge intact when both polygons have positive area.
-* `prismatoids_admit_same_cutting_at_all_heights` gives a single tree of
+* `prismatoids_admit_same_cutting_at_all_heights` gives a single graph of
   retained hinges that works at every positive height.
 * `prismatoids_admit_caterpillar_cuts_at_all_heights` gives the cut edges
   as a spanning caterpillar with the prescribed base when both polygons
