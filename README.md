@@ -3,6 +3,7 @@
 *Erik D. Demaine and Joseph O'Rourke*
 
 [**Read the paper (PDF)**](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
+· [**Lean formalization**](lean/Abstract.lean)
 · [**Animate the unfolding**](https://edemaine.github.io/prismatoid-unfolding/)
 · [**Mathematica examples**](mathematica/)
 
@@ -22,6 +23,11 @@ petal choice is nonoverlapping. The existence and continuous-blooming
 theorems are formally verified in Lean 4, and all examples and
 constructions are checked in exact arithmetic.
 
+**Interested in the Lean formalization?** Start with
+[Abstract.lean](lean/Abstract.lean). Its definitions and five theorem
+statements are all you need to review to check that the results are
+stated correctly. Lean checks the proofs.
+
 ## Quick reference
 
 | Question | Where to look |
@@ -35,7 +41,7 @@ constructions are checked in exact arithmetic.
 | Can the same net be opened continuously? | [Continuous blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.3), [opening schedule and checks](python/README.md#opening-the-net) |
 | What if I start with a different embedded petal net? | [Sufficient conditions for blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C), [test a supplied net](python/README.md#starting-with-a-particular-petal-tree) |
 | Does every petal choice work for tall prismatoids? | [Counterexample and corrected height bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4), [exact witness](python/verify_tall_petals.py) |
-| How can I check the formal Lean proof? | [Abstract statements](lean/Abstract.lean), [blooming module](lean/PrismatoidBloomAbstract.lean), [verification instructions](lean/README.md#continuous-opening) (Lean & Mathlib 4.35.0) |
+| How can I check the formal Lean proof? | [Abstract.lean](lean/Abstract.lean), [rechecking instructions](lean/README.md#rechecking) (Lean & Mathlib 4.35.0) |
 
 [Lean proofs](lean/) · [Python tools and checks](python/) · [Visualizer source](web/) · [Mathematica](mathematica/)
 
