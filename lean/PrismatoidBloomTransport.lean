@@ -73,18 +73,21 @@ theorem to_plane_isometry {E : Point → Space}
   rw [xyz_sub,xy_sub,xyz_sq,xy_sq]
   exact hE p q
 
-theorem layout_blooms_in (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+private def layoutPosition (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+    (position : ℝ → Subtype valid → Space → Space) :
+    ℝ → Spec.Faces (Layout.restore g '' K) → Spec.Space → Spec.Space :=
+  fun t i p => Layout.restore g (position t (M.index g i) ((Layout.restore g).symm p))
+
+private theorem layout_blooming_in (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
     (E : Point → Space) (hE : ∀ p q, square (E p-E q) = FanMotion.sq (p-q))
     (m : MotionBetween (fun i : Subtype valid => V i.val)
       (admissible (fun i : Subtype valid => V i.val) (fun i j : Subtype valid => R i.val j.val))
       (fun _ => id) (fun i p => E (F i.val p))) :
-    (M.graphNet g).Blooms := by
-  let embed := (to_plane_isometry hE).affineIsometryOfStrictConvexSpace
+    (M.graphNet g).IsBlooming (layoutPosition M g m.position)
+      (g.toAffineIsometry.comp (to_plane_isometry hE).affineIsometryOfStrictConvexSpace) := by
   let J := M.index g
   let S := Layout.restore g
-  let f (t : ℝ) (i : Spec.Faces (S '' K)) (p : Spec.Space) :=
-    S (m.position t (J i) (S.symm p))
-  refine ⟨f,g.toAffineIsometry.comp embed,?_,?_,?_,?_,?_⟩
+  refine ⟨?_,?_,?_,?_,?_⟩
   · intro i
     exact S.continuous.comp_continuousOn ((m.continuous (J i)).comp
       (continuous_fst.prodMk (S.symm.continuous.comp continuous_snd)).continuousOn
@@ -115,10 +118,30 @@ theorem layout_blooms_in (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[
     apply congrArg S
     exact m.contacts s hs t ht hst _ _ _ (M.present g hp) _ (M.present g hq) (S.injective he)
 
-theorem layout_blooms (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
-    (m : LayoutOpening V R F valid) : (M.graphNet g).Blooms := by
-  apply layout_blooms_in M g (lift 0) _ m
-  intro p q
-  simp [lift,square]
+theorem layout_blooms_monotonically_in (M : Layout K valid V R r F)
+    (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) (E : Point → Space)
+    (hE : ∀ p q, square (E p-E q) = FanMotion.sq (p-q))
+    (m : MotionBetween (fun i : Subtype valid => V i.val)
+      (admissible (fun i : Subtype valid => V i.val) (fun i j => R i.val j.val))
+      (fun _ => id) (fun i p => E (F i.val p)))
+    (monotone : m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q))) :
+    (M.graphNet g).BloomsMonotonically := by
+  refine ⟨_,_,layout_blooming_in M g E hE m,?_⟩
+  intro i j edge p hp q hq
+  let S := Layout.restore g
+  let J := M.index g
+  have forward {i j : Spec.Faces (S '' K)} {p q : Spec.Space}
+      (edge : R (J i).val (J j).val) (hp : p ∈ i.val) (hq : q ∈ j.val) :
+      MonotoneOn (fun t => dist (layoutPosition M g m.position t i p)
+        (layoutPosition M g m.position t j q)) (Icc (0 : ℝ) 1) := by
+    intro s hs t ht hst
+    have squared : dist (S (m.position s (J i) (S.symm p))) (S (m.position s (J j) (S.symm q))) ^ 2 ≤
+        dist (S (m.position t (J i) (S.symm p))) (S (m.position t (J j) (S.symm q))) ^ 2 := by
+      rw [restore_dist_sq,restore_dist_sq]
+      exact monotone _ _ edge _ (M.present g hp) _ (M.present g hq) hs ht hst
+    exact (sq_le_sq₀ dist_nonneg dist_nonneg).mp squared
+  rcases (M.hinge_iff g).mp edge with edge | edge
+  · exact forward edge hp hq
+  · simpa only [dist_comm] using forward edge hq hp
 
 end Prismatoid.Bloom

@@ -5,7 +5,7 @@ import PrismatoidBloomRoll
 
 /-!
 Public statements for convex prismatoids. See the definition
-of `EdgeUnfolding.Blooms` in PrismatoidBloomSpec for the motion
+of `EdgeUnfolding.BloomsMonotonically` in PrismatoidBloomSpec for the motion
 conditions. Lean checks the coordinate construction through the
 imported proofs.
 -/
@@ -35,10 +35,10 @@ theorem graph_blooms {c : Chart} (w : Plan c) {h : ℝ} {valid : FaceId → Prop
     (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
     (M : Layout (hull c.B c.A h) valid (c.source h) R .base (w.placeMap h))
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j) :
-    (M.graphNet g).Blooms := by
-  obtain ⟨E,hE,⟨m⟩⟩ := w.chart_opening hh hV hR
+    (M.graphNet g).BloomsMonotonically := by
+  obtain ⟨E,hE,m,mono⟩ := w.chart_opening hh hV hR
     (fun _ hi => ((M.faces.facets hi).compact M.compact).isClosed) (fun _ hi => M.subset hi)
-  exact layout_blooms_in M g E hE m
+  exact layout_blooms_monotonically_in M g E hE m mono
 
 theorem normalized_body {B A : Set Point} {c : Chart} {h : ℝ} (m : Motion)
     (eB : m.f '' B = c.B) (eA : m.f '' A = c.A)
@@ -65,7 +65,7 @@ theorem horizontal_both_caps {B A : Set Point} {h : ℝ} (hb : Footprint B) (ha 
     (hh : 0 < h) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
     ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull B A h),
       D.PetalChoice (Layout.restore g '' layer B 0) (Layout.restore g '' layer A h) ∧
-        D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+        D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   obtain ⟨m,c,eB,eA,hA,⟨w⟩⟩ := hb.normalize ha
   let g' := (chartIso m).symm.trans g
   have hi := hull_inside (Disks.full_inside c.base.convex c.base.full)
@@ -85,7 +85,7 @@ theorem horizontal_both_caps {B A : Set Point} {h : ℝ} (hb : Footprint B) (ha 
       hull_convex c.base.convex (Polygon.convex _ _) h,hi,w.tree,n.catalog,hBoundary,n.embedded⟩
   have e : ∃ D : Spec.EdgeUnfolding (Layout.restore g' '' hull c.B c.A h),
       D.PetalChoice (Layout.restore g' '' layer c.B 0) (Layout.restore g' '' layer c.A h) ∧
-        D.Folds ∧ D.NoExtraContacts ∧ D.Blooms :=
+        D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically :=
     ⟨M.graphNet g',M.choice g' w.cap_tree (fun _ hv => w.keeps hh hA hv),M.folds g',M.exact_contacts g',
       graph_blooms w hh g' M (fun _ e => e) (fun _ _ e => e)⟩
   rwa [normalized_body m eB eA g,normalized_layer m eB 0 g,normalized_layer m eA h g] at e
@@ -93,7 +93,7 @@ theorem horizontal_both_caps {B A : Set Point} {h : ℝ} (hb : Footprint B) (ha 
 theorem horizontal_thin_lid {B A : Set Point} {h : ℝ} (hb : Footprint B) (ha : CapSet A)
     (ht : ¬Full A) (hh : 0 < h) (hi : (interior (hull B A h)).Nonempty)
     (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
-    ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull B A h), D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+    ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull B A h), D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   obtain ⟨m,c,eB,eA,hs,⟨w⟩⟩ := hb.flat_chart ha ht
   let g' := (chartIso m).symm.trans g
   have e : m.spatial '' hull B A h = hull c.B c.A h := by
@@ -111,7 +111,7 @@ theorem horizontal_thin_lid {B A : Set Point} {h : ℝ} (hb : Footprint B) (ha :
     graph_blooms w hh g' M (fun _ e => e.1) (fun _ _ e => e.1)⟩
 
 theorem unfold_or_segment {K B A : Set Spec.Space} (hp : Geometry.Layers K B A) :
-    (∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.Blooms) ∨
+    (∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically) ∨
       ∃ p q : Spec.Space, B = segment ℝ p q := by
   obtain ⟨g,b,a,h,hb,ha,hh,ek,eb,_⟩ := hp.position
   by_cases hB : Full b
@@ -130,10 +130,10 @@ theorem unfold_or_segment {K B A : Set Spec.Space} (hp : Geometry.Layers K B A) 
 
 end Bloom
 
-/-- A convex pyramid has a continuous edge unfolding with a
+/-- A convex pyramid has a monotone blooming to an edge unfolding with a
 closed disk as its endpoint and no new contacts during opening. -/
 theorem pyramid_blooms {K : Set Spec.Space} (hp : Spec.IsPyramid K) :
-    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   obtain ⟨hi,b,s,v,c,hK,hv,hn,hc⟩ := hp
   apply Bloom.pyramid_of_layers (B := convexHull ℝ (b : Set Spec.Space)) (s := s)
   refine ⟨hi,by rw [convexHull_convexHull_union_left,hK],⟨_,b.finite_toSet,rfl⟩,
@@ -144,7 +144,7 @@ theorem pyramid_blooms {K : Set Spec.Space} (hp : Spec.IsPyramid K) :
 
 /-- Continuous opening with either polygonal cap chosen as the base. -/
 theorem parallel_planes_bloom {K B A : Set Spec.Space} (hp : Spec.IsPrismatoid K B A) :
-    ∃ D : Spec.EdgeUnfolding K, D.PetalChoice B A ∧ D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+    ∃ D : Spec.EdgeUnfolding K, D.PetalChoice B A ∧ D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   obtain ⟨g,b,a,h,hb,ha,hh,rfl,rfl,rfl⟩ := Geometry.frame hp
   obtain ⟨s,hs,hs'⟩ := points_of_euclidean b hb
   obtain ⟨t,ht,ht'⟩ := points_of_euclidean a ha
@@ -164,7 +164,7 @@ theorem parallel_planes_bloom {K B A : Set Spec.Space} (hp : Spec.IsPrismatoid K
 /-- Every full-dimensional convex prismatoid has a continuous edge
 unfolding. Point and segment sections are included. -/
 theorem two_planes_bloom {K : Set Spec.Space} (hp : Spec.OnTwoPlanes K) :
-    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   obtain ⟨B,A,h⟩ := Geometry.levels_of_vertices hp
   rcases Bloom.unfold_or_segment h with e | ⟨p,q,rfl⟩
   · exact e
@@ -177,6 +177,7 @@ theorem two_planes_bloom {K : Set Spec.Space} (hp : Spec.OnTwoPlanes K) :
     ext
     simp
     tauto
-  exact Bloom.pyramid_of_layers (Geometry.tetra_layers h.inside he)
+  obtain ⟨D,folds,contacts,monotone⟩ := Bloom.pyramid_of_layers (Geometry.tetra_layers h.inside he)
+  exact ⟨D,folds,contacts,monotone⟩
 
 end Prismatoid

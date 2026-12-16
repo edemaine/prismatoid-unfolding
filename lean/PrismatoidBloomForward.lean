@@ -44,8 +44,9 @@ theorem forward_cut (hh : 0 < h) (hu : u.leads) (hy : u.fan.takes y)
     (hgap : ∀ i ∈ u.fan.s, i < y → i ≤ l) (Lid : Prop)
     (hLid : Lid ↔ w.η ≤ l) {i j : FaceId} (hij : w.parent i j)
     (hcut : ¬(u.forwardReady l Lid i ↔ u.forwardReady l Lid j)) :
-    (i = .upper (u.angle y) ∨ j = .upper (u.angle y)) ∧
-      c.source h i ∩ c.source h j ⊆ u.incomingRib h y := by
+    j = .upper (u.angle y) ∧ (c.source h i ∩ c.source h j ⊆ u.incomingRib h y) ∧
+      ∃ z, u.fan.L ≤ z ∧ z ≤ l ∧ (∀ k ∈ u.fan.s, k < y → k ≤ z) ∧
+        ∀ p ∈ c.source h i, u.rollingPlane h z (w.placeMap h i p) = p := by
   have hbottom (n : Point) : u.forwardReady l Lid (.bottom n) := by
     simp [forwardReady]
   obtain ⟨_,he⟩ := hij
@@ -64,7 +65,7 @@ theorem forward_cut (hh : 0 < h) (hu : u.leads) (hy : u.fan.takes y)
     have ez : z = y := (le_of_not_gt fun e => hly.not_ge ((hf _ hy.1 e).trans hl)).antisymm
       (le_of_not_gt fun e => hzl.not_ge (hgap _ hz.1 e))
     subst z
-    refine ⟨Or.inr rfl,?_⟩
+    refine ⟨rfl,?_,u.fan.L,le_rfl,hl,hf,fun p hp => u.rollingPlane_anchor_native hh hp⟩
     rw [c.source_bottom h u.anchor_mem,← u.at_left,inter_comm]
     change wall c.B c.A h (u.angle y) ∩ wall c.B c.A h (u.angle u.fan.L) ⊆ _
     rw [u.common_wall hh hz le_rfl hz.2.1 hf]
@@ -86,7 +87,7 @@ theorem forward_cut (hh : 0 < h) (hu : u.leads) (hy : u.fan.takes y)
     have et : t = y := (le_of_not_gt fun e => hly.not_ge ((hf.gap _ hy.1 e).trans hzt.1)).antisymm
       (le_of_not_gt fun e => hzt.2.not_ge (hgap _ hf.next.1 e))
     subst t
-    refine ⟨Or.inr rfl,?_⟩
+    refine ⟨rfl,?_,z,hf.prev.2.1.le,hzt.1,hf.gap,fun p hp => u.rollingPlane_native hh hf.prev hp⟩
     rw [inter_comm]
     change wall c.B c.A h (u.angle y) ∩ wall c.B c.A h (u.angle z) ⊆ _
     rw [u.common_wall hh hy hf.prev.2.1.le hf.order hf.gap]
@@ -100,12 +101,15 @@ theorem forward_step {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     (hgap : ∀ i ∈ u.fan.s, i < y → i ≤ l) (Lid : Prop) (hLid : Lid ↔ w.η ≤ l)
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
     (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h) :
-    Nonempty (Plan.FaceMotion (c := c) h valid R (u.forwardPlace h l Lid) (u.forwardPlace h y Lid)) := by
+    ∃ m : Plan.FaceMotion (c := c) h valid R (u.forwardPlace h l Lid) (u.forwardPlace h y Lid),
+      m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := by
   classical
   have hn := fun e => hly.not_ge ((u.forwardReady_upper l Lid hy).mp e rfl)
   let motion := u.travelRoll (u.forwardReady l Lid) hh hy hl hly hgap hV hR hin hn
-    (fun _ _ e x => u.forward_cut hh hu hy hl hly hgap Lid hLid e x)
-  refine ⟨motion.retarget ?_ ?_⟩
+    (fun _ _ e x => by
+      obtain ⟨h,hr,_⟩ := u.forward_cut hh hu hy hl hly hgap Lid hLid e x
+      exact ⟨Or.inr h,hr⟩)
+  refine ⟨motion.retarget ?_ ?_,?_⟩
   · intro i p _
     simp [rollPlacement,rollAngle,forwardPlace]
   · intro i p hp
@@ -127,6 +131,39 @@ theorem forward_step {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
         have hp' : p ∈ c.source h (.upper (u.angle y)) := he ▸ (show p ∈ c.source h i.val from hp)
         exact (u.rollingPlane_native hh hy hp').symm
       · simp only [ite_eq_right hi,ite_eq_right hj]
+  · intro i j hr p hp q hq
+    change MonotoneOn (fun t => square (u.rollPlacement h l y t (u.forwardReady l Lid) i.val p-
+      u.rollPlacement h l y t (u.forwardReady l Lid) j.val q)) (Icc 0 1)
+    have same (s t : ℝ) (hst : s ≤ t) : rollAngle l y s ≤ rollAngle l y t := by
+      unfold rollAngle
+      linarith only [mul_le_mul_of_nonneg_right hst (sub_nonneg.mpr hly.le)]
+    by_cases hi : u.forwardReady l Lid i.val
+    · by_cases hj : u.forwardReady l Lid j.val
+      · intro s hs t ht hst
+        simp only [rollPlacement,ite_eq_left hi,ite_eq_left hj,u.rollingPlane_rigid hh,le_rfl]
+      · obtain ⟨rfl',_,z,hz,hzl,hgap',fixed⟩ :=
+          u.forward_cut hh hu hy hl hly hgap Lid hLid (hR _ _ hr) (fun e => hj (e.mp hi))
+        have hp' : u.rollingPlane h z (w.placeMap h i.val p) ∈ hull c.B c.A h := by
+          rw [fixed p hp]
+          exact hin _ i.property hp
+        have hq' : u.rollingPlane h y (w.placeMap h j.val q) = q := by
+          rw [rfl']
+          apply u.rollingPlane_native hh hy
+          change q ∈ c.source h (.upper (u.angle y))
+          rwa [← rfl']
+        have mono := (u.rollingPlane_hinge_distances hh hy hz (hzl.trans_lt hly) hgap'
+          hp' (hq'.symm ▸ hin _ j.property hq)).1
+        intro s hs t ht hst
+        have ms := rollAngle_mem hly hs
+        have mt := rollAngle_mem hly ht
+        simpa only [rollPlacement,ite_eq_left hi,ite_eq_right hj,hq'] using
+          mono ⟨hzl.trans ms.1,ms.2⟩ ⟨hzl.trans mt.1,mt.2⟩ (same s t hst)
+    · by_cases hj : u.forwardReady l Lid j.val
+      · obtain ⟨he,_,_⟩ :=
+          u.forward_cut hh hu hy hl hly hgap Lid hLid (hR _ _ hr) (fun e => hi (e.mpr hj))
+        exact (hn (he ▸ hj)).elim
+      · intro s hs t ht hst
+        simp only [rollPlacement,ite_eq_right hi,ite_eq_right hj,le_rfl]
 
 theorem forward_tail {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     (hh : 0 < h) (hu : u.leads) (hy : u.fan.takes y)
@@ -135,7 +172,7 @@ theorem forward_tail {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     (hclosed : ∀ i, valid i → IsClosed (c.source h i))
     (hStart : admissible (fun i : Subtype valid => c.source h i.val)
       (fun i j => R i.val j.val) (fun i => u.forwardPlace h w.η True i.val)) :
-    Nonempty (Plan.FaceMotion (c := c) h valid R (u.forwardPlace h w.η True) (u.forwardPlace h y True)) := by
+    Plan.FaceOpening (c := c) h valid R (u.forwardPlace h w.η True) (u.forwardPlace h y True) := by
   have hmin {x : ℝ} (hx : u.fan.takes x) : w.η ≤ x :=
     le_of_not_gt fun e => hx.2.1.not_ge (u.first_hinge hu _ hx.1 e)
   apply u.along_path _ ?_ ?_ hy
@@ -143,7 +180,7 @@ theorem forward_tail {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     have e : x = w.η := (le_of_not_gt fun e =>
       (u.leads_takes hu).2.1.not_ge (hf _ (u.leads_takes hu).1 e)).antisymm (hmin hx)
     subst x
-    refine ⟨MotionBetween.constant hStart ?_⟩
+    refine ⟨MotionBetween.constant hStart ?_,fun _ _ _ _ _ _ _ _ _ _ _ _ => le_rfl⟩
     classical
     intro i
     change ContinuousOn (fun p => u.forwardPlace h w.η True i.val p) (c.source h i.val)
@@ -153,10 +190,10 @@ theorem forward_tail {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
         (continuous_const.prodMk (w.develops hh (hV _ i.property)).1.continuous_point)).continuousOn
     · simp only [forwardPlace,ite_eq_right hi]
       exact continuous_id.continuousOn
-  · intro z x hf ⟨m⟩
-    obtain ⟨step⟩ := u.forward_step hh hu hf.next hf.prev.2.1.le hf.order hf.gap True
+  · intro z x hf ⟨m,mono⟩
+    obtain ⟨step,monoStep⟩ := u.forward_step hh hu hf.next hf.prev.2.1.le hf.order hf.gap True
       (iff_of_true trivial (hmin hf.prev)) hV hR hin
-    exact ⟨m.concatenate step (fun i => hclosed i.val i.property)⟩
+    exact ⟨_,MotionBetween.monotoneHinges_concatenate mono monoStep (fun i => hclosed i.val i.property)⟩
 
 end Prismatoid.Wing
 
@@ -309,11 +346,12 @@ theorem chart_opening {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     (hclosed : ∀ i, valid i → IsClosed (c.source h i))
     (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h) :
     ∃ E : Point → Space, (∀ p q, square (E p-E q) = FanMotion.sq (p-q)) ∧
-      Nonempty (FaceMotion (c := c) h valid R (fun _ => id) (fun i p => E (w.placeMap h i p))) := by
+      FaceOpening (c := c) h valid R (fun _ => id) (fun i p => E (w.placeMap h i p)) := by
   classical
   obtain ⟨b,hb⟩ := c.base_pt 0
   obtain ⟨a,ha⟩ := c.upper_pt 0
-  obtain ⟨root⟩ := w.opening_to_root hh hb ha hV hR hclosed hin
+  obtain ⟨root,monoRoot⟩ := w.opening_to_root hh hb ha hV hR hclosed hin
+  have closed (i : Subtype valid) : IsClosed (c.source h i.val) := hclosed _ i.property
   rcases w.eta_range.1.eq_or_lt with he | he
   · let E := onPlane h (score c.B c.A 0) 0 b
     have hx : w.hingeAngle = 2*π := by simp [hingeAngle,FanChain.Fan.lifted,← he]
@@ -325,22 +363,33 @@ theorem chart_opening {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
       unfold E onPlane tangent proj frame
       fun_prop
     have ha' : Supports c.A w.hingeAngle a := hx.symm ▸ supports_end.mpr ha
-    obtain ⟨lid⟩ := w.open_lid hh ha' E
+    have socketNative (p : Space) (hp : p ∈ c.source h w.socket) : E (w.placeMap h w.socket p) = p := by
+      have e : w.socket = .bottom (normal 0) := by simp [socket,← he]
+      rw [e,c.source_bottom h c.base.list.start] at hp
+      change onPlane h (score c.B c.A 0) 0 b (w.placeMap h w.socket p) = p
+      rw [e,w.place_bottom h c.base.list.start,native_inverse hh hb hp]
+    obtain ⟨lid,monoLid⟩ := w.open_lid hh ha' E
       (onPlane_injective hh _ _ _) hE (w.rootReady w.rootWings) w.rootReady_lid
       hV hR hin (fun q => by rw [hx,proj_end]; exact onPlane_top_equation hh hg)
-      (fun p _ => w.shared_lid_end hh he.symm hb ha p) had
-    refine ⟨E,fun _ _ => onPlane_isometry hh,⟨root.concatenate (lid.retarget (fun _ _ _ => rfl) ?_)
-      (fun i => hclosed _ i.property)⟩⟩
-    intro i p _
-    have e : i.val = .lid ∨ w.rootReady w.rootWings i.val := by
-      rw [w.rootReady_shared he.symm (hV _ i.property)]
-      exact em _
-    rw [blockPlacement,ite_eq_left e]
+      socketNative (fun p _ => w.shared_lid_end hh he.symm hb ha p) had
+    have finish (i : Subtype valid) (p : Space) :
+        w.blockPlacement h E (fun j => j = .lid ∨ w.rootReady w.rootWings j) i.val p =
+          E (w.placeMap h i.val p) := by
+      have e : i.val = .lid ∨ w.rootReady w.rootWings i.val := by
+        rw [w.rootReady_shared he.symm (hV _ i.property)]
+        exact em _
+      rw [blockPlacement,ite_eq_left e]
+    let lid' : FaceMotion (c := c) h valid R (w.rootPlacement h b w.rootWings)
+        (fun i p => E (w.placeMap h i p)) :=
+      lid.retarget (fun _ _ _ => rfl) (fun i p _ => finish i p)
+    have monoLid' : lid'.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := monoLid
+    exact ⟨E,fun _ _ => onPlane_isometry hh,_,MotionBetween.monotoneHinges_concatenate monoRoot monoLid' closed⟩
   · obtain ⟨u,hu⟩ := w.leading_wing he
     have hL := (u.leading hu).1
     let root' : FaceMotion (c := c) h valid R (fun _ => id) (u.forwardPlace h 0 False) :=
       root.retarget (fun _ _ _ => rfl) (fun i p _ => w.root_to_leading hu hb (hV _ i.property) p)
-    obtain ⟨first⟩ := u.forward_step hh hu (u.leads_takes hu) hL.le he
+    have monoRoot' : root'.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := monoRoot
+    obtain ⟨first,monoFirst⟩ := u.forward_step hh hu (u.leads_takes hu) hL.le he
       (fun x hx ht => (u.first_hinge hu x hx ht).trans_eq hL) False (by simp [he.not_ge]) hV hR hin
     obtain ⟨a',ha'⟩ := c.upper_pt w.η
     have hx : w.hingeAngle = w.η := ite_eq_left he
@@ -350,10 +399,15 @@ theorem chart_opening {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
       change Continuous ((fun z : ℝ × Point => u.rollingPlane h z.1 z.2) ∘
         (fun p : Point => (w.η,p)))
       exact (u.rollingPlane_continuous hh).comp hc
-    obtain ⟨lid⟩ := w.open_lid hh (hx.symm ▸ ha') E (u.rollingPlane_injective hh)
+    have socketNative (p : Space) (hp : p ∈ c.source h w.socket) : E (w.placeMap h w.socket p) = p := by
+      have hs : w.socket = .upper (u.angle w.η) := by
+        rw [socket,ite_eq_left hu.1.2,(u.leading_frame hu).2,id_eq]
+      rw [hs] at hp ⊢
+      exact u.rollingPlane_native hh (u.leads_takes hu) hp
+    obtain ⟨lid,monoLid⟩ := w.open_lid hh (hx.symm ▸ ha') E (u.rollingPlane_injective hh)
       hE
       (u.forwardReady w.η False) (fun e => e.1 rfl)
-      hV hR hin (w.leading_lid_plane hh hu ha') (fun p _ => w.leading_lid_end hh hu ha' p)
+      hV hR hin (w.leading_lid_plane hh hu ha') socketNative (fun p _ => w.leading_lid_end hh hu ha' p)
       first.finish_admissible
     let lid' : FaceMotion (c := c) h valid R (u.forwardPlace h w.η False) (u.forwardPlace h w.η True) :=
       lid.retarget (fun _ _ _ => rfl) (fun i p _ => by
@@ -364,10 +418,12 @@ theorem chart_opening {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     obtain ⟨y,hy,hmax⟩ := steps.exists_max_image id ⟨w.η,Finset.mem_filter.mpr
       ⟨(u.leads_takes hu).1,u.leads_takes hu⟩⟩
     have hy' := (Finset.mem_filter.mp hy).2
-    obtain ⟨tail⟩ := u.forward_tail hh hu hy' hV hR hin hclosed lid'.finish_admissible
-    let m := ((root'.concatenate first (fun i => hclosed _ i.property)).concatenate lid'
-      (fun i => hclosed _ i.property)).concatenate tail (fun i => hclosed _ i.property)
-    refine ⟨u.rollingPlane h y,u.rollingPlane_rigid hh,⟨m.retarget (fun _ _ _ => rfl) ?_⟩⟩
+    have monoLid' : lid'.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := monoLid
+    obtain ⟨tail,monoTail⟩ := u.forward_tail hh hu hy' hV hR hin hclosed lid'.finish_admissible
+    let m := ((root'.concatenate first closed).concatenate lid' closed).concatenate tail closed
+    have mono := MotionBetween.monotoneHinges_concatenate (MotionBetween.monotoneHinges_concatenate
+      (MotionBetween.monotoneHinges_concatenate monoRoot' monoFirst closed) monoLid' closed) monoTail closed
+    refine ⟨u.rollingPlane h y,u.rollingPlane_rigid hh,m.retarget (fun _ _ _ => rfl) ?_,mono⟩
     intro i p _
     have he : u.forwardReady y True i.val := by
       refine ⟨fun _ => trivial,?_⟩

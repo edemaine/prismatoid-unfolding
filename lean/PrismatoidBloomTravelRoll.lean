@@ -1,5 +1,6 @@
 import PrismatoidBloomFanMotion
 import PrismatoidBloomTransport
+import PrismatoidBloomRib
 
 /-!
 Roll the completed planar part in the coordinates attached to the
@@ -69,6 +70,12 @@ theorem rollingPlane_at_anchor (p : Point) :
     show u.fan.b = u.atPoint u.o.b from rfl,← u.over_plane_embedding]
   exact u.over_twice _
 
+theorem rollingPlane_anchor_native (hh : 0 < h) {p : Space}
+    (hp : p ∈ c.source h (.bottom (normal u.anchor))) :
+    u.rollingPlane h u.fan.L (w.placeMap h (.bottom (normal u.anchor)) p) = p := by
+  rw [u.rollingPlane_at_anchor,w.place_bottom h u.anchor_mem]
+  exact native_inverse hh u.base_vertex (c.source_bottom h u.anchor_mem ▸ hp)
+
 theorem rollingPlane_wall (hh : 0 < h) (hy : u.fan.takes y) (hx : u.fan.L ≤ x) (hxy : x ≤ y)
     {p : Point} (hp : u.rollingPlane h x p ∈ hull c.B c.A h) :
     u.rollingPlane h x p ∈ wall c.B c.A h (u.angle x) := by
@@ -103,6 +110,98 @@ theorem rollingPlane_fixed_between (hh : 0 < h) (hy : u.fan.takes y)
   have hX := FanMotion.exposed_between hL hY (hlr.trans_le hry)
     (by linarith [u.fan.width,u.fan.within hy]) ⟨hx.1,hx.2.trans hry⟩
   exact u.rollingPlane_rib_fixed hh hy (hl.trans hx.1) (hx.2.trans hry) hX hY hp
+
+/-- In a gap between fan events, rolling the predecessor toward the next
+face or sweeping that face back toward the predecessor opens the same rib. -/
+theorem rollingPlane_hinge_distances (hh : 0 < h) (hy : u.fan.takes y)
+    {l : ℝ} (hl : u.fan.L ≤ l) (hly : l < y) (hg : ∀ i ∈ u.fan.s, i < y → i ≤ l)
+    {p q : Point} (hp : u.rollingPlane h l p ∈ hull c.B c.A h)
+    (hq : u.rollingPlane h y q ∈ hull c.B c.A h) :
+    MonotoneOn (fun x => square (u.rollingPlane h x p-u.rollingPlane h y q)) (Icc l y) ∧
+    AntitoneOn (fun x => square (u.rollingPlane h l p-u.rollingPlane h x q)) (Icc l y) := by
+  let a := u.startVertex y
+  let b := u.fan.b
+  let θ x := FanMotion.angleAt h u.fan.upper u.fan.L x
+  have gap : y-l < π := by linarith [u.fan.width,u.fan.within hy]
+  have ha := u.support_before_sweep hy hl hly hg
+  have ha' := u.support_at_start hy
+  have point (x : ℝ) (hx : x ∈ Icc l y) (p : Point) :
+      u.over (u.rollingPlane h x p) = ribChart h b (a-b) (θ x) x (u.atPoint p) := by
+    have hX := FanMotion.exposed_between ha ha' hly gap hx
+    have e : FanMotion.support u.fan.upper x = proj x (a-b) :=
+      FanMotion.support_eq (rel_support _ hX)
+    rw [rollingPlane,u.over_twice,e]
+    rfl
+  have pointL (p : Point) := point l ⟨le_rfl,hly.le⟩ p
+  have pointY (p : Point) := point y ⟨hly.le,le_rfl⟩ p
+  have hHull : u.over '' hull c.B c.A h = hull u.chart.B u.chart.A h := by
+    rw [hull,u.over_aff.join,u.chart_B,u.chart_A,hull]
+    congr 1 <;> simp only [layer,image_image,u.over_lift]
+  have hp' := mem_image_of_mem u.over hp
+  have hq' := mem_image_of_mem u.over hq
+  rw [hHull,pointL] at hp'
+  rw [hHull,pointY] at hq'
+  have hb := u.support_travel hy hl hly.le
+  have hb' := u.support_travel hy (hl.trans hly.le) le_rfl
+  let r := w.placeMap h (.upper (u.angle y)) (lift h (u.atPoint a))
+  have hf (x : ℝ) (hx : x ∈ Icc l y) :
+      ribChart h b (a-b) (θ x) x (u.atPoint r) = lift h (b+(a-b)) := by
+    have fixed := u.rollingPlane_fixed_between hh hy hl hly le_rfl hx hg
+      (right_mem_segment ℝ (lift 0 u.o.b) (lift h (u.atPoint a)))
+    rw [← point x hx,show u.rollingPlane h x r = _ from fixed,u.over_lift,u.point_twice]
+    congr 1
+    abel
+  obtain ⟨m,n⟩ := ribChart_distances hh hly gap θ hf
+    (ribNormal_support hh hb' ha' hp') (ribNormal_support hh hb ha hq')
+  have distances (s t : ℝ) (hs : s ∈ Icc l y) (ht : t ∈ Icc l y) :
+      square (u.rollingPlane h s p-u.rollingPlane h t q) =
+        square (ribChart h b (a-b) (θ s) s (u.atPoint p)-
+          ribChart h b (a-b) (θ t) t (u.atPoint q)) := by
+    rw [← point s hs,← point t ht,u.over_sq]
+  constructor
+  · intro s hs t ht hst
+    change square (u.rollingPlane h s p-u.rollingPlane h y q) ≤
+      square (u.rollingPlane h t p-u.rollingPlane h y q)
+    rw [distances s y hs ⟨hly.le,le_rfl⟩,distances t y ht ⟨hly.le,le_rfl⟩]
+    exact m hs ht hst
+  · intro s hs t ht hst
+    change square (u.rollingPlane h l p-u.rollingPlane h t q) ≤
+      square (u.rollingPlane h l p-u.rollingPlane h s q)
+    rw [distances l t ⟨le_rfl,hly.le⟩ ht,distances l s ⟨le_rfl,hly.le⟩ hs]
+    exact n hs ht hst
+
+/-- In the inward phase both points are fixed until the sweep reaches the
+hinge. After the hinge flattens, both points move in the same plane. -/
+theorem rollingPlane_inward_distances (hh : 0 < h) (hy : u.fan.takes y)
+    {l : ℝ} (hl : u.fan.L ≤ l) (hly : l < y) (hg : ∀ i ∈ u.fan.s, i < y → i ≤ l)
+    {p q : Point} (hp : u.rollingPlane h l p ∈ hull c.B c.A h)
+    (hq : u.rollingPlane h y q ∈ hull c.B c.A h) :
+    Antitone (fun x => square (u.rollingPlane h (min x l) p-u.rollingPlane h (min x y) q)) := by
+  let clamp x := max l (min x y)
+  have inside (x : ℝ) : clamp x ∈ Icc l y :=
+    ⟨le_max_left _ _,max_le hly.le (min_le_right _ _)⟩
+  have eq (x : ℝ) :
+      square (u.rollingPlane h (min x l) p-u.rollingPlane h (min x y) q) =
+        square (u.rollingPlane h l p-u.rollingPlane h (clamp x) q) := by
+    by_cases hx : x ≤ l
+    · have hy' := hx.trans hly.le
+      simp only [clamp,min_eq_left hx,min_eq_left hy',max_eq_left hx]
+      rw [u.rollingPlane_rigid hh,u.rollingPlane_rigid hh]
+    · simp only [clamp,min_eq_right (le_of_not_ge hx),
+        max_eq_right (le_min (le_of_not_ge hx) hly.le)]
+  intro s t hst
+  change square (u.rollingPlane h (min t l) p-u.rollingPlane h (min t y) q) ≤
+    square (u.rollingPlane h (min s l) p-u.rollingPlane h (min s y) q)
+  rw [eq t,eq s]
+  exact (u.rollingPlane_hinge_distances hh hy hl hly hg hp hq).2
+    (inside s) (inside t) (max_le_max_left l (min_le_min_right y hst))
+
+theorem inwardTrace_rollingPlane (hh : 0 < h) (hy : u.fan.takes y) {p : Space}
+    (hp : p ∈ wall c.B c.A h (u.angle y)) :
+    u.inwardTrace h x y p = u.rollingPlane h (min x y) (w.placeMap h (.upper (u.angle y)) p) := by
+  by_cases he : y ≤ x
+  · rw [inwardTrace,ite_eq_left he,min_eq_right he,u.rollingPlane_native hh hy hp]
+  · rw [inwardTrace,ite_eq_right he,min_eq_left (le_of_not_ge he),u.rollingPlane_material hh hy]
 
 def incomingRib (h y : ℝ) := segment ℝ (lift 0 u.o.b) (lift h (u.atPoint (u.startVertex y)))
 

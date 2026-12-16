@@ -141,7 +141,7 @@ end NativeIndex
 theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a}) (hh : 0 < h)
     (hi : (interior (hull c.B c.A h)).Nonempty) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
     ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull c.B c.A h),
-      D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+      D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   classical
   let valid := Plan.sideLabel c
   let M : Layout (hull c.B c.A h) valid (c.source h) w.sideParent .base (w.placeMap h) := by
@@ -182,7 +182,20 @@ theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a
       intro s hs t ht hst i j p hp q hq h
       exact m.contacts s hs t ht hst (index i) (index j) p ((hv i).symm ▸ hp)
         q ((hv j).symm ▸ hq) h }
-  exact ⟨M.graphNet g,M.folds g,M.exact_contacts g,layout_blooms M g motion⟩
+  refine ⟨M.graphNet g,M.folds g,M.exact_contacts g,?_⟩
+  apply layout_blooms_monotonically_in M g (lift 0) (by intro p q; simp [lift,square]) motion
+  intro i j edge p hp q hq
+  obtain ⟨ei,k,ej⟩ := NativeIndex.hinge_to_base he w edge
+  change index i = none at ei
+  change index j = some k at ej
+  have hp' : p ∈ starFaces c.B c.A h x (index i) := (hv i).symm ▸ hp
+  have hq' : q ∈ starFaces c.B c.A h x (index j) := (hv j).symm ▸ hq
+  rw [ei] at hp'
+  rw [ej] at hq'
+  change MonotoneOn (fun t => square (starPlacement c.B c.A h x b t (index i) p -
+    starPlacement c.B c.A h x b t (index j) q)) _
+  rw [ei,ej]
+  simpa only [square_sub_comm] using star_hinge_distance_monotone hh k (hb k) hq' hp'
 
 theorem chart_motion_isometry (m : Motion) :
     Isometry (xyz ∘ m.over ∘ xyz.symm) := by
@@ -208,7 +221,7 @@ theorem chartIso_apply (m : Motion) (p : Space) : chartIso m (xyz p) = xyz (m.ov
 theorem horizontal_pyramid {B : Set Point} {a : Point} (hb : Footprint B) (hh : 0 < h)
     (hi : (interior (hull B {a} h)).Nonempty) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
     ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull B {a} h),
-      D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+      D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   let Q : CapSet ({a} : Set Point) := ⟨⟨{a},by simp⟩,⟨a,rfl⟩⟩
   obtain ⟨m,c,eB,eA,_,⟨w⟩⟩ := hb.flat_chart Q (apex_is_thin a)
   have e : m.spatial '' hull B {a} h = hull c.B c.A h := by
@@ -260,7 +273,7 @@ theorem pyramid_position {K B : Set Spec.Space} {s : Spec.Space}
 
 theorem pyramid_of_layers {K B : Set Spec.Space} {s : Spec.Space}
     (hp : Geometry.Layers K B {s}) :
-    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.Blooms := by
+    ∃ D : Spec.EdgeUnfolding K, D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
   obtain ⟨g,b,p,h,hb,hh,hi,ek,_⟩ := pyramid_position hp
   rw [ek]
   exact horizontal_pyramid hb hh hi g

@@ -126,7 +126,8 @@ theorem root_roll_into_place {valid : FaceId → Prop} {R : FaceId → FaceId �
     (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h)
     (hReady : admissible (fun i : Subtype valid => c.source h i.val)
       (fun i j => R i.val j.val) (fun i => w.preparing h 0 b (otherNormals c) D i.val)) :
-    Nonempty (FaceMotion (c := c) h valid R (w.preparing h 0 b (otherNormals c) D) (w.rootPlacement h b D)) := by
+    ∃ m : FaceMotion (c := c) h valid R (w.preparing h 0 b (otherNormals c) D) (w.rootPlacement h b D),
+      m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := by
   classical
   let still := w.preparing h 0 b (otherNormals c) D
   have hInit (i : FaceId) (p : Space) (hp : p ∈ c.source h i) :
@@ -212,7 +213,41 @@ theorem root_roll_into_place {valid : FaceId → Prop} {R : FaceId → FaceId �
     (fun i j hr hi hj _ _ =>
       (hi (Or.inl (w.tableReady_cross (hR i j hr) (fun e => hi (e.mpr hj))).1)).elim)
     h0
-  exact ⟨motion.retarget (fun i p hp => hInit i.val p hp) (fun i p hp => hEnd i.val p hp)⟩
+  refine ⟨motion.retarget (fun i p hp => hInit i.val p hp) (fun i p hp => hEnd i.val p hp), ?_⟩
+  intro i j hr p hp q hq
+  change MonotoneOn (fun t => square (w.rootRollPlace h 0 b w.tableReady still t i.val p -
+    w.rootRollPlace h 0 b w.tableReady still t j.val q)) (Icc 0 1)
+  by_cases hi : w.tableReady i.val
+  · by_cases hj : w.tableReady j.val
+    · intro s hs t ht _
+      simp only [rootRollPlace,ite_eq_left hi,ite_eq_left hj]
+      rw [swing_rigid hh (t := 1-s) ⟨sub_nonneg.mpr hs.2,by linarith [hs.1]⟩,
+        swing_rigid hh (t := 1-t) ⟨sub_nonneg.mpr ht.2,by linarith [ht.1]⟩]
+    · obtain ⟨hBase,hRoot⟩ := w.tableReady_cross (hR _ _ hr) (fun e => hj (e.mp hi))
+      have wallPoint : q ∈ wall c.B c.A h 0 := by
+        change q ∈ c.source h j.val at hq
+        rw [hRoot,c.source_bottom h c.base.list.start] at hq
+        exact hq
+      have basePoint : p.1 ∈ c.B := by
+        change p ∈ c.source h i.val at hp
+        rw [hBase] at hp
+        exact (layer_mem.mp hp).1
+      have hStill : still j.val q = q := by
+        rw [hRoot]
+        exact w.preparing_anchor 0 b (otherNormals c) D
+          (fun e => (mem_otherNormals.mp e).1 rfl) q
+      simp only [rootRollPlace,ite_eq_left hi,ite_eq_right hj,hStill]
+      rw [hBase,w.place_base,← native_inverse hh hb wallPoint]
+      apply swing_inclined_distance_monotone hh
+      apply mul_nonpos_of_nonpos_of_nonneg
+      · rw [proj_sub]
+        exact sub_nonpos.mpr (hb.2 _ basePoint)
+      · rw [native_relative_projection hh hb wallPoint]
+        exact mul_nonneg (div_nonneg (hull_nonnegative hh (in_hull wallPoint)) hh.le) (H_pos hh _).le
+  · by_cases hj : w.tableReady j.val
+    · exact (hi (Or.inl (w.tableReady_cross (hR _ _ hr) (fun e => hi (e.mpr hj))).1)).elim
+    · intro s hs t ht _
+      simp only [rootRollPlace,ite_eq_right hi,ite_eq_right hj,le_rfl]
 
 def rootWings : Finset (Wing w) := by
   classical
@@ -232,17 +267,18 @@ theorem opening_to_root {valid : FaceId → Prop} {R : FaceId → FaceId → Pro
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
     (hclosed : ∀ i, valid i → IsClosed (c.source h i))
     (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h) :
-    Nonempty (FaceMotion (c := c) h valid R (fun _ => id) (w.rootPlacement h b w.rootWings)) := by
+    FaceOpening (c := c) h valid R (fun _ => id) (w.rootPlacement h b w.rootWings) := by
   classical
   have hS : normal 0 ∉ otherNormals c := fun e => (mem_otherNormals.mp e).1 rfl
-  obtain ⟨m⟩ := w.settling_petals hh (otherNormals c) hS (fun _ e => (mem_otherNormals.mp e).2)
+  obtain ⟨m,mono⟩ := w.settling_petals hh (otherNormals c) hS (fun _ e => (mem_otherNormals.mp e).2)
     hV hR hclosed hin
   have hD (u) (hu : u ∈ w.rootWings) := (w.mem_rootWings u).mp hu
-  obtain ⟨prep⟩ := w.preparing_all_fans hh hb (otherNormals c) w.rootWings hS hS
+  obtain ⟨prep,monoPrep⟩ := w.preparing_all_fans hh hb (otherNormals c) w.rootWings hS hS
     (fun u hu => (hD u hu).2) (fun u hu => (hD u hu).1) hV hR hclosed hin m.finish_admissible
-  obtain ⟨roll⟩ := w.root_roll_into_place hh hb ha w.rootWings (fun u hu => (hD u hu).1) hV hR hin
+  obtain ⟨roll,monoRoll⟩ := w.root_roll_into_place hh hb ha w.rootWings (fun u hu => (hD u hu).1) hV hR hin
     prep.finish_admissible
-  exact ⟨(m.concatenate prep (fun i => hclosed _ i.property)).concatenate roll
-    (fun i => hclosed _ i.property)⟩
+  have closed (i : Subtype valid) : IsClosed (c.source h i.val) := hclosed _ i.property
+  exact ⟨_,MotionBetween.monotoneHinges_concatenate
+    (MotionBetween.monotoneHinges_concatenate mono monoPrep closed) monoRoll closed⟩
 
 end Prismatoid.Plan

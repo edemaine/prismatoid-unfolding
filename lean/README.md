@@ -11,9 +11,9 @@ lid `𝓟.A` lie at heights zero and `𝓟.h`. Their convex hull `𝓟.body` is 
 polyhedron, denoted by `P : Set Space` in the general definitions.
 
 * `prismatoids_edge_unfold` gives an `EdgeUnfolding` for `𝓟.body` in its given
-  coordinates. The facet placements determine the planar net.
-* `prismatoids_bloom` also gives a hinge graph and a continuous motion
-  from the solid to the planar net.
+  coordinates. The facet placements determine the planar net and hinge graph.
+* `prismatoids_bloom` gives an unfolding with a continuous motion from the
+  solid to the planar net with nondecreasing hinge angles.
 * `prismatoids_bloom_with_prescribed_base` keeps every base edge and
   exactly one lid edge intact when both polygons have positive area.
 * `prismatoids_admit_same_cutting_at_all_heights` gives a single graph of
@@ -140,11 +140,12 @@ modules individually.
 ## Continuous opening
 
 [PrismatoidBloomSpec.lean](PrismatoidBloomSpec.lean) defines
-`EdgeUnfolding.Blooms`. A motion is continuous in time and the material
-point on each closed face. It preserves distances within faces, joins
+`EdgeUnfolding.BloomsMonotonically`. A motion is continuous in time and
+in the material point on each closed face. It preserves distances within faces, joins
 each retained edge throughout, and ends at an isometric embedding of
-the certified planar net. The contact relation on closed face copies
-can only decrease during the motion.
+the certified planar net. Distances across each retained hinge are
+nondecreasing, which expresses monotone opening of its dihedral angle.
+Contacts between closed face copies can only disappear during the motion.
 
 [PrismatoidBloomAbstract.lean](PrismatoidBloomAbstract.lean) contains the
 spatial statements. `two_planes_bloom` covers every prismatoid, including
@@ -154,6 +155,8 @@ are given in the written proof.
 
 [PrismatoidBloomOuter.lean](PrismatoidBloomOuter.lean) assembles the inward
 fan motions and swings of the outer petals.
+[PrismatoidBloomRib.lean](PrismatoidBloomRib.lean) proves the distance
+comparison for inward sweeps and forward rolls about slanted hinges.
 [PrismatoidBloomRoot.lean](PrismatoidBloomRoot.lean) rolls onto the root.
 [PrismatoidBloomForward.lean](PrismatoidBloomForward.lean) adds the lid
 swing and completes the forward fan. The proof uses exact hinge

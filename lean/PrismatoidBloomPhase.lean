@@ -1,5 +1,4 @@
-import PrismatoidBloomFanMotion
-import PrismatoidBloomTransport
+import PrismatoidBloomTravelRoll
 
 /-!
 A full inward fan phase, including every event along its normal
@@ -134,6 +133,61 @@ theorem phaseHinge (hh : 0 < h) (hu : ¬u.leads) (still : FaceId → Space → S
         exact hu (u.of_hinge hpos hy (FaceId.upper.inj hEq).symm)
       · cases hEq
     exact hsame hs hlid p hstart
+
+theorem phaseHinge_monotone (hh : 0 < h) (hu : ¬u.leads) (still : FaceId → Space → Space)
+    (hanchor : ∀ p ∈ c.source h (.bottom (normal u.anchor)), still (.bottom (normal u.anchor)) p = p)
+    {i j : FaceId} {T : Patch} (edge : w.Retain j i T)
+    {p q : Space} (hp : p ∈ c.source h i) (hq : q ∈ c.source h j) :
+    MonotoneOn (fun t => square (u.phasePlacement still h t i p-
+      u.phasePlacement still h t j q)) (Icc 0 1) := by
+  have stillPair {i j : FaceId} (hi : ¬u.owns i) (hj : ¬u.owns j) :
+      MonotoneOn (fun t => square (u.phasePlacement still h t i p-
+        u.phasePlacement still h t j q)) (Icc 0 1) := by
+    intro s hs t ht hst
+    simp only [u.phasePlacement_still still hi,u.phasePlacement_still still hj,le_rfl]
+  have hbase : ¬u.owns .base := by rintro ⟨_,_,h⟩; cases h
+  have hbottom (n : Point) : ¬u.owns (.bottom n) := by rintro ⟨_,_,h⟩; cases h
+  have hlid : ¬u.owns .lid := by rintro ⟨_,_,h⟩; cases h
+  have hleft {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : u.fan.L ≤ u.phaseAngle t := by
+    rw [← u.phaseAngle_one]
+    exact u.phaseAngle_decreasing ht.2
+  cases edge with
+  | bottom x hx => exact stillPair hbase (hbottom _)
+  | start v y hy hf =>
+    by_cases e : u = v
+    · subst v
+      have hP := u.rollingPlane_anchor_native hh hp
+      have hQ := u.rollingPlane_native hh hy hq
+      have pmem : p ∈ hull c.B c.A h := in_hull (c.source_bottom h u.anchor_mem ▸ hp)
+      have qmem : q ∈ hull c.B c.A h := in_hull hq
+      have mono := u.rollingPlane_inward_distances hh hy le_rfl hy.2.1 hf
+        (hP.symm ▸ pmem) (hQ.symm ▸ qmem)
+      intro s hs t ht hst
+      simpa only [u.phasePlacement_still still (hbottom _),u.phasePlacement_move still hy rfl,
+        hanchor p hp,u.inwardTrace_rollingPlane hh hy hq,min_eq_right (hleft hs),
+        min_eq_right (hleft ht),hP] using mono (u.phaseAngle_decreasing hst)
+    · exact stillPair (hbottom _) ((u.phase_owner_of_upper hy).not.mpr e)
+  | next v x y hf =>
+    by_cases e : u = v
+    · subst v
+      have hP := u.rollingPlane_native hh hf.prev hp
+      have hQ := u.rollingPlane_native hh hf.next hq
+      have mono := u.rollingPlane_inward_distances hh hf.next hf.prev.2.1.le hf.order hf.gap
+        (hP.symm ▸ in_hull hp) (hQ.symm ▸ in_hull hq)
+      intro s hs t ht hst
+      simpa only [u.phasePlacement_move still hf.prev rfl,u.phasePlacement_move still hf.next rfl,
+        u.inwardTrace_rollingPlane hh hf.prev hp,u.inwardTrace_rollingPlane hh hf.next hq] using
+        mono (u.phaseAngle_decreasing hst)
+    · exact stillPair ((u.phase_owner_of_upper hf.prev).not.mpr e) ((u.phase_owner_of_upper hf.next).not.mpr e)
+  | cap =>
+    have hs : ¬u.owns w.socket := by
+      rintro ⟨y,hy,hEq⟩
+      unfold Plan.socket at hEq
+      split at hEq
+      · rename_i hpos
+        exact hu (u.of_hinge hpos hy (FaceId.upper.inj hEq).symm)
+      · cases hEq
+    exact stillPair hs hlid
 
 /-- A complete one-fan phase with the specified stationary
 assembly. The continuous path preserves all hinges and never

@@ -98,11 +98,15 @@ is clear from context, or `(F : Set Space)` to specify the type. For `x : F`,
 instance {P : Set Space} : SetLike (Facet P) Space :=
   SetLike.instSubtypeSet
 
+-- Later declarations that use P take it as an implicit polyhedron parameter.
+-- Lean can infer P from an argument such as `F : Facet P`.
+variable {P : Set Space}
+
 /-- Given a map `place F` placing each facet F of P into the plane,
 `net place` is the union of the resulting images.
 `Set.range f` is the set of all values of `f`, and
 `⋃ F : Facet P` takes the union over all facets. -/
-def net {P : Set Space} (place : (F : Facet P) → F → Plane) : Set Plane :=
+def net (place : (F : Facet P) → F → Plane) : Set Plane :=
   ⋃ F : Facet P, Set.range (place F)
 
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
@@ -129,7 +133,7 @@ structure EdgeUnfolding (P : Set Space) where
 /-- The planar net of the edge unfolding U.
 We qualify `Prismatoid.Abstract.net` because an unqualified `net` would refer to
 the method being defined. -/
-def EdgeUnfolding.net {P : Set Space} (U : EdgeUnfolding P) : Set Plane :=
+def EdgeUnfolding.net (U : EdgeUnfolding P) : Set Plane :=
   Prismatoid.Abstract.net U.place
 
 /-- Theorem. Every solid prismatoid has an edge unfolding, even when either
@@ -139,46 +143,47 @@ theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
     ∃ _ : EdgeUnfolding 𝓟.body, True :=
   AbstractBridge.prismatoids_edge_unfold
 
--- Later declarations that use P take it as an implicit polyhedron parameter.
--- Lean can infer P from an argument such as `H : SimpleGraph (Facet P)`.
-variable {P : Set Space}
-
-/-- The hinges of an edge unfolding U form a subgraph H of the dual graph
-of P. The dual graph has one vertex per facet and joins facets that share
-a polyhedron edge. Two distinct facets are hinged exactly when their
+/-- The hinge graph `U.hinges` of an edge unfolding U is a subgraph of the
+dual graph of P. The dual graph has one vertex per facet and joins facets
+that share a polyhedron edge. Two distinct facets are hinged exactly when their
 planar copies share at least two points. (Hinge graphs are necessarily
 trees, but we do not need that fact.)
-`H.Adj F G` means the hinge between F and G is retained (not cut).
-`S.Nontrivial` means S contains two distinct points (as on a shared edge). -/
-def EdgeUnfolding.HasHinges (U : EdgeUnfolding P) (H : SimpleGraph (Facet P)) : Prop :=
-  ∀ F G, H.Adj F G ↔ F ≠ G ∧
+`U.hinges.Adj F G` means the hinge between F and G is retained (not cut).
+`S.Nontrivial` means S contains two distinct points (as on a shared edge).
+`SimpleGraph.fromRel` makes the relation symmetric (but it already is)
+and excludes loops. -/
+def EdgeUnfolding.hinges (U : EdgeUnfolding P) : SimpleGraph (Facet P) :=
+  SimpleGraph.fromRel fun F G =>
     (Set.range (U.place F) ∩ Set.range (U.place G)).Nontrivial
 
-/-- A blooming moves the closed facets continuously and rigidly from the
-solid to the planar placement, preserving hinges. Contacts only disappear.
+/-- A monotone blooming moves the closed facets continuously and rigidly
+from the solid to the planar placement, preserving hinges. Distances
+between points on opposite sides of a hinge never decrease, so its
+interior dihedral angle never decreases. Contacts only disappear.
 Any two points touching at time t already touched at every earlier time s.
 `f t F x` is the position at time t of point x on facet F. The isometry e
 embeds the final planar net in space. `→ᵃⁱ[ℝ]` denotes an affine isometry.
 `Set.Icc 0 1 ×ˢ (F : Set Space)` is the Cartesian product of the closed
 time interval [0, 1] and facet F. In `ContinuousOn`, `z.1` is time and
-`z.2` is the material point, so continuity is joint in both. -/
-def EdgeUnfolding.Blooms (U : EdgeUnfolding P) (H : SimpleGraph (Facet P)) : Prop :=
+`z.2` is the material point, so continuity is joint in both.
+`MonotoneOn` means nondecreasing on the given time interval. -/
+def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
   ∃ f : ℝ → Facet P → Space → Space, ∃ e : Plane →ᵃⁱ[ℝ] Space,
     (∀ F, ContinuousOn (fun z : ℝ × Space => f z.1 F z.2) (Set.Icc 0 1 ×ˢ (F : Set Space))) ∧
-    (∀ t ∈ Set.Icc (0 : ℝ) 1,
-      (∀ F, ∀ x ∈ F, ∀ y ∈ F, dist (f t F x) (f t F y) = dist x y) ∧
-      (∀ F F', H.Adj F F' → ∀ x ∈ (F : Set Space) ∩ F', f t F x = f t F' x)) ∧
+    (∀ t ∈ Set.Icc 0 1,
+      (∀ F : Facet P, Isometry (fun x : F => f t F x)) ∧
+      (∀ F F', U.hinges.Adj F F' → ∀ x ∈ (F : Set Space) ∩ F', f t F x = f t F' x)) ∧
     (∀ (F : Facet P), ∀ x : F, f 0 F x = x ∧ f 1 F x = e (U.place F x)) ∧
-    ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1, s ≤ t →
+    (∀ (F G : Facet P), U.hinges.Adj F G → ∀ (x : F) (y : G),
+      MonotoneOn (fun t => dist (f t F x) (f t G y)) (Set.Icc 0 1)) ∧
+    ∀ s ∈ Set.Icc 0 1, ∀ t ∈ Set.Icc 0 1, s ≤ t →
       ∀ F F' : Facet P, ∀ x ∈ F, ∀ y ∈ F', f t F x = f t F' y → f s F x = f s F' y
 
-/-- Theorem. Every solid prismatoid admits an edge unfolding that blooms.
-The rigid motion g places the solid in arbitrary spatial coordinates.
-`Space ≃ᵃⁱ[ℝ] Space` denotes a bijective affine isometry, and `g '' S`
-means `S.image g`. -/
+/-- Theorem. Every solid prismatoid admits an edge unfolding that blooms
+monotonically. -/
 theorem prismatoids_bloom (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hs : 𝓟.IsSolid) (g : Space ≃ᵃⁱ[ℝ] Space) :
-    ∃ U : EdgeUnfolding (g '' 𝓟.body), ∃ H, U.HasHinges H ∧ U.Blooms H :=
+    (hs : 𝓟.IsSolid) :
+    ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically :=
   AbstractBridge.prismatoids_bloom
 
 /-- A petal unfolding keeps every base edge and just one lid edge.
@@ -195,14 +200,11 @@ def SpansPolygon (b : Finset Plane) : Prop :=
   (interior (convexHull ℝ (b : Set Plane))).Nonempty
 
 /-- Theorem. When both caps have positive area, there is a petal unfolding
-with prescribed base `𝓟.B` that blooms. The isometry g places the
-prismatoid in space. -/
+with prescribed base `𝓟.B` that blooms monotonically. -/
 theorem prismatoids_bloom_with_prescribed_base
     (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) (g : Space ≃ᵃⁱ[ℝ] Space) :
-    let B := g '' 𝓟.B
-    let A := g '' 𝓟.A
-    ∃ U : EdgeUnfolding (g '' 𝓟.body), ∃ H, U.HasHinges H ∧ U.Blooms H ∧ Petals H B A :=
+    (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
+    ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically ∧ Petals U.hinges 𝓟.B 𝓟.A :=
   AbstractBridge.prismatoids_bloom_with_prescribed_base
 
 /-- Multiply the vertical coordinate of a spatial point x by the factor h. -/
@@ -221,7 +223,7 @@ theorem prismatoids_admit_same_cutting_at_all_heights
       let 𝓟' := { 𝓟 with h := h }
       ∃ e : Facet 𝓟.body ≃ Facet 𝓟'.body,
         (∀ F : Facet 𝓟.body, ↑(e F) = (F : Set Space).image (stretch (h / 𝓟.h))) ∧
-        ∃ U : EdgeUnfolding 𝓟'.body, U.HasHinges (H.comap e.symm) :=
+        ∃ U : EdgeUnfolding 𝓟'.body, U.hinges = H.comap e.symm :=
   AbstractBridge.prismatoids_admit_same_cutting_at_all_heights
 
 /-- The cuts C form a caterpillar on the vertices of prismatoid 𝓟.

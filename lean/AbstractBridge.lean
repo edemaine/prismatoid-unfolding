@@ -20,16 +20,6 @@ open Spec Set
 def solidPolytope (P : Set Spec.Space) : Prop :=
   (interior P).Nonempty ∧ ∃ v : Finset Spec.Space, P = convexHull ℝ v
 
-theorem solid_image {P : Set Spec.Space} (h : solidPolytope P)
-    (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) : solidPolytope (g '' P) := by
-  classical
-  obtain ⟨hi,v,rfl⟩ := h
-  refine ⟨?_,v.image g,?_⟩
-  · change (interior (g.toHomeomorph '' convexHull ℝ (v : Set Spec.Space))).Nonempty
-    rw [← g.toHomeomorph.image_interior]
-    exact hi.image _
-  · rw [Finset.coe_image,Geometry.image_hull]
-
 theorem solid_prism (b a : Finset Plane) (h : ℝ) (hi : (interior (prism b a h)).Nonempty) :
     solidPolytope (prism b a h) := by
   classical
@@ -505,29 +495,36 @@ private theorem Net.three_facets {K : Set Spec.Space} (N : Net K) {F G J : Faces
   · simpa only [mem_inter_iff,mem_preimage,Homeomorph.apply_symm_apply] using hp
   · simpa only [mem_inter_iff,mem_preimage,Homeomorph.apply_symm_apply] using hq
 
-def hasHinges {K : Set Spec.Space} (N : Net K) (H : SimpleGraph (Faces K)) : Prop :=
-  ∀ F G, H.Adj F G ↔ F ≠ G ∧
+def Net.hinges {K : Set Spec.Space} (N : Net K) : SimpleGraph (Faces K) :=
+  SimpleGraph.fromRel fun F G =>
     (Set.range (N.facetPlacement F) ∩ Set.range (N.facetPlacement G)).Nontrivial
 
-def placement {K : Set Spec.Space} {X : Type} [MetricSpace X]
-    (H : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → X) : Prop :=
-  (∀ i, ∀ x ∈ i.val, ∀ y ∈ i.val, dist (p i x) (p i y) = dist x y) ∧
-  (∀ i j, H.Adj i j → ∀ x ∈ i.val ∩ j.val, p i x = p j x)
+private theorem Net.hinges_adj {K : Set Spec.Space} (N : Net K) (F G : Faces K) :
+    N.hinges.Adj F G ↔ F ≠ G ∧
+      (Set.range (N.facetPlacement F) ∩ Set.range (N.facetPlacement G)).Nontrivial := by
+  rw [Net.hinges,SimpleGraph.fromRel_adj,
+    Set.inter_comm (Set.range (N.facetPlacement G)) (Set.range (N.facetPlacement F)),or_self]
 
 def motion {K : Set Spec.Space} (H : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
   ∃ f : ℝ → Faces K → Spec.Space → Spec.Space, ∃ e : Plane →ᵃⁱ[ℝ] Spec.Space,
     (∀ i, ContinuousOn (fun z : ℝ × Spec.Space => f z.1 i z.2) (Icc 0 1 ×ˢ i.val)) ∧
-    (∀ t ∈ Icc (0 : ℝ) 1, placement H (f t)) ∧
+    (∀ t ∈ Icc 0 1,
+      (∀ i, Isometry (fun x : i.val => f t i x)) ∧
+      (∀ i j, H.Adj i j → ∀ x ∈ i.val ∩ j.val, f t i x = f t j x)) ∧
     (∀ i, ∀ x : i.val, f 0 i x = x.val ∧ f 1 i x = e (p i x.val)) ∧
+    (∀ i j, H.Adj i j → ∀ (x : i.val) (y : j.val),
+      MonotoneOn (fun t => dist (f t i x) (f t j y)) (Icc 0 1)) ∧
     ContactsDecrease (P := fun i => i.val) f
 
 theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfolding K)
     (h : D.Folds) (c : D.NoExtraContacts) :
-    ∃ N : Net K, N.place = D.place ∧ hasHinges N D.hinges := by
+    ∃ N : Net K, N.place = D.place ∧ N.hinges = D.hinges := by
   obtain ⟨U,f,net,_,cover,inverse,pieces⟩ := h
   obtain ⟨N,_,place,_⟩ := net_of_placements D.place net solid cover inverse (fun i => (pieces i).2)
   refine ⟨N,place,?_⟩
-  intro F G
+  ext F G
+  symm
+  rw [N.hinges_adj]
   change D.hinges.Adj F G ↔ F ≠ G ∧
     (Set.range (fun x : F.val => N.place F x.val) ∩
       Set.range (fun x : G.val => N.place G x.val)).Nontrivial
@@ -589,11 +586,13 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
     · exact (noHinge edge.1.symm).elim
     · rfl
 
-theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.Blooms) :
+theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.BloomsMonotonically) :
     motion D.hinges D.place := by
-  obtain ⟨f,e,cont,rigid,joined,ends,contacts⟩ := h
-  exact ⟨f,e,cont,fun t ht => ⟨rigid t ht,joined t ht⟩,
-    fun i x => ends i x.val x.property,contacts⟩
+  obtain ⟨f,e,⟨cont,rigid,joined,ends,contacts⟩,mono⟩ := h
+  exact ⟨f,e,cont,fun t ht => ⟨fun i => Isometry.of_dist_eq
+    (fun x y => rigid t ht i x x.property y y.property),joined t ht⟩,
+    fun i x => ends i x.val x.property,
+    fun i j edge x y => mono i j edge x x.property y y.property,contacts⟩
 
 /-- A rigid image of horizontal levels has a common unit normal. -/
 theorem normal (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
@@ -659,14 +658,12 @@ theorem vertex_iff {K : Set Spec.Space} :
     · exact Or.inl (add_zero c)
     · exact Or.inr rfl
 
-theorem on_two_planes {b a : Finset Plane} {h : ℝ} (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+theorem on_two_planes {b a : Finset Plane} {h : ℝ}
     (hh : 0 < h) (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty) :
-    OnTwoPlanes (g '' convexHull ℝ (cap b 0 ∪ cap a h)) := by
+    OnTwoPlanes (convexHull ℝ (cap b 0 ∪ cap a h)) := by
   rw [hull_caps] at hi ⊢
-  refine vertex_iff.mpr ⟨?_,b,a,h,g,hh,rfl⟩
-  change (interior (g.toHomeomorph '' prism b a h)).Nonempty
-  rw [← g.toHomeomorph.image_interior]
-  exact hi.image _
+  refine vertex_iff.mpr ⟨hi,b,a,h,AffineIsometryEquiv.refl ℝ Spec.Space,hh,?_⟩
+  rw [AffineIsometryEquiv.coe_refl,image_id]
 
 abbrev edge_unfold_result (b a : Finset Plane) (h : ℝ) : Prop :=
     Nonempty (Net (convexHull ℝ (cap b 0 ∪ cap a h)))
@@ -676,52 +673,46 @@ theorem edge_unfold_witness {b a : Finset Plane} {h : ℝ}
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
     edge_unfold_result b a h := by
   unfold edge_unfold_result
-  have hp := on_two_planes (AffineIsometryEquiv.refl ℝ Spec.Space) hh hi
-  simp only [AffineIsometryEquiv.coe_refl,image_id] at hp
+  have hp := on_two_planes hh hi
   obtain ⟨D,f,c⟩ := two_planes hp
   obtain ⟨N,_,_⟩ := edge_net ⟨hp.1,hp.2.1⟩ D f c
   exact ⟨N⟩
 
-abbrev bloom_result (b a : Finset Plane) (h : ℝ) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) : Prop :=
-    ∃ N : Net (g '' convexHull ℝ (cap b 0 ∪ cap a h)), ∃ H,
-      hasHinges N H ∧ motion H N.place
+abbrev bloom_result (b a : Finset Plane) (h : ℝ) : Prop :=
+    ∃ N : Net (convexHull ℝ (cap b 0 ∪ cap a h)), motion N.hinges N.place
 
-theorem bloom_witness {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
+theorem bloom_witness {b a : Finset Plane} {h : ℝ}
     (hh : 0 < h := by assumption)
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
-    bloom_result b a h g := by
+    bloom_result b a h := by
   unfold bloom_result
-  have hp := on_two_planes g hh hi
+  have hp := on_two_planes hh hi
   obtain ⟨D,f,c,m⟩ := two_planes_bloom hp
   obtain ⟨N,place,hinges⟩ := edge_net ⟨hp.1,hp.2.1⟩ D f c
-  exact ⟨N,D.hinges,hinges,place ▸ bloom D m⟩
+  exact ⟨N,by rw [hinges,place]; exact bloom D m⟩
 
-/-- The polygonal version of the coordinate change is Geometry.frame.
-Here is the converse for the specified base and lid. -/
-theorem positioned {b a : Finset Plane} {h : ℝ} (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+/-- The two specified polygonal caps lie in the horizontal planes at 0 and h. -/
+theorem positioned {b a : Finset Plane} {h : ℝ}
     (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty)
     (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty) (hh : 0 < h) :
-    IsPrismatoid (g '' prism b a h) (g '' cap b 0) (g '' cap a h) := by
+    IsPrismatoid (prism b a h) (cap b 0) (cap a h) := by
   have polygon (s : Finset Plane) (t : ℝ)
       (hs : (interior (convexHull ℝ (s : Set Plane))).Nonempty) :
-      (∃ V : Finset Spec.Space, g '' cap s t = convexHull ℝ (V : Set Spec.Space)) ∧
-      (affineSpan ℝ (g '' cap s t)).finDim = 2 := by
+      (∃ V : Finset Spec.Space, cap s t = convexHull ℝ (V : Set Spec.Space)) ∧
+      (affineSpan ℝ (cap s t)).finDim = 2 := by
     constructor
-    · have fin := (s.finite_toSet.image (level t)).image g
-      exact ⟨fin.toFinset,by rw [fin.coe_toFinset,cap,(Geometry.level_aff _).convex_hull,
-        Geometry.image_hull]⟩
-    · rw [Geometry.finDim_eq_two,Geometry.dimension_motion]
+    · exact ⟨s.image (level t),by rw [Finset.coe_image,cap,(Geometry.level_aff _).convex_hull]⟩
+    · rw [Geometry.finDim_eq_two]
       exact (Geometry.dimension_image (Geometry.level_aff t).map (Geometry.level_injective t) _).trans
         ((Geometry.full_rank hs).trans finrank_euclideanSpace_fin)
   obtain ⟨fb,db⟩ := polygon b 0 hb
   obtain ⟨fa,da⟩ := polygon a h ha
-  obtain ⟨v,c,hv,hg⟩ := normal g
-  refine ⟨?_,fb,fa,db,da,v,c,c+h,hv,lt_add_of_pos_right c hh,?_,?_⟩
-  · rw [← image_union,← Geometry.image_hull,hull_caps]
-  · rintro _ ⟨_,⟨p,_,rfl⟩,rfl⟩
-    exact (hg _).trans (add_zero c)
-  · rintro _ ⟨_,⟨p,_,rfl⟩,rfl⟩
-    exact hg _
+  let v : Spec.Space := EuclideanSpace.single 2 1
+  have hv : v ≠ 0 := by simp [v]
+  have height (s : Finset Plane) (t : ℝ) : ∀ x ∈ cap s t, inner ℝ v x = t := by
+    rintro _ ⟨p,_,rfl⟩
+    simp [v,EuclideanSpace.inner_single_left,level]
+  exact ⟨(hull_caps b a h).symm,fb,fa,db,da,v,0,h,hv,hh,height b 0,height a h⟩
 
 open Solid Euclid in
 theorem inside {b a : Finset Spec.Plane} {h : ℝ}
@@ -736,34 +727,40 @@ theorem inside {b a : Finset Spec.Plane} {h : ℝ}
   rw [xyz.image_interior,he,xyz_aff.convex_hull,image_union,xyz_layer,xyz_layer,hs,ht] at hi
   exact hi
 
-abbrev bloom_with_prescribed_base_result (b a : Finset Plane) (h : ℝ) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) : Prop :=
-    let B := g '' cap b 0
-    let A := g '' cap a h
-    let K := g '' convexHull ℝ (cap b 0 ∪ cap a h)
-    ∃ N : Net K, ∃ H, hasHinges N H ∧ motion H N.place ∧
+abbrev bloom_with_prescribed_base_result (b a : Finset Plane) (h : ℝ) : Prop :=
+    let B := cap b 0
+    let A := cap a h
+    let K := convexHull ℝ (B ∪ A)
+    ∃ N : Net K,
+      let H := N.hinges
+      motion H N.place ∧
       ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
         (∀ i, H.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
         (∃! i, H.Adj i a) ∧
         ∃ i, H.Adj i a ∧ (H.Adj b i ∨ ∃ j, H.Adj b j ∧ H.Adj j i)
 
 theorem bloom_with_prescribed_base_witness
-    {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
+    {b a : Finset Plane} {h : ℝ}
     (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
     (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
     (hh : 0 < h := by assumption) :
-    bloom_with_prescribed_base_result b a h g := by
-  unfold bloom_with_prescribed_base_result
+    bloom_with_prescribed_base_result b a h := by
+  dsimp only [bloom_with_prescribed_base_result]
   rw [hull_caps]
-  obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned g hb ha hh)
-  obtain ⟨N,place,hinges⟩ := edge_net (solid_image (solid_prism b a h (inside hb ha hh)) g) D f c
-  exact ⟨N,D.hinges,hinges,place ▸ bloom D m,t⟩
+  obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned hb ha hh)
+  obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h (inside hb ha hh)) D f c
+  refine ⟨N,?_,?_⟩
+  · rw [hinges,place]
+    exact bloom D m
+  · rw [hinges]
+    exact t
 
 abbrev admit_same_cutting_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
     let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)
     ∃ H : SimpleGraph (Faces (K t)), ∀ h : ℝ, 0 < h →
       ∃ e : Faces (K t) ≃ Faces (K h),
         (∀ i, (e i).val = stretch (h/t) '' i.val) ∧
-        ∃ N : Net (K h), hasHinges N (H.comap e.symm)
+        ∃ N : Net (K h), N.hinges = H.comap e.symm
 
 theorem admit_same_cutting_at_all_heights_witness
     {b a : Finset Plane} {t : ℝ}
@@ -936,20 +933,20 @@ theorem prismatoids_edge_unfold {b a : Finset Plane} {h : ℝ}
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) : Goal :=
   transfer (edge_unfold_witness hh hi)
 
-theorem prismatoids_bloom {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
+theorem prismatoids_bloom {b a : Finset Plane} {h : ℝ}
     {Goal : Prop}
-    (transfer : bloom_result b a h g → Goal := by
-      rintro ⟨N,H,hinges,motion⟩
-      exact ⟨prismatoid_edge_net% N,H,hinges,motion⟩)
+    (transfer : bloom_result b a h → Goal := by
+      rintro ⟨N,motion⟩
+      exact ⟨prismatoid_edge_net% N,motion⟩)
     (hh : 0 < h := by assumption)
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) : Goal :=
   transfer (bloom_witness hh hi)
 
-theorem prismatoids_bloom_with_prescribed_base {b a : Finset Plane} {h : ℝ} {g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space}
+theorem prismatoids_bloom_with_prescribed_base {b a : Finset Plane} {h : ℝ}
     {Goal : Prop}
-    (transfer : bloom_with_prescribed_base_result b a h g → Goal := by
-      rintro ⟨N,H,hinges,motion,petals⟩
-      exact ⟨prismatoid_edge_net% N,H,hinges,motion,petals⟩)
+    (transfer : bloom_with_prescribed_base_result b a h → Goal := by
+      rintro ⟨N,motion,petals⟩
+      exact ⟨prismatoid_edge_net% N,motion,petals⟩)
     (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
     (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
     (hh : 0 < h := by assumption) : Goal :=

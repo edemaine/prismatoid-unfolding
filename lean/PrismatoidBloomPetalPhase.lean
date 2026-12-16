@@ -194,6 +194,56 @@ theorem petalPhase_hinge {b : Point} (hh : 0 < h) (hb : Supports c.B x b)
       | cap => exact ((w.member_lateral hj).2 rfl).elim
     · simpa only [placePetalPhase,ite_eq_right hi,ite_eq_right hj] using h0
 
+/-- A flat petal opens monotonically at its base hinge. The other hinges
+have both sides moving together or both sides fixed. -/
+theorem petalPhase_distance_monotone {b : Point} (hh : 0 < h) (hx : x ∈ c.t)
+    (hb : Supports c.B x b) (still : FaceId → Space → Space) {j : FaceId} {T : Patch}
+    (hedge : w.Retain j i T) (hroot : ¬w.PetalMember (normal x) w.socket)
+    (hbase : ∀ p ∈ c.source h .base, still .base p = p)
+    {p q : Space} (hp : p ∈ c.source h i) (hq : q ∈ c.source h j) :
+    MonotoneOn (fun t => square (w.placePetalPhase h x b still t i p -
+      w.placePetalPhase h x b still t j q)) (Icc (0 : ℝ) 1) := by
+  classical
+  intro s hs t ht hst
+  by_cases hi : w.PetalMember (normal x) i
+  · by_cases hj : w.PetalMember (normal x) j
+    · simp only [placePetalPhase,ite_eq_left hi,ite_eq_left hj,swing_rigid hh hs,swing_rigid hh ht]
+      exact le_rfl
+    · exfalso
+      cases hedge with
+      | bottom _ _ => exact (w.member_lateral hi).1 rfl
+      | start _ y hy _ => exact hj ((w.member_upper_iff _ hy).mpr (w.member_bottom_iff.mp hi))
+      | next _ _ _ hf =>
+        exact hj ((w.member_upper_iff _ hf.next).mpr ((w.member_upper_iff _ hf.prev).mp hi))
+      | cap => exact hroot hi
+  · by_cases hj : w.PetalMember (normal x) j
+    · cases hedge with
+      | bottom y hy =>
+        have label : FaceId.bottom (normal y) = FaceId.bottom (normal x) :=
+          congrArg FaceId.bottom (w.member_bottom_iff.mp hj)
+        have wallPoint : q ∈ wall c.B c.A h x := by
+          rwa [label,c.source_bottom h hx] at hq
+        have basePoint : p ∈ layer c.B 0 := hp
+        obtain ⟨hv,e⟩ := layer_mem.mp basePoint
+        have placedBase : p = lift 0 p.1 := Prod.ext rfl e
+        have tableSide : proj x (p.1-b) ≤ 0 := by
+          rw [proj_sub,sub_nonpos]
+          exact hb.2 _ hv
+        have movingSide : 0 ≤ proj x (nativeMap c.B c.A h x q-b) := by
+          rw [native_relative_projection hh hb wallPoint]
+          exact mul_nonneg (div_nonneg (hull_nonnegative hh (in_hull wallPoint)) hh.le) (H_pos hh _).le
+        have move := swing_table_distance_monotone (g := score c.B c.A x) hh _ _
+          movingSide tableSide hs ht hst
+        have member : w.PetalMember (normal x) (.bottom (normal x)) := .native
+        simpa only [placePetalPhase,ite_eq_right hi,ite_eq_left member,hbase p hp,
+          label,w.place_bottom h hx,square_sub_comm,← placedBase] using move
+      | start _ _ hy _ => exact (hi (w.member_bottom_iff.mpr ((w.member_upper_iff _ hy).mp hj))).elim
+      | next _ _ _ hf =>
+        exact (hi ((w.member_upper_iff _ hf.prev).mpr ((w.member_upper_iff _ hf.next).mp hj))).elim
+      | cap => exact ((w.member_lateral hj).2 rfl).elim
+    · simp only [placePetalPhase,ite_eq_right hi,ite_eq_right hj]
+      exact le_rfl
+
 def petalPhase {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     {b : Point} (hh : 0 < h) (hb : Supports c.B x b)
     (still : FaceId → Space → Space)

@@ -74,9 +74,9 @@ rational inputs, and the cut edges form a spanning caterpillar with its
 spine on the lid.
 
 We next show that every net produced by this construction \emph{blooms
-continuously}: the polyhedron opens rigidly into the plane by unfolding
-one hinge at a time, in a height-independent schedule, without any
-self-intersection. Finally, we revisit the complementary question of
+continuously}. The polyhedron opens rigidly into the plane by unfolding
+each hinge monotonically, one at a time, in a height-independent schedule
+without self-intersection. Finally, we revisit the complementary question of
 when \emph{every} petal choice is guaranteed to be embedded. We give an
 explicit counterexample showing that the height threshold published by
 Bian, Demaine, and Madhukara~(2021) permits an intra-petal overlap, and
@@ -261,7 +261,8 @@ developed upper chain (Sections~\ref{sec:lid}--\ref{sec:wide}).
 In Section~\ref{sec:bloom}, we prove that every net constructed in
 Theorem~\ref{thm:all} \emph{blooms continuously} into the plane
 (Theorem~\ref{thm:bloom}), unfolding one hinge at a time in a
-height-independent order with no self-intersections. The key obstacle is
+height-independent order, with nondecreasing hinge angles and no
+self-intersections. The key obstacle is
 that flattening a fan onto its bottom face can cause parts of the fan to
 dip temporarily below the plane of the base; we control every such
 passage using the same comparison arcs as in the flat proof.
@@ -284,9 +285,9 @@ sufficient conditions for blooming arbitrary embedded petal nets
 (Appendix~\ref{tall:sec:limit}), the exact critical height of our
 counterexample (Appendix~\ref{tall:sec:transition}), and an improved
 asymptotically sharp height bound when base edges are nearly parallel
-(Appendix~\ref{tall:sec:small}). The existence and continuous-blooming
-results (Theorems~\ref{thm:all} and~\ref{thm:bloom}) have also been
-formally verified in Lean; see the end of Section~\ref{sec:unfolding}.
+(Appendix~\ref{tall:sec:small}). Lean also verifies the existence of the
+edge unfoldings and their continuous bloomings, as described at the end
+of Section~\ref{sec:unfolding}.
 
 \section{The edge unfolding}\label{sec:unfolding}
 
@@ -1787,25 +1788,17 @@ once for the entire family.
 \end{proof}
 
 \paragraph{Formal verification.}
-Both our edge-unfolding theorem and the continuous-blooming theorem of
-Section~\ref{sec:bloom} have been formally verified in Lean. In
-\texttt{PrismatoidTwoPlanes.lean}, the theorem \texttt{Prismatoid.two\_planes}
-takes only the two-parallel-planes vertex hypothesis and produces a
-spanning tree on all two-dimensional facets together with a rigid
-planar placement whose union is an embedded disk with only prescribed
-contacts. In \texttt{Abstract.lean}, \texttt{all\_heights} verifies that
-one hinge tree works for every positive height, including all degenerate
-cap cases. For polygonal caps, \texttt{parallel\_planes} prescribes
-either cap as the base, \texttt{caterpillar\_unfolding} certifies a
-single height-independent cut tree, and \texttt{edge\_unfolding}
-identifies the cut surface with the planar disk. In
-\texttt{PrismatoidBloomAbstract.lean}, \texttt{two\_planes\_bloom} and
-\texttt{parallel\_planes\_bloom} verify continuous rigid opening for
-all prismatoids (including point and segment caps) and for prescribed
-polygonal bases, checking hinge agreement throughout, the exact planar
-endpoint, and monotonicity of the contact relation on closed face
-copies. The hinge schedule, linear-time algorithm, and corrected height
-bound are proved in the present paper.
+The Lean statements in \texttt{Abstract.lean} certify edge unfoldings
+and monotone continuous bloomings for all prismatoids, including point and
+segment caps, and with either cap prescribed as the base when both are
+polygons. They certify a single choice of cuts at all positive heights,
+with caterpillar cuts in the polygonal case. The blooming certificates
+check hinge agreement throughout, the exact planar endpoint, and that
+contacts between closed facet copies only disappear. Nondecreasing
+distances between points on opposite sides of each retained hinge
+certify that its interior dihedral angle is nondecreasing. The paper
+proves the height-independent schedule in Section~\ref{sec:bloom}, as
+well as the linear-time algorithm and corrected height bound.
 
 \section{Continuous blooming}\label{sec:bloom}
 An edge unfolding \emph{blooms continuously} if the cut polyhedron can
@@ -1821,17 +1814,16 @@ a time.
 
 \begin{theorem}[Continuous blooming]\label{thm:bloom}
 Every convex prismatoid has an edge unfolding that blooms continuously.
-Specifically, for every prescribed-base net of Theorem~\ref{thm:all},
-the hinges open one at a time, once each, monotonically to the flat
-angle $\pi$, in a schedule independent of the height $h>0$. Throughout
+Every net constructed in Theorem~\ref{thm:all} admits a blooming in
+which the interior dihedral angle at each hinge increases monotonically
+to $\pi$. The hinges open one at a time, once each, in a schedule
+independent of the height $h>0$. Throughout
 the motion, if two material points on closed face copies coincide at
 some time, then they coincided at every earlier time.
 \end{theorem}
 
-In particular, the motion is injective on the cut polyhedral surface at
-all times: points initially glued across a cut may remain in contact
-until their faces separate, and no new contact ever forms. No extra
-cuts or face subdivisions are needed.
+Points on opposite sides of a cut may remain in contact until their
+faces separate. No extra cuts or face subdivisions are needed.
 
 Our argument combines the supporting-plane method for paths of Demaine
 et al.~\cite{bloom} with the strategy of peeling leaves before rolling
@@ -2014,11 +2006,14 @@ During the step that opens the rib hinge before triangle $i$
 The hinge is the original rib from $b$ to $(a,h)$, where $a\in A$
 supports $A$ throughout $[\alpha_{i-1},\alpha_i]$. As this hinge opens,
 the flat patch rotates exteriorly from $\Pi_{\alpha_i}$ to
-$\Pi_{\alpha_{i-1}}$: because $p(x)=-a\cdot n_x$ on
-$[\alpha_{i-1},\alpha_i]$, the outward facet normals $(n_x,p(x)/h)$
-sweep out the positive cone between the normals of $\Pi_{\alpha_i}$ and
-$\Pi_{\alpha_{i-1}}$, so the plane of the patch is precisely $\Pi_x$ as
-$x$ decreases from $\alpha_i$ to $\alpha_{i-1}$.
+$\Pi_{\alpha_{i-1}}$. On this interval, $p(x)=-a\cdot n_x$, so the
+outward normal $N_x=(n_x,p(x)/h)$ is perpendicular to the hinge and is
+the image of $n_x$ under the linear map $n\mapsto(n,-a\cdot n/h)$.
+For any three angles in increasing order in the interval, the middle
+$n_x$ is a positive linear combination of the other two because the
+interval has width less than $\pi$. The same holds for the three normals
+$N_x$, so the angle between $N_x$ and $N_{\alpha_{i-1}}$ decreases
+monotonically as $x$ decreases.
 
 \paragraph{The auxiliary development isometry.}
 Let $\mathbf k=(0,0,1)$ be the vertical unit vector. Any point $(w,z)$
@@ -2144,6 +2139,15 @@ traverse it). Second, any connected subset of faces that is already
 coplanar during the motion is rigidly congruent to its placement in the
 final net.
 
+Each step changes only the angle of the hinge it rotates about. At the
+start of that step, its two facets still make their original interior
+dihedral angle $\theta$. In a cross-section perpendicular to the hinge,
+an exterior turn through $\pi-\theta$ makes the two facet rays opposite.
+We parameterize each swing and roll by this increasing rotation angle.
+In the inward fan rotation, the ordered supporting planes just
+described give the same exterior turn. Thus the active angle increases
+to $\pi$, and all other hinge angles stay constant during that step.
+
 We now verify that no new contact forms during any step of Phases~1--3:
 \begin{itemize}
 \item \textbf{Inward fan rotation (Phases~1 and~2).}
@@ -2185,9 +2189,11 @@ and establishes Theorem~\ref{thm:bloom} for all polygonal caps.
 Finally, for lower-dimensional caps: when $A$ is a line segment,
 applying the Phase~1 inward-flattening and swing-down procedure to
 every bottom face and its ordinary fans (all of which have span at most
-$\pi/2$) opens the entire net continuously; when $A$ is a single apex
-(a pyramid), we simply swing down each lateral triangle one by one; and
-two skew segments form a tetrahedron, which is a triangular pyramid.
+$\pi/2$) opens the entire net continuously, with the same monotonicity
+argument. For a point cap (a pyramid), we swing down each lateral
+triangle one by one through the exterior turn at its base edge. Two
+skew segments form a tetrahedron, so we use the same pyramid procedure
+with the chosen triangular base.
 \end{proof}
 
 \section{A corrected height bound for every petal choice}\label{sec:height}
@@ -2226,8 +2232,8 @@ prescribed by uncut hinges) whenever
   c_*=\sqrt{1+\sqrt{3/2}}\simeq 1.492.
 \end{equation}
 Moreover, every such net blooms continuously, opening one hinge at a
-time. The diameter coefficient $c_*$ in~\eqref{tall:eq:new} is best
-possible.
+time monotonically to $\pi$. The diameter coefficient $c_*$
+in~\eqref{tall:eq:new} is best possible.
 \end{theorem}
 
 The second term $(2D+3P)/\Delta$ in~\eqref{tall:eq:new} separates

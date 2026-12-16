@@ -98,6 +98,39 @@ theorem lidSwing_rigid {h g x t : ℝ} (hh : 0 < h) (ht : t ∈ Icc (0 : ℝ) 1)
   have ht' : 1-t ∈ Icc (0 : ℝ) 1 := ⟨sub_nonneg.mpr ht.2,sub_le_self _ ht.1⟩
   exact swing_rigid hh ht' p q
 
+/-- The lid opens monotonically against a carrier point in the final plane
+at or below the original lid height. -/
+theorem lidSwing_distance_monotone {h g x : ℝ} {a p : Point} {q : Space}
+    (hh : 0 < h) (hp : proj x (p-a) ≤ 0) (hq : q.2 ≤ h)
+    (he : proj x (q.1-a) = g*((q.2-h)/h)) :
+    MonotoneOn (fun t => square (lidSwing h g x a t p-q)) (Icc 0 1) := by
+  let k := (h-q.2)/h
+  let L := H h (-g)
+  have hn : L ≠ 0 := (H_pos hh _).ne'
+  let r := a + frame x (k*L) (tangent x (q.1-a))
+  have pr : proj x (r-a) = k*L := by
+    simp [r,frame_proj]
+  have tr : tangent x (r-a) = tangent x (q.1-a) := by
+    simp [r,tangent_frame]
+  have step (v : ℝ) : v/L*(k*L) = v*k := by field_simp
+  have other : flipHeight h (onPlane h (-g) x a r) = q := by
+    change (a + frame x ((-g)/L*proj x (r-a)) (tangent x (r-a)),
+      h-h/L*proj x (r-a)) = q
+    rw [pr,tr,step,step]
+    have hproj : -g*k = proj x (q.1-a) := by rw [he]; unfold k; ring
+    rw [hproj,point_frame,add_sub_cancel]
+    refine Prod.ext rfl ?_
+    change h-h*k = q.2
+    dsimp [k]
+    field_simp
+    ring
+  have sign : proj x (p-a) * proj x (r-a) ≤ 0 := by
+    rw [pr]
+    exact mul_nonpos_of_nonpos_of_nonneg hp
+      (mul_nonneg (div_nonneg (sub_nonneg.mpr hq) hh.le) (H_pos hh _).le)
+  simp only [← other,lidSwing,flipHeight_rigid]
+  exact swing_inclined_distance_monotone hh p r sign
+
 theorem lidSwing_fixed {h g x : ℝ} {t : ℝ} {a p : Point} (hp : proj x (p-a) = 0) :
     lidSwing h g x a t p = lift h p := by
   rw [lidSwing,swing_axis_constant hp]
@@ -330,12 +363,14 @@ theorem open_lid {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
     (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h)
     (hPlane : ∀ q, proj w.hingeAngle ((E q).1-a) = g*(((E q).2-h)/h))
+    (hSocket : ∀ q ∈ c.source h w.socket, E (w.placeMap h w.socket q) = q)
     (hEnd : ∀ p ∈ c.source h .lid,
       lidSwing h g w.hingeAngle a 1 p.1 = E (w.placeMap h .lid p))
     (hStart : admissible (fun i : Subtype valid => c.source h i.val) (fun i j => R i.val j.val)
       (fun i => w.blockPlacement h E ready i.val)) :
-    Nonempty (FaceMotion (c := c) h valid R (w.blockPlacement h E ready)
-      (w.blockPlacement h E (fun i => i = .lid ∨ ready i))) := by
+    ∃ m : FaceMotion (c := c) h valid R (w.blockPlacement h E ready)
+      (w.blockPlacement h E (fun i => i = .lid ∨ ready i)),
+      m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := by
   classical
   let still := w.blockPlacement h E ready
   have hs (i : FaceId) (p : Space) (hp : p ∈ c.source h i) :
@@ -355,11 +390,38 @@ theorem open_lid {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
         exact continuous_id.continuousOn)
     (fun _ _ _ _ => rfl) hPlane hEnd
     (admissible_congr hStart (fun i p hp => (hs i.val p hp).symm))
-  refine ⟨motion.retarget (fun i p hp => hs i.val p hp) ?_⟩
-  intro i p hp
-  by_cases hi : i.val = .lid
-  · simp only [lidPlacement,blockPlacement,hi,ite_true,true_or]
-    exact hEnd p (hi ▸ (show p ∈ c.source h i.val from hp))
-  · simp only [lidPlacement,still,blockPlacement,hi,false_or,ite_false]
+  refine ⟨motion.retarget (fun i p hp => hs i.val p hp) ?_, ?_⟩
+  · intro i p hp
+    by_cases hi : i.val = .lid
+    · simp only [lidPlacement,blockPlacement,hi,ite_true,true_or]
+      exact hEnd p (hi ▸ (show p ∈ c.source h i.val from hp))
+    · simp only [lidPlacement,still,blockPlacement,hi,false_or,ite_false]
+  · intro i j hr p hp q hq
+    have certify (i j : FaceId) (hr : w.parent i j) (hv : valid i)
+        (hp : p ∈ c.source h i) (hq : q ∈ c.source h j) :
+        MonotoneOn (fun t => square (w.lidPlacement h g a t still i p -
+          w.lidPlacement h g a t still j q)) (Icc 0 1) := by
+      obtain ⟨_,edge⟩ := hr
+      cases edge with
+      | bottom => simp [lidPlacement,monotoneOn_const]
+      | start => simp [lidPlacement,monotoneOn_const]
+      | next => simp [lidPlacement,monotoneOn_const]
+      | cap =>
+        have hNotLid : w.socket ≠ .lid := by unfold socket; split <;> simp
+        have stillSocket : still w.socket p = p := by
+          simp only [still,blockPlacement,hSocket p hp,ite_self]
+        have plane : proj w.hingeAngle (p.1-a) = g*((p.2-h)/h) := by
+          simpa only [hSocket p hp] using hPlane (w.placeMap h w.socket p)
+        have height : p.2 ≤ h := by
+          obtain ⟨b',_,a',_,u,v,hu,_,he,rfl⟩ := mem_hull.mp (hin _ hv hp)
+          change u*0+v*h ≤ _
+          nlinarith [mul_nonneg hu hh.le,congrArg (· * h) he]
+        have side : proj w.hingeAngle (q.1-a) ≤ 0 := by
+          rw [proj_sub]
+          exact sub_nonpos.mpr (ha.2 _ (layer_mem.mp hq).1)
+        simp only [lidPlacement,ite_eq_right hNotLid,ite_true,stillSocket]
+        simp_rw [square_sub_comm p]
+        exact lidSwing_distance_monotone hh side height plane
+    exact certify i.val j.val (hR _ _ hr) i.property hp hq
 
 end Prismatoid.Plan

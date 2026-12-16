@@ -102,6 +102,22 @@ theorem star_wall_rigid (hh : 0 < h) (t : ℝ) (i : Fin n)
   rw [swing_rigid hh (clock_range i t)]
   exact native_rigid _ _ hh _ p hp q hq
 
+/-- The whole distance across a base hinge is nondecreasing during the star motion. -/
+theorem star_hinge_distance_monotone (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
+    {p q : Space} (hp : p ∈ wall B A h (x i)) (hq : q ∈ layer B 0) :
+    MonotoneOn (fun t => square (starPlacement B A h x b t (some i) p -
+      starPlacement B A h x b t none q)) (Icc (0 : ℝ) 1) := by
+  obtain ⟨z,hz,rfl⟩ := hq
+  have movingSide : 0 ≤ proj (x i) (nativeMap B A h (x i) p-b i) := by
+    rw [native_relative_projection hh hb hp]
+    exact mul_nonneg (div_nonneg (hull_nonnegative hh (in_hull hp)) hh.le) (Development.H_pos hh _).le
+  have fixedSide : proj (x i) (z-b i) ≤ 0 := by
+    rw [Coordinates.proj_sub,sub_nonpos]
+    exact hb.2 _ hz
+  intro s hs t ht hst
+  exact swing_table_distance_monotone (g := score B A (x i)) hh _ _ movingSide fixedSide
+    (clock_range i s) (clock_range i t) (clock_monotone i hst)
+
 theorem star_wall_zero (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
     {p : Space} (hp : p ∈ wall B A h (x i)) {t : ℝ} (ht : clock i t = 0) :
     starPlacement B A h x b t (some i) p = p := by

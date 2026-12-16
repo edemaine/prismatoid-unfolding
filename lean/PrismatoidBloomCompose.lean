@@ -33,6 +33,12 @@ namespace MotionBetween
 variable {P : I → Set V} {admissible : (I → V → V) → Prop}
 variable {a b c : I → V → V}
 
+/-- Distances between material points of hinged faces are nondecreasing. -/
+def MonotoneHinges (m : MotionBetween P admissible a b) (R : I → I → Prop)
+    (distance : V → V → ℝ) : Prop :=
+  ∀ i j, R i j → ∀ p ∈ P i, ∀ q ∈ P j,
+    MonotoneOn (fun t => distance (m.position t i p) (m.position t j q)) (Icc (0 : ℝ) 1)
+
 def constant (h : admissible a) (ha : ∀ i, ContinuousOn (a i) (P i)) :
     MotionBetween P admissible a a where
   position _ := a
@@ -120,6 +126,28 @@ def concatenate (f : MotionBetween P admissible a b) (g : MotionBetween P admiss
     norm_num
     exact g.finish i p hp
   contacts := contact_concat f g
+
+theorem monotoneHinges_concatenate {R : I → I → Prop} {distance : V → V → ℝ}
+    {f : MotionBetween P admissible a b} {g : MotionBetween P admissible b c}
+    (hf : f.MonotoneHinges R distance) (hg : g.MonotoneHinges R distance)
+    (closed : ∀ i, IsClosed (P i)) : (f.concatenate g closed).MonotoneHinges R distance := by
+  intro i j adjacent p hp q hq s hs t ht hst
+  change distance (concatenatePosition f g s i p) (concatenatePosition f g s j q) ≤
+    distance (concatenatePosition f g t i p) (concatenatePosition f g t j q)
+  by_cases ht' : t ≤ 1/2
+  · have hs' := hst.trans ht'
+    simpa only [concatenatePosition,ite_eq_left hs',ite_eq_left ht'] using
+      hf i j adjacent p hp q hq (leftTime hs hs') (leftTime ht ht') (by linarith)
+  · have ht'' := rightTime ht (lt_of_not_ge ht').le
+    by_cases hs' : s ≤ 1/2
+    · have left := hf i j adjacent p hp q hq (leftTime hs hs') (by simp : 1 ∈ Icc (0 : ℝ) 1)
+        (leftTime hs hs').2
+      have right := hg i j adjacent p hp q hq (by simp : 0 ∈ Icc (0 : ℝ) 1) ht'' ht''.1
+      simp only [f.finish i p hp,f.finish j q hq] at left
+      simp only [g.start i p hp,g.start j q hq] at right
+      simpa only [concatenatePosition,ite_eq_left hs',ite_eq_right ht'] using left.trans right
+    · simpa only [concatenatePosition,ite_eq_right hs',ite_eq_right ht'] using
+        hg i j adjacent p hp q hq (rightTime hs (lt_of_not_ge hs').le) ht'' (by linarith)
 
 /-- Only the restrictions of the endpoint maps to the material
 faces affect a motion. -/
