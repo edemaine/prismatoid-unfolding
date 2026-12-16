@@ -5,6 +5,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -442,10 +443,11 @@ theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
     union_eq inverse rigid
   exact ⟨N,hu,hf⟩
 
-/-- Transport the three-facet incidence bound using the affine fold of each piece. -/
-private theorem Net.three_facets {K : Set Spec.Space} (N : Net K) {F G J : Faces K}
-    (hFG : F ≠ G) (hFJ : F ≠ J) (hGJ : G ≠ J) :
-    (F.val ∩ G.val ∩ J.val).Subsingleton := by
+/-- Use the affine fold of each piece to apply the panel incidence lemmas. -/
+private theorem Net.panels {K : Set Spec.Space} (N : Net K) :
+    IsCompact (Euclid.xyz ⁻¹' K) ∧ Convex ℝ (Euclid.xyz ⁻¹' K) ∧
+    ∀ i : Faces K, ∃ f : Space → Point,
+      Nonempty (Solid.Panel (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) f) := by
   obtain ⟨hi,v,hK⟩ := N.polytope
   have compact : IsCompact (Euclid.xyz ⁻¹' K) :=
     Euclid.xyz.isCompact_preimage.mpr (hK ▸ v.finite_toSet.isCompact_convexHull ℝ)
@@ -486,14 +488,51 @@ private theorem Net.three_facets {K : Set Spec.Space} (N : Net K) {F G J : Faces
       ← Euclid.xyz_sq,← Euclid.xyz_sub,← foldBack _ hp,← foldBack _ hq,project_left,project_left]
     simpa only [dist_eq_norm] using congrArg (fun d : ℝ => d ^ 2)
       (g.isometry.dist_eq (N.place i (Euclid.xyz p)) (N.place i (Euclid.xyz q))).symm
+  exact ⟨compact,convex,panel⟩
+
+private theorem separate {K : Set Spec.Space} {i j : Faces K} (hne : i ≠ j) :
+    Euclid.xyz ⁻¹' i.val ≠ Euclid.xyz ⁻¹' j.val := by
+  intro same
+  apply hne
+  apply Subtype.ext
+  rw [← Euclid.xyz.image_preimage i.val,same,Euclid.xyz.image_preimage]
+
+/-- Distinct facets intersect in at most a segment, so two common points
+suffice to certify a shared edge. -/
+private theorem Net.facet_inter_iff {K : Set Spec.Space} (N : Net K) (F G : Faces K) :
+    (affineSpan ℝ (F.val ∩ G.val)).finDim = 1 ↔ G ≠ F ∧ (F.val ∩ G.val).Nontrivial := by
+  rw [Geometry.finDim_eq_one]
+  constructor
+  · intro hd
+    constructor
+    · intro e
+      rw [e,inter_self,Geometry.finDim_eq_two.mp F.property.2] at hd
+      contradiction
+    · by_contra hn
+      rw [Geometry.dimension_small (Set.not_nontrivial_iff.mp hn)] at hd
+      contradiction
+  rintro ⟨hne,points⟩
+  obtain ⟨compact,convex,panel⟩ := N.panels
+  obtain ⟨_,⟨a⟩⟩ := panel F
+  obtain ⟨_,⟨b⟩⟩ := panel G
+  obtain ⟨p,q,eq⟩ := a.inter_segment b compact convex (separate hne.symm) (by
+    obtain ⟨x,hx⟩ := points.nonempty
+    exact ⟨Euclid.xyz.symm x,by simpa only [mem_inter_iff,mem_preimage,
+      Homeomorph.apply_symm_apply] using hx⟩)
+  rw [← preimage_inter] at eq
+  rw [← Euclid.xyz.image_preimage (F.val ∩ G.val),eq,Euclid.xyz_segment] at points ⊢
+  apply Geometry.dimension_segment
+  intro same
+  rw [same,segment_same] at points
+  exact (Set.not_nontrivial_iff.mpr subsingleton_singleton) points
+
+private theorem Net.three_facets {K : Set Spec.Space} (N : Net K) {F G J : Faces K}
+    (hFG : F ≠ G) (hFJ : F ≠ J) (hGJ : G ≠ J) :
+    (F.val ∩ G.val ∩ J.val).Subsingleton := by
+  obtain ⟨_,_,panel⟩ := N.panels
   obtain ⟨_,⟨a⟩⟩ := panel F
   obtain ⟨_,⟨b⟩⟩ := panel G
   obtain ⟨_,⟨c⟩⟩ := panel J
-  have separate {i j : Faces K} (hne : i ≠ j) : Euclid.xyz ⁻¹' i.val ≠ Euclid.xyz ⁻¹' j.val := by
-    intro same
-    apply hne
-    apply Subtype.ext
-    rw [← Euclid.xyz.image_preimage i.val,same,Euclid.xyz.image_preimage]
   intro p hp q hq
   apply Euclid.xyz.symm.injective
   apply a.triple b c (separate hFG) (separate hFJ) (separate hGJ)
@@ -533,11 +572,7 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
   rw [← image_eq_range (N.place F) F.val,← image_eq_range (N.place G) G.val]
   constructor
   · intro adj
-    have edgePoints : (F.val ∩ G.val).Nontrivial := by
-      by_contra hsmall
-      have rank := Geometry.finDim_eq_one.mp (D.original_edges F G adj)
-      rw [Geometry.dimension_small (Set.not_nontrivial_iff.mp hsmall)] at rank
-      exact Nat.zero_ne_one rank
+    have edgePoints := ((N.facet_inter_iff F G).mp (D.original_edges F G adj)).2
     obtain ⟨p,hp,q,hq,distinct⟩ := edgePoints
     have shared (x : Spec.Space) (hx : x ∈ F.val ∩ G.val) :
         N.place F x ∈ N.place F '' F.val ∩ N.place G '' G.val := by
@@ -903,9 +938,9 @@ abbrev bloom_with_prescribed_base_result (b a : Finset Plane) (h : ℝ) : Prop :
       let H := N.hinges
       N.motion ∧
       ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-        (∀ i, H.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
+        (∀ i, H.Adj b i ↔ i ≠ b ∧ (B ∩ i.val).Nontrivial) ∧
         (∃! i, H.Adj i a) ∧
-        ∃ i, H.Adj i a ∧ (H.Adj b i ∨ ∃ j, H.Adj b j ∧ H.Adj j i)
+        H.edist b a ≤ 3
 
 theorem bloom_with_prescribed_base_witness
     {b a : Finset Plane} {h : ℝ}
@@ -919,7 +954,15 @@ theorem bloom_with_prescribed_base_witness
   obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h hi) D f c
   refine ⟨N,bloom D m N place hinges,?_⟩
   rw [hinges]
-  exact t
+  obtain ⟨base,lid,hb,ha,kept,unique,i,link,path⟩ := t
+  refine ⟨base,lid,hb,ha,?_,unique,?_⟩
+  · intro F
+    rw [kept,← hb]
+    exact N.facet_inter_iff base F
+  rcases path with direct | ⟨j,first,second⟩
+  · exact (SimpleGraph.Walk.cons direct (.cons link .nil)).edist_le.trans (by simp +decide)
+  · exact (SimpleGraph.Walk.cons first (.cons second (.cons link .nil))).edist_le.trans
+      (by simp +decide)
 
 /-- A rigid motion of the solid leaves the planar pieces in place.
 Reindex them by the moved facets and move only the values of the fold. -/

@@ -4,6 +4,7 @@ import Mathlib.Analysis.Normed.Affine.Isometry
 import Mathlib.Basic.SetLike.Basic
 import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Topology.Path
 
@@ -192,12 +193,17 @@ theorem prismatoids_bloom (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
   AbstractBridge.prismatoids_bloom
 
 /-- A petal unfolding keeps every base edge and just one lid edge.
-At most two lateral faces connect the base to the lid.
-`∃! F, H.Adj F a` says exactly one facet F is hinged to the lid a. -/
-def Petals (H : SimpleGraph (Facet P)) (B A : Set Space) : Prop :=
+We also require a bridge of at most two lateral facets.
+Two distinct facets share an edge exactly when they have at least two
+points in common.
+`∃! F, U.hinges.Adj F a` says exactly one facet F is hinged to the lid a.
+`U.hinges.edist b a` counts hinges on a shortest path from base b to
+lid a, or is ∞ if no path exists. Two intermediate facets give three hinges. -/
+def EdgeUnfolding.IsPetal (U : EdgeUnfolding P) (B A : Set Space) : Prop :=
   ∃ b a : Facet P, ↑b = B ∧ ↑a = A ∧
-    (∀ F, H.Adj b F ↔ (affineSpan ℝ (B ∩ F)).finDim = 1) ∧ (∃! F, H.Adj F a) ∧
-    ∃ F, H.Adj F a ∧ (H.Adj b F ∨ ∃ F', H.Adj b F' ∧ H.Adj F' F)
+    (∀ F, U.hinges.Adj b F ↔ F ≠ b ∧ (B ∩ F).Nontrivial) ∧
+    (∃! F, U.hinges.Adj F a) ∧
+    U.hinges.edist b a ≤ 3
 
 /-- A finite planar point set b spans a polygon if its convex hull has
 positive area. `(b : Set Plane)` views the finite set as a set of points. -/
@@ -209,7 +215,7 @@ a petal unfolding with prescribed base `𝓟.B` that blooms monotonically. -/
 theorem prismatoids_bloom_with_prescribed_base
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
-    ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically ∧ Petals U.hinges 𝓟.B 𝓟.A :=
+    ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically ∧ U.IsPetal 𝓟.B 𝓟.A :=
   AbstractBridge.prismatoids_bloom_with_prescribed_base
 
 /-- Multiply the vertical coordinate of a spatial point x by the factor h. -/

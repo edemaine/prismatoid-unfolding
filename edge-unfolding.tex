@@ -135,7 +135,7 @@ for every $h>0$, identifying faces by $(x,y,z)\mapsto(x,y,hz)$.
 
 If both polygons have nonempty interiors, we can choose this tree to
 retain every edge of $B$ and exactly one edge of $A$, and to connect the
-two caps through either one trapezoid or two triangles. Equivalently,
+two caps through either one trapezoid or two triangles. Moreover,
 the cut edges form a spanning caterpillar of the $1$-skeleton of $P_h$
 whose spine lies on $A$. Given the cyclic vertex lists of $B$ and $A$,
 the tree can be computed in linear time in the real arithmetic model
@@ -2205,7 +2205,9 @@ complementary problem: how large must $h$ be to guarantee that
 Let $B$ and $A$ be the convex polygonal footprints of the base and lid
 of a prismatoid of height $h>0$. A \emph{petal choice} is any spanning
 tree of face adjacencies (using the actual facets, without subdivision)
-that retains all edges of $B$ and exactly one edge of $A$. Set
+that retains all edges of $B$ and exactly one edge of $A$.
+(In particular, we allow arbitrarily long bridges between the base and lid.)
+Set
 \[
   D=\operatorname{diam}(A\cup B),\qquad
   P=\operatorname{perimeter}(A),\qquad
