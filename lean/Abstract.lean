@@ -145,18 +145,14 @@ variable {P : Set Space}
 
 /-- The hinges of an edge unfolding U form a subgraph H of the dual graph
 of P. The dual graph has one vertex per facet and joins facets that share
-a polyhedron edge. Two placed facet points coincide exactly when they
-represent the same spatial point and their facets are connected by
-retained hinges that all contain that point. (Hinge graphs are necessarily
+a polyhedron edge. Two distinct facets are hinged exactly when their
+planar copies share at least two points. (Hinge graphs are necessarily
 trees, but we do not need that fact.)
-`H.Adj F F'` means the hinge between F and F' is retained (not cut).
-`Relation.EqvGen` takes the equivalence closure, allowing a chain of zero
-or more hinges through x. -/
+`H.Adj F G` means the hinge between F and G is retained (not cut).
+`S.Nontrivial` means S contains two distinct points (as on a shared edge). -/
 def EdgeUnfolding.HasHinges (U : EdgeUnfolding P) (H : SimpleGraph (Facet P)) : Prop :=
-  (∀ F G, H.Adj F G → (affineSpan ℝ ((F : Set Space) ∩ G)).finDim = 1) ∧
-  ∀ (F G : Facet P) (x : F) (y : G), U.place F x = U.place G y ↔
-    (x : Space) = y ∧
-      Relation.EqvGen (fun a b : Facet P => H.Adj a b ∧ (x : Space) ∈ (a : Set Space) ∩ b) F G
+  ∀ F G, H.Adj F G ↔ F ≠ G ∧
+    (Set.range (U.place F) ∩ Set.range (U.place G)).Nontrivial
 
 /-- A blooming moves the closed facets continuously and rigidly from the
 solid to the planar placement, preserving hinges. Contacts only disappear.

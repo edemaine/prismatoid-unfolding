@@ -447,11 +447,67 @@ theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
     union_eq inverse rigid
   exact ⟨N,hu,hf⟩
 
+/-- Transport the three-facet incidence bound using the affine fold of each piece. -/
+private theorem Net.three_facets {K : Set Spec.Space} (N : Net K) {F G J : Faces K}
+    (hFG : F ≠ G) (hFJ : F ≠ J) (hGJ : G ≠ J) :
+    (F.val ∩ G.val ∩ J.val).Subsingleton := by
+  obtain ⟨hi,v,hK⟩ := N.polytope
+  have compact : IsCompact (Euclid.xyz ⁻¹' K) :=
+    Euclid.xyz.isCompact_preimage.mpr (hK ▸ v.finite_toSet.isCompact_convexHull ℝ)
+  have convex : Convex ℝ (Euclid.xyz ⁻¹' K) :=
+    Euclid.xyz_aff.convex_preimage (hK ▸ convex_convexHull ℝ (v : Set Spec.Space))
+  have panel (i : Faces K) : ∃ f : Space → Point,
+      Nonempty (Solid.Panel (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) f) := by
+    have facet : Solid.Facet (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) := by
+      apply Euclid.facet_iff.mp
+      rw [Euclid.xyz.image_preimage,Euclid.xyz.image_preimage]
+      exact Geometry.of_support i.property hi
+    obtain ⟨g,hg⟩ := (N.rigid i).2
+    obtain ⟨L,hL⟩ := g.linearIsometry.toLinearMap.exists_leftInverse_of_injective
+      (LinearMap.ker_eq_bot.mpr g.linearIsometry.injective)
+    let project (p : Spec.Space) : Plane := L (p - g 0)
+    have project_left (u : Plane) : project (g u) = u := by
+      have linear := g.map_vsub u 0
+      simp only [vsub_eq_sub,sub_zero] at linear
+      change L (g u - g 0) = u
+      rw [← linear]
+      exact DFunLike.congr_fun hL u
+    have project_aff : Solid.Aff project := by
+      intro p q a b sum
+      change L (a • p + b • q - g 0) = a • L (p - g 0) + b • L (q - g 0)
+      rw [← map_smul,← map_smul,← map_add]
+      apply congrArg L
+      calc
+        _ = a • p + b • q - (a + b) • g 0 := by rw [sum,one_smul]
+        _ = _ := by module
+    have foldBack (p : Spec.Space) (hp : p ∈ i.val) : g (N.place i p) = p :=
+      (hg (mem_image_of_mem _ hp)).symm.trans ((N.rigid i).1 p hp)
+    refine ⟨Euclid.xy.symm ∘ project ∘ Euclid.xyz,
+      facet.panel compact convex (Euclid.plane_aff.comp (project_aff.comp Euclid.xyz_aff)) ?_⟩
+    intro p hp q hq
+    change FanMotion.sq (Euclid.xy.symm (project (Euclid.xyz p)) -
+      Euclid.xy.symm (project (Euclid.xyz q))) = Solid.square (p - q)
+    rw [← Euclid.xy_sq,← Euclid.xy_sub,Euclid.xy.apply_symm_apply,Euclid.xy.apply_symm_apply,
+      ← Euclid.xyz_sq,← Euclid.xyz_sub,← foldBack _ hp,← foldBack _ hq,project_left,project_left]
+    simpa only [dist_eq_norm] using congrArg (fun d : ℝ => d ^ 2)
+      (g.isometry.dist_eq (N.place i (Euclid.xyz p)) (N.place i (Euclid.xyz q))).symm
+  obtain ⟨_,⟨a⟩⟩ := panel F
+  obtain ⟨_,⟨b⟩⟩ := panel G
+  obtain ⟨_,⟨c⟩⟩ := panel J
+  have separate {i j : Faces K} (hne : i ≠ j) : Euclid.xyz ⁻¹' i.val ≠ Euclid.xyz ⁻¹' j.val := by
+    intro same
+    apply hne
+    apply Subtype.ext
+    rw [← Euclid.xyz.image_preimage i.val,same,Euclid.xyz.image_preimage]
+  intro p hp q hq
+  apply Euclid.xyz.symm.injective
+  apply a.triple b c (separate hFG) (separate hFJ) (separate hGJ)
+  · simpa only [mem_inter_iff,mem_preimage,Homeomorph.apply_symm_apply] using hp
+  · simpa only [mem_inter_iff,mem_preimage,Homeomorph.apply_symm_apply] using hq
+
 def hasHinges {K : Set Spec.Space} (N : Net K) (H : SimpleGraph (Faces K)) : Prop :=
-  (∀ i j, H.Adj i j → (affineSpan ℝ (i.val ∩ j.val)).finDim = 1) ∧
-  ∀ (i j : Faces K) (x : i.val) (y : j.val), N.facetPlacement i x = N.facetPlacement j y ↔
-    x.val = y.val ∧
-      Relation.EqvGen (fun a b : Faces K => H.Adj a b ∧ x.val ∈ a.val ∩ b.val) i j
+  ∀ F G, H.Adj F G ↔ F ≠ G ∧
+    (Set.range (N.facetPlacement F) ∩ Set.range (N.facetPlacement G)).Nontrivial
 
 def placement {K : Set Spec.Space} {X : Type} [MetricSpace X]
     (H : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → X) : Prop :=
@@ -470,9 +526,68 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
     ∃ N : Net K, N.place = D.place ∧ hasHinges N D.hinges := by
   obtain ⟨U,f,net,_,cover,inverse,pieces⟩ := h
   obtain ⟨N,_,place,_⟩ := net_of_placements D.place net solid cover inverse (fun i => (pieces i).2)
-  refine ⟨N,place,D.original_edges,?_⟩
-  intro i j x y
-  simpa only [Net.facetPlacement,place] using c i j x.val x.property y.val y.property
+  refine ⟨N,place,?_⟩
+  intro F G
+  change D.hinges.Adj F G ↔ F ≠ G ∧
+    (Set.range (fun x : F.val => N.place F x.val) ∩
+      Set.range (fun x : G.val => N.place G x.val)).Nontrivial
+  rw [← image_eq_range (N.place F) F.val,← image_eq_range (N.place G) G.val]
+  constructor
+  · intro adj
+    have edgePoints : (F.val ∩ G.val).Nontrivial := by
+      by_contra hsmall
+      have rank := Geometry.finDim_eq_one.mp (D.original_edges F G adj)
+      rw [Geometry.dimension_small (Set.not_nontrivial_iff.mp hsmall)] at rank
+      exact Nat.zero_ne_one rank
+    obtain ⟨p,hp,q,hq,distinct⟩ := edgePoints
+    have shared (x : Spec.Space) (hx : x ∈ F.val ∩ G.val) :
+        N.place F x ∈ N.place F '' F.val ∩ N.place G '' G.val := by
+      refine ⟨mem_image_of_mem _ hx.1,⟨x,hx.2,?_⟩⟩
+      rw [place]
+      exact (D.joined F G adj x hx).symm
+    refine ⟨adj.ne,N.place F p,shared p hp,N.place F q,shared q hq,?_⟩
+    intro same
+    apply distinct
+    simpa only [(N.rigid F).1 p hp.1,(N.rigid F).1 q hq.1] using congrArg N.fold same
+  · rintro ⟨distinct,p,hp,q,hq,distinctPoints⟩
+    have facetPoint {i : Faces K} {x : Plane} (hx : x ∈ N.place i '' i.val) :
+        N.fold x ∈ i.val ∧ N.place i (N.fold x) = x := by
+      obtain ⟨y,hy,rfl⟩ := hx
+      rw [(N.rigid i).1 y hy]
+      exact ⟨hy,rfl⟩
+    have distinctFold : N.fold p ≠ N.fold q := by
+      intro same
+      apply distinctPoints
+      rw [← (facetPoint hp.1).2,← (facetPoint hq.1).2,same]
+    have convexPiece (i : Faces K) : Convex ℝ (N.place i '' i.val) := by
+      obtain ⟨_,v,hv⟩ := N.polygon i
+      rw [hv]
+      exact convex_convexHull ℝ _
+    have hm : midpoint ℝ p q ∈ N.place F '' F.val ∩ N.place G '' G.val :=
+      ((convexPiece F).inter (convexPiece G)).midpoint_mem hp hq
+    have middle : N.fold (midpoint ℝ p q) ∈ openSegment ℝ (N.fold p) (N.fold q) := by
+      obtain ⟨g,hg⟩ := (N.rigid F).2
+      have mapped : g (midpoint ℝ p q) = midpoint ℝ (g p) (g q) := g.toAffineMap.map_midpoint p q
+      rw [hg hm.1,hg hp.1,hg hq.1,mapped]
+      exact midpoint_mem_openSegment _ _
+    have only (i : Faces K) (hi : N.fold (midpoint ℝ p q) ∈ i.val) : i = F ∨ i = G := by
+      by_contra! other
+      have pK := F.property.1.subset (facetPoint hp.1).1
+      have qK := F.property.1.subset (facetPoint hq.1).1
+      have extreme := i.property.1.isExtreme
+      exact distinctFold (N.three_facets distinct other.1.symm other.2.symm
+        ⟨⟨(facetPoint hp.1).1,(facetPoint hp.2).1⟩,extreme.left_mem_of_mem_openSegment pK qK hi middle⟩
+        ⟨⟨(facetPoint hq.1).1,(facetPoint hq.2).1⟩,extreme.right_mem_of_mem_openSegment pK qK hi middle⟩)
+    have same : D.place F (N.fold (midpoint ℝ p q)) = D.place G (N.fold (midpoint ℝ p q)) := by
+      rw [← place,(facetPoint hm.1).2,(facetPoint hm.2).2]
+    have chain := ((c F G _ (facetPoint hm.1).1 _ (facetPoint hm.2).1).mp same).2
+    by_contra noHinge
+    apply distinct (Relation.EqvGen.eqvGen_le (r' := Eq) (fun a b edge => ?_) F G chain)
+    rcases only a edge.2.1 with rfl | rfl <;> rcases only b edge.2.2 with rfl | rfl
+    · rfl
+    · exact (noHinge edge.1).elim
+    · exact (noHinge edge.1.symm).elim
+    · rfl
 
 theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.Blooms) :
     motion D.hinges D.place := by
