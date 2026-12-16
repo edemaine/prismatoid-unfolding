@@ -124,41 +124,31 @@ Lean can infer P from an argument such as `F : Facet P`.
 -/
 variable {P : Set Space}
 
-/-- Given a map `place F` placing each facet F of P into the plane,
-`net place` is the union of the resulting images.
+/-- Given a map `develop F` placing each facet F of P into the plane,
+`net develop` is the union of the resulting images.
 `Set.range f` is the set of all values of `f`, and
 `⋃ F : Facet P` takes the union over all facets. -/
-def net (place : (F : Facet P) → F → Plane) : Set Plane :=
-  ⋃ F : Facet P, Set.range (place F)
+def net (develop : (F : Facet P) → F → Plane) : Set Plane :=
+  ⋃ F : Facet P, Set.range (develop F)
 
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
-of P's facets in a planar polygonal region that folds onto the surface of P.
-The interiors of distinct facet copies cannot overlap because the fold
-would have to send a shared planar point to two different spatial points. -/
+of P's facets in the plane without overlap, forming an interior-connected
+polygonal region. -/
 structure EdgeUnfolding (P : Set Space) where
   /-- The polyhedron P is a solid convex polytope. -/
   polytope : IsSolidPolytope P
-  /-- The planar placement of each facet F. -/
-  place : (F : Facet P) → F → Plane
+  /-- The planar development of each facet F. -/
+  develop : (F : Facet P) → F → Plane
+  /-- Each facet's development preserves distances. -/
+  rigid : ∀ F, Isometry (develop F)
+  /-- Two points may coincide in the plane only if they were the same point
+  on P. This rules out both overlapping interiors and accidental boundary
+  contacts. A point on a cut may have several planar copies. -/
+  nonoverlap : ∀ F G : Facet P, ∀ (x : F) (y : G),
+    develop F x = develop G y → (x : Space) = (y : Space)
   /-- The interior of the net is nonempty, and any two of its points can
   be joined by a path staying in the interior. -/
-  connected : IsPathConnected (interior (net place))
-  /-- The fold map from the planar region onto the surface of P.
-  Only its values on the planar region matter. -/
-  fold : Plane → Space
-  /-- Each facet's placement preserves distances, and the fold sends
-  each placed point back to its original spatial position. -/
-  rigid : ∀ F : Facet P,
-    Isometry (place F) ∧ ∀ x : F, fold (place F x) = x
-  /-- The fold is injective on the interior of the planar region.
-  (Distinct boundary points can fold to the same spatial point along a cut.) -/
-  injective : Set.InjOn fold (interior (net place))
-
-/-- The planar net of the edge unfolding U.
-We qualify `Prismatoid.Abstract.net` because an unqualified `net` would refer to
-the method being defined. -/
-def EdgeUnfolding.net (U : EdgeUnfolding P) : Set Plane :=
-  Prismatoid.Abstract.net U.place
+  connected : IsPathConnected (interior (net develop))
 
 /-- Theorem. Every solid prismatoid has an edge unfolding, even when the
 base, the lid, or both degenerate to points or segments. -/
@@ -182,33 +172,35 @@ trees, but we do not need that fact.)
 and excludes loops. -/
 def EdgeUnfolding.hinges (U : EdgeUnfolding P) : SimpleGraph (Facet P) :=
   SimpleGraph.fromRel fun F G =>
-    (Set.range (U.place F) ∩ Set.range (U.place G)).Nontrivial
+    (Set.range (U.develop F) ∩ Set.range (U.develop G)).Nontrivial
 
 /-- A blooming moves each closed facet continuously and rigidly from the
-solid to the flat net. Hinges stay joined because each point of the net
-follows a single trajectory. In a *monotone* blooming, distances across
-each hinge never decrease, so neither does its interior dihedral angle.
+solid to the flat net. During unfolding, contacts may disappear but no
+new contacts may form. This forbids proper crossings throughout the motion.
+The two copies of a cut edge can separate. Hinges stay joined because
+their points still coincide in the final net.
+In reverse, the motion behaves like “sticky paper” because points that
+touch during folding must stay together.
+In a *monotone* blooming, distances across each hinge never decrease,
+so neither does its interior dihedral angle.
 
-`f : Path a b` gives a continuous map on [0, 1] together with proofs
-that `f 0 = a` and `f 1 = b`. In `Path U.fold (lift 0)`, both endpoints
-are maps from the plane to space. Continuity is pointwise in time, so for
-each fixed z in the plane, `f t z` varies continuously with t.
-For a point x of facet F, let `z = U.place F x` be its position in the net.
-Its trajectory starts at `f 0 z = U.fold z = x` and ends at `f 1 z = lift 0 z`
-in the plane at height zero.
-`Isometry (f t ∘ U.place F)` requires all distances within F to stay
-constant throughout the motion.
+`Path a b` is a continuous map on [0, 1] with prescribed endpoints a and b.
+For each facet F, `f F` is a path of maps from F to space. The initial
+map `(↑)` is the inclusion of F into space; it acts like the identity map
+on points, forgetting only the proof that each point belongs to F.
+Thus `f F t x` moves continuously from `x` to `lift 0 (U.develop F x)`.
+`Isometry (f F t)` requires all distances within F to stay constant.
 `Monotone` means nondecreasing, here applied to pairwise distances
-between hinged facets over time.
-`Antitone` on the contact condition means that points touching at time t
-already touched at every earlier time (“sticky paper”), which prevents
-collisions. -/
+between hinged facets over time. `Antitone` means nonincreasing. For the
+contact condition, this means that if `s ≤ t`, contact at time t implies
+contact at time s. -/
 def EdgeUnfolding.IsMonotoneBlooming (U : EdgeUnfolding P)
-    (f : Path U.fold (lift 0)) : Prop :=
-  (∀ t F, Isometry (f t ∘ U.place F)) ∧
+    (f : (F : Facet P) → Path (↑) (lift 0 ∘ U.develop F)) : Prop :=
+  (∀ t F, Isometry (f F t)) ∧
   (∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
-    Monotone (fun t => dist (f t (U.place F x)) (f t (U.place G y)))) ∧
-  ∀ x y : U.net, Antitone (fun t => f t x = f t y)
+    Monotone (fun t => dist (f F t x) (f G t y))) ∧
+  ∀ F G : Facet P, ∀ (x : F) (y : G),
+    Antitone (fun t => f F t x = f G t y)
 
 /-- Unfolding U admits a monotone blooming. -/
 def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
@@ -281,7 +273,7 @@ def EdgeUnfolding.BloomsOn (U : EdgeUnfolding P)
   (∀ e ∈ U.hinges.edgeSet, ∃ a b : unitInterval, a < b ∧ τ e = Set.Ioo a b) ∧
   ∃ f, U.IsMonotoneBlooming f ∧
     ∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
-      let d := fun t => dist (f t (U.place F x)) (f t (U.place G y))
+      let d := fun t => dist (f F t x) (f G t y)
       ∀ t, d 0 < d t → d t < d 1 → t ∈ τ s(F, G)
 
 /-- An edge unfolding U works at all heights if the prismatoid can bloom
@@ -291,7 +283,7 @@ The angles and speeds within each interval may depend on height.
 `{ 𝓟 with h := h }` copies 𝓟 with only its height changed.
 `e : U.hinges ≃g U'.hinges` is a graph isomorphism, a bijection of facets
 that preserves hinge adjacency in both directions.
-`↑(e F)` is the underlying point set of the facet `e F`. It must equal
+`↑(e F)` is the underlying point set of the facet `e F`; it must equal
 the image of F under vertical scaling by `h / 𝓟.h`, which fixes the base
 and takes the lid from height `𝓟.h` to height h.
 `Sym2.map e.symm` maps both facets of a hinge back to their original

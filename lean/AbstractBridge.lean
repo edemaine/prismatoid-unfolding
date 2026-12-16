@@ -250,6 +250,13 @@ theorem Net.facetPlacement_isometry {P : Set Spec.Space} (N : Net P) (F : Faces 
     (hg (mem_image_of_mem _ x.property)).symm.trans ((N.rigid F).1 x.val x.property)
   rw [← g.isometry.dist_eq (N.place F x.val) (N.place F y.val),foldPoint x,foldPoint y]
 
+/-- A single fold map sends coincident planar copies back to the same point. -/
+theorem Net.nonoverlap {P : Set Spec.Space} (N : Net P)
+    (F G : Faces P) (x : F.val) (y : G.val)
+    (h : N.facetPlacement F x = N.facetPlacement G y) : x.val = y.val :=
+  ((N.rigid F).1 x x.property).symm.trans
+    ((congrArg N.fold h).trans ((N.rigid G).1 y y.property))
+
 /-- The facets of a solid polytope cover exactly its boundary. -/
 theorem facets_cover_frontier {K : Set Spec.Space} (solid : solidPolytope K) :
     (⋃ F : Faces K, F.val) = frontier K := by
@@ -550,19 +557,20 @@ private theorem Net.hinges_adj {K : Set Spec.Space} (N : Net K) (F G : Faces K) 
   rw [Net.hinges,SimpleGraph.fromRel_adj,
     Set.inter_comm (Set.range (N.facetPlacement G)) (Set.range (N.facetPlacement F)),or_self]
 
-def Net.isMotion {K : Set Spec.Space} (N : Net K) (f : Path N.fold (level 0)) : Prop :=
-  let R := ⋃ F, Set.range (N.facetPlacement F)
-  (∀ t F, Isometry (f t ∘ N.facetPlacement F)) ∧
+def Net.isMotion {K : Set Spec.Space} (N : Net K)
+    (f : (F : Faces K) → Path (↑) (level 0 ∘ N.facetPlacement F)) : Prop :=
+  (∀ t F, Isometry (f F t)) ∧
     (∀ F G, N.hinges.Adj F G → ∀ (x : F.val) (y : G.val),
-      Monotone (fun t => dist (f t (N.facetPlacement F x)) (f t (N.facetPlacement G y)))) ∧
-    ∀ x y : R, Antitone (fun t => f t x = f t y)
+      Monotone (fun t => dist (f F t x) (f G t y))) ∧
+    ∀ F G : Faces K, ∀ (x : F.val) (y : G.val),
+      Antitone (fun t => f F t x = f G t y)
 
 def Net.motion {K : Set Spec.Space} (N : Net K) : Prop := ∃ f, N.isMotion f
 
 def Net.runs {K : Set Spec.Space} (N : Net K) (times : Faces K → Faces K → Set unitInterval) : Prop :=
-  ∃ f : Path N.fold (level 0), N.isMotion f ∧
+  ∃ f, N.isMotion f ∧
     ∀ F G, N.hinges.Adj F G → ∀ (x : F.val) (y : G.val),
-      let d := fun t => dist (f t (N.facetPlacement F x)) (f t (N.facetPlacement G y))
+      let d := fun t => dist (f F t x) (f G t y)
       ∀ t, d 0 < d t → d t < d 1 → t ∈ times F G
 
 def Net.timed {K : Set Spec.Space} (N : Net K) (τ : Faces K → Faces K → ℝ × ℝ) : Prop :=
@@ -719,54 +727,35 @@ private theorem align_plane (e : Plane →ᵃⁱ[ℝ] Spec.Space) :
     simp only [show ((1 : unitInterval) : ℝ) = 1 from rfl,one_smul,← linear,← lift]
     exact DFunLike.congr_fun align x
 
-/-- Facet points that coincide in the final net coincided at all earlier
-times. Thus any facet containing a net point gives the same path for it. -/
+/-- Move the endpoint plane to height zero by the same rigid motion for
+every facet. All distances and contacts are preserved at each instant. -/
 theorem timed_bloom {K : Set Spec.Space} (D : EdgeUnfolding K) {τ : Faces K → Faces K → ℝ × ℝ}
     (h : Bloom.Scheduled D τ)
     (N : Net K) (place : N.place = D.place) (hinges : N.hinges = D.hinges) : N.timed τ := by
   obtain ⟨f,e,⟨cont,rigid,_,ends,contacts⟩,mono⟩ := h
   rw [← place] at ends
-  have trajectory (z : Plane) : ∃ p : Path (N.fold z) (e z),
-      ∀ F, ∀ x ∈ F.val, N.place F x = z → ∀ t : unitInterval, p t = f t F x := by
-    by_cases hz : z ∈ N.U
-    · obtain ⟨F,hF⟩ := mem_iUnion.mp hz
-      obtain ⟨x,hx,rfl⟩ := hF
-      refine ⟨{ toFun := fun t => f t F x
-                continuous_toFun := (cont F).comp_continuous
-                  (continuous_subtype_val.prodMk (continuous_const (y := x)))
-                  (fun t => ⟨t.property,hx⟩)
-                source' := (ends F x hx).1.trans ((N.rigid F).1 x hx).symm
-                target' := (ends F x hx).2 }, ?_⟩
-      intro G y hy eq t
-      apply contacts t t.property 1 (right_mem_Icc.mpr zero_le_one) t.property.2 F G x hx y hy
-      rw [(ends F x hx).2,(ends G y hy).2,eq]
-    · -- Outside the net only the endpoints matter.
-      refine ⟨Path.segment _ _,fun F x hx eq => ?_⟩
-      exact (hz (mem_iUnion.mpr ⟨F,x,hx,eq⟩)).elim
-  choose p hp using trajectory
   obtain ⟨g,gc,iso,g0,g1⟩ := align_plane e
-  let q (z : Plane) : Path (N.fold z) (level 0 z) :=
-    { toFun := fun t => g t (p z t)
-      continuous_toFun := gc _ (p z).continuous
-      source' := (g0 _).trans (p z).source
-      target' := (congrArg (g 1) (p z).target).trans (g1 z) }
+  let q (F : Faces K) (x : F.val) : Path (x : Spec.Space) (level 0 (N.facetPlacement F x)) :=
+    { toFun := fun t => g t (f t F x)
+      continuous_toFun := gc _ ((cont F).comp_continuous
+        (continuous_subtype_val.prodMk (continuous_const (y := x.val)))
+        (fun t => ⟨t.property,x.property⟩))
+      source' := (g0 _).trans (ends F x x.property).1
+      target' := (congrArg (g 1) (ends F x x.property).2).trans (g1 _) }
   have onFacet (F : Faces K) (x : F.val) (t : unitInterval) :
-      q (N.facetPlacement F x) t = g t (f t F x) := congrArg (g t) (hp _ F x x.property rfl t)
-  refine ⟨Path.pi q,⟨?_,?_,?_⟩,?_⟩
+      q F x t = g t (f t F x) := rfl
+  refine ⟨fun F => Path.pi (q F),⟨?_,?_,?_⟩,?_⟩
   · intro t F
     refine Isometry.of_dist_eq fun x y => ?_
-    simp only [Function.comp_apply,Path.pi_coe,onFacet,(iso t).dist_eq]
+    simp only [Path.pi_coe,onFacet,(iso t).dist_eq]
     exact rigid t t.property F x x.property y y.property
   · intro F G edge x y s t hst
     rw [hinges] at edge
     simp only [Path.pi_coe,onFacet,(iso s).dist_eq,(iso t).dist_eq]
     exact (mono F G edge x x.property y y.property).1 s.property t.property hst
-  · rintro ⟨z,hz⟩ ⟨w,hw⟩ s t hst
-    obtain ⟨F,x,rfl⟩ := mem_iUnion.mp hz
-    obtain ⟨G,y,rfl⟩ := mem_iUnion.mp hw
+  · intro F G x y s t hst
     simp only [Path.pi_coe,onFacet,(iso s).injective.eq_iff,(iso t).injective.eq_iff]
     exact contacts s s.property t t.property hst F G x x.property y y.property
-
   · intro F G edge x y
     rw [hinges] at edge
     have h := (mono F G edge x x.property y y.property).2
@@ -1706,14 +1695,11 @@ theorem same_caterpillar_cuts_at_all_heights_witness
 /-- Copy a bridge witness into the record expected by the abstract. -/
 macro "prismatoid_edge_net%" n:term : term => `({
   polytope := ($n).polytope
-  fold := ($n).fold
-  place := ($n).facetPlacement
+  develop := ($n).facetPlacement
+  rigid := ($n).facetPlacement_isometry
+  nonoverlap := ($n).nonoverlap
   connected := cast (congrArg (fun U : Set Plane => IsPathConnected (interior U))
     ($n).facetPlacement_region.symm) ($n).connected
-  injective := cast (congrArg (fun U => Set.InjOn ($n).fold (interior U))
-    ($n).facetPlacement_region.symm) ($n).injective
-  rigid := fun F => ⟨($n).facetPlacement_isometry F,
-    fun x => (($n).rigid F).1 x.val x.property⟩
 })
 
 /-- Transfer the checked witnesses to the public theorem statements. -/
