@@ -42,7 +42,7 @@ def lift (h : ℝ) (x : Plane) : Space := !₂[x 0, x 1, h]
 /-- A prismatoid 𝓟 is the convex hull of two convex polygons in parallel
 planes at heights 0 and h. The finite planar point sets b and a generate
 the polygons. Either polygon may degenerate to a segment or a point.
-The theorems require positive height and positive volume.
+The theorems require a solid body and positive height.
 In this file, we use `𝓟 : Prismatoid` for the data `𝓟.b`, `𝓟.a` and
 `𝓟.h`, and `P : Set Space` for a polyhedron such as `𝓟.body`. -/
 structure Prismatoid where
@@ -66,10 +66,15 @@ def Prismatoid.A (𝓟 : Prismatoid) : Set Space :=
 def Prismatoid.body (𝓟 : Prismatoid) : Set Space :=
   convexHull ℝ (𝓟.B ∪ 𝓟.A)
 
-/-- A prismatoid has positive volume exactly when its convex body has
-nonempty interior in 3D space. `S.Nonempty` means that S contains a point. -/
-def Prismatoid.HasPositiveVolume (𝓟 : Prismatoid) : Prop :=
+/-- A prismatoid is solid when its convex body has nonempty interior in 3D
+space. `S.Nonempty` means that S contains a point. -/
+def Prismatoid.IsSolid (𝓟 : Prismatoid) : Prop :=
   (interior 𝓟.body).Nonempty
+
+/-- A solid convex polytope is the convex hull of a finite point set
+and has nonempty interior in space. -/
+def IsSolidPolytope (P : Set Space) : Prop :=
+  (interior P).Nonempty ∧ ∃ v : Finset Space, P = convexHull ℝ v
 
 /-- A d-dimensional face S of a convex polyhedron P is an exposed set
 of affine dimension d. Vertices, edges and facets have dimensions 0, 1 and 2.
@@ -79,46 +84,40 @@ dimension of the smallest affine subspace containing S. -/
 def IsFace (P S : Set Space) (d : ℕ) : Prop :=
   IsExposed ℝ P S ∧ (affineSpan ℝ S).finDim = d
 
-/-- A convex polygon Q is the convex hull of a finite planar point set q,
-where the hull must have positive area (`(interior Q).Nonempty`). -/
-def IsConvexPolygon (Q : Set Plane) : Prop :=
-  (interior Q).Nonempty ∧ ∃ q : Finset Plane, Q = convexHull ℝ q
-
 /-- `Facet P` is the type of facets of the polyhedron P.
 `{S : Set Space // IsFace P S 2}` pairs each set S with a proof that it is
 a facet. For `F : Facet P`, `F.val` is its underlying set of points. -/
 abbrev Facet (P : Set Space) := {S : Set Space // IsFace P S 2}
 
-/-- The region U of a net is the union of its planar facet copies.
-`net place` gives U directly from the placements.
-The notation `place F '' F.val` takes the image of F under its placement,
-and `⋃ F` unions all the copies. -/
-def net {P : Set Space} (place : Facet P → Space → Plane) : Set Plane :=
-  ⋃ F, place F '' F.val
+/-- Given a map `place F` placing each facet F of P into the plane,
+`net place` is the union of the resulting images.
+`Set.range f` is the set of all values of `f`, and
+`⋃ F : Facet P` takes the union over all facets. -/
+def net {P : Set Space} (place : (F : Facet P) → F.val → Plane) : Set Plane :=
+  ⋃ F : Facet P, Set.range (place F)
 
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
 of P's facets in a planar polygonal disk that folds onto the surface of P. -/
 structure EdgeUnfolding (P : Set Space) where
-  /-- The planar placement of each facet F, used only on points of F. -/
-  place : Facet P → Space → Plane
+  /-- The polyhedron P is a solid convex polytope. -/
+  polytope : IsSolidPolytope P
+  /-- The planar placement of each facet F. As a type, `F.val` consists of
+  spatial points with a proof of membership in F. -/
+  place : (F : Facet P) → F.val → Plane
+  /-- A homeomorphism from the planar region `net place` formed by the
+  placed facets to the closed unit disk. -/
+  disk : net place ≃ₜ Metric.closedBall (0 : Plane) 1
   /-- The fold map from the planar region onto the surface of P.
   Only its values on the planar region matter. -/
   fold : Plane → Space
-  /-- Each copy is a convex polygon, and the fold agrees there with an
-  affine isometry that returns every placed point to its original point.
-  The notation `→ᵃⁱ[ℝ]` denotes an affine isometry and `Set.EqOn` means
-  equality on the given set. -/
-  rigid : ∀ F, let Q := place F '' F.val
-    IsConvexPolygon Q ∧ (∀ x ∈ F.val, fold (place F x) = x) ∧
-      ∃ g : Plane →ᵃⁱ[ℝ] Space, Set.EqOn fold g Q
-  /-- The planar region is homeomorphic to the closed unit disk. -/
-  disk : Nonempty (net place ≃ₜ Metric.closedBall (0 : Plane) 1)
-  /-- The image of the planar region under the fold is the boundary of P. -/
-  surface : fold '' net place = frontier P
-  /-- The fold is injective on the interior of the planar region. -/
+  /-- Each facet's placement preserves distances, and the fold sends
+  each placed point back to its original spatial position.
+  For `x : F.val`, `x.val` is the underlying point in `Space`. -/
+  rigid : ∀ F : Facet P,
+    Isometry (place F) ∧ ∀ x : F.val, fold (place F x) = x.val
+  /-- The fold is injective on the interior of the planar region. Distinct
+  boundary points can fold to the same spatial point along a cut. -/
   injective : Set.InjOn fold (interior (net place))
-  /-- There are finitely many facets. -/
-  finite : Finite (Facet P)
 
 /-- The planar net of the edge unfolding N.
 We qualify `Abstract.net` because an unqualified `net` would refer to
@@ -129,7 +128,7 @@ def EdgeUnfolding.net {P : Set Space} (N : EdgeUnfolding P) : Set Plane :=
 /-- Theorem. Every solid prismatoid has an edge net, even when either
 or both caps are points or segments. -/
 theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hi : 𝓟.HasPositiveVolume) :
+    (hi : 𝓟.IsSolid) :
     ∃ _ : EdgeUnfolding 𝓟.body, True :=
   AbstractBridge.prismatoids_edge_unfold
 
@@ -144,22 +143,24 @@ def IsPlacement {X : Type} [MetricSpace X] (T : SimpleGraph (Facet P))
   (∀ F F', T.Adj F F' → ∀ x ∈ F.val ∩ F'.val, p F x = p F' x)
 
 /-- The tree T gives the hinges of an edge net N. Adjacent facets share
-a whole edge, and copies of a spatial point meet exactly when a chain
-of retained hinges contains that point.
+a whole edge. Two placed facet points coincide exactly when they represent
+the same spatial point and their facets are connected by retained hinges
+that all contain that point.
 `T.IsTree` says the graph on all facets is connected and acyclic.
 `Relation.EqvGen` takes the equivalence closure, allowing a chain of zero
 or more hinges through x. -/
 def EdgeUnfolding.HasHinges (N : EdgeUnfolding P) (T : SimpleGraph (Facet P)) : Prop :=
   T.IsTree ∧
   (∀ F G, T.Adj F G → (affineSpan ℝ (F.val ∩ G.val)).finDim = 1) ∧
-  ∀ F G, ∀ x ∈ F.val ∩ G.val, N.place F x = N.place G x ↔
-    Relation.EqvGen (fun a b : Facet P => T.Adj a b ∧ x ∈ a.val ∩ b.val) F G
+  ∀ (F G : Facet P) (x : F.val) (y : G.val), N.place F x = N.place G y ↔
+    x.val = y.val ∧
+      Relation.EqvGen (fun a b : Facet P => T.Adj a b ∧ x.val ∈ a.val ∩ b.val) F G
 
 /-- A blooming moves the closed facets continuously and rigidly from the
 solid to the planar placement, preserving hinges. Contacts only disappear.
 Any two points touching at time t already touched at every earlier time s.
 `f t F x` is the position at time t of point x on facet F. The isometry e
-embeds the final planar net in space.
+embeds the final planar net in space. `→ᵃⁱ[ℝ]` denotes an affine isometry.
 `Set.Icc 0 1 ×ˢ F.val` is the Cartesian product of the closed time interval
 [0, 1] and facet F. In `ContinuousOn`, `z.1` is time and `z.2` is the
 material point, so continuity is joint in both. -/
@@ -167,15 +168,16 @@ def EdgeUnfolding.Blooms (N : EdgeUnfolding P) (T : SimpleGraph (Facet P)) : Pro
   ∃ f : ℝ → Facet P → Space → Space, ∃ e : Plane →ᵃⁱ[ℝ] Space,
     (∀ F, ContinuousOn (fun z : ℝ × Space => f z.1 F z.2) (Set.Icc 0 1 ×ˢ F.val)) ∧
     (∀ t ∈ Set.Icc (0 : ℝ) 1, IsPlacement T (f t)) ∧
-    (∀ F, ∀ x ∈ F.val, f 0 F x = x ∧ f 1 F x = e (N.place F x)) ∧
+    (∀ F, ∀ x : F.val, f 0 F x = x.val ∧ f 1 F x = e (N.place F x)) ∧
     ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1, s ≤ t →
       ∀ F F' : Facet P, ∀ x ∈ F.val, ∀ y ∈ F'.val, f t F x = f t F' y → f s F x = f s F' y
 
 /-- Theorem. Every solid prismatoid admits an edge unfolding that blooms.
 The rigid motion g places the solid in arbitrary spatial coordinates.
-`Space ≃ᵃⁱ[ℝ] Space` denotes a bijective affine isometry. -/
+`Space ≃ᵃⁱ[ℝ] Space` denotes a bijective affine isometry, and `g '' S`
+means `S.image g`. -/
 theorem prismatoids_bloom (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hi : 𝓟.HasPositiveVolume) (g : Space ≃ᵃⁱ[ℝ] Space) :
+    (hi : 𝓟.IsSolid) (g : Space ≃ᵃⁱ[ℝ] Space) :
     ∃ N : EdgeUnfolding (g '' 𝓟.body), ∃ T, N.HasHinges T ∧ N.Blooms T :=
   AbstractBridge.prismatoids_bloom
 
@@ -214,7 +216,7 @@ Here e sends each facet to its vertical stretch. In `T.comap e.symm`, two
 new facets are adjacent exactly when their preimages are adjacent in T. -/
 theorem prismatoids_admit_same_cutting_at_all_heights
     (𝓟 : Prismatoid) (hp : 0 < 𝓟.h)
-    (hi : 𝓟.HasPositiveVolume) :
+    (hi : 𝓟.IsSolid) :
     ∃ T : SimpleGraph (Facet 𝓟.body), T.IsTree ∧ ∀ h : ℝ, 0 < h →
       let 𝓟' := { 𝓟 with h := h }
       ∃ e : Facet 𝓟.body ≃ Facet 𝓟'.body,
