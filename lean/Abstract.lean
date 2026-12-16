@@ -46,7 +46,8 @@ def lift (h : ℝ) (x : Plane) : Space := !₂[x 0, x 1, h]
 /-- A prismatoid 𝓟 is the convex hull of two convex polygons in parallel
 planes at heights 0 and h. The finite planar point sets b and a generate
 the polygons. Either polygon may degenerate to a segment or a point.
-The theorems require a solid body and positive height.
+The theorems require a solid body, so h is nonzero. A negative h
+places the lid below the base.
 In this file, we use `𝓟 : Prismatoid` for the data `𝓟.b`, `𝓟.a` and
 `𝓟.h`, and `P : Set Space` for a polyhedron such as `𝓟.body`. -/
 structure Prismatoid where
@@ -141,8 +142,7 @@ def EdgeUnfolding.net (U : EdgeUnfolding P) : Set Plane :=
 
 /-- Theorem. Every solid prismatoid has an edge unfolding, even when either
 or both caps are points or segments. -/
-theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hs : 𝓟.IsSolid) :
+theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
     ∃ _ : EdgeUnfolding 𝓟.body, True :=
   AbstractBridge.prismatoids_edge_unfold
 
@@ -187,8 +187,7 @@ def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
 
 /-- Theorem. Every solid prismatoid admits an edge unfolding that blooms
 monotonically. -/
-theorem prismatoids_bloom (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hs : 𝓟.IsSolid) :
+theorem prismatoids_bloom (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
     ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically :=
   AbstractBridge.prismatoids_bloom
 
@@ -205,10 +204,10 @@ positive area. `(b : Set Plane)` views the finite set as a set of points. -/
 def SpansPolygon (b : Finset Plane) : Prop :=
   (interior (convexHull ℝ (b : Set Plane))).Nonempty
 
-/-- Theorem. When both caps have positive area, there is a petal unfolding
-with prescribed base `𝓟.B` that blooms monotonically. -/
+/-- Theorem. Every solid prismatoid with both caps of positive area admits
+a petal unfolding with prescribed base `𝓟.B` that blooms monotonically. -/
 theorem prismatoids_bloom_with_prescribed_base
-    (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
+    (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
     ∃ U : EdgeUnfolding 𝓟.body, U.BloomsMonotonically ∧ Petals U.hinges 𝓟.B 𝓟.A :=
   AbstractBridge.prismatoids_bloom_with_prescribed_base
@@ -217,15 +216,14 @@ theorem prismatoids_bloom_with_prescribed_base
 def stretch (h : ℝ) (x : Space) : Space := !₂[x 0, x 1, h * x 2]
 
 /-- Theorem. The same choice of cut edges unfolds a solid prismatoid at
-every positive height, even for point or segment caps. The graph H records
+every nonzero height, even for point or segment caps. The graph H records
 the hinges that remain uncut.
 `{ 𝓟 with h := h }` copies 𝓟 with only its height changed. `≃` denotes a bijection.
 Here e sends each facet to its vertical stretch. In `H.comap e.symm`, two
 new facets are adjacent exactly when their preimages are adjacent in H. -/
 theorem prismatoids_admit_same_cutting_at_all_heights
-    (𝓟 : Prismatoid) (hp : 0 < 𝓟.h)
-    (hs : 𝓟.IsSolid) :
-    ∃ H : SimpleGraph (Facet 𝓟.body), ∀ h : ℝ, 0 < h →
+    (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
+    ∃ H : SimpleGraph (Facet 𝓟.body), ∀ h : ℝ, h ≠ 0 →
       let 𝓟' := { 𝓟 with h := h }
       ∃ e : Facet 𝓟.body ≃ Facet 𝓟'.body,
         (∀ F : Facet 𝓟.body, ↑(e F) = (F : Set Space).image (stretch (h / 𝓟.h))) ∧
@@ -263,16 +261,16 @@ def EdgeUnfolding.RealizesCuts (U : EdgeUnfolding P) (C : Set (Set Space)) : Pro
   ∀ E ∈ C, ∃ p q : Space, p ≠ q ∧ E = segment ℝ p q ∧
     ∀ z ∈ openSegment ℝ p q, ∃ x ∈ frontier R, ∃ y ∈ frontier R, x ≠ y ∧ f x = z ∧ f y = z
 
-/-- Theorem. When both caps have positive area, one caterpillar of cuts
-on 𝓟 works at every positive height h with prescribed base `𝓟.B`.
+/-- Theorem. For a solid prismatoid 𝓟 with both caps of positive area,
+one caterpillar of cuts works at every nonzero height h with prescribed base `𝓟.B`.
 All base edges and exactly one lid edge remain intact. Scale each cut
 vertically by `h / 𝓟.h`.
 In `(fun E => stretch (h / 𝓟.h) '' E) '' C`, the inner image stretches
 one edge point by point. The outer image applies this to every cut. -/
 theorem prismatoids_admit_caterpillar_cuts_at_all_heights
-    (𝓟 : Prismatoid) (hp : 0 < 𝓟.h)
+    (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
-    ∃ C : Set (Set Space), C.Finite ∧ ∀ h : ℝ, 0 < h →
+    ∃ C : Set (Set Space), C.Finite ∧ ∀ h : ℝ, h ≠ 0 →
       let 𝓟' := { 𝓟 with h := h }
       let cuts := (fun E => stretch (h / 𝓟.h) '' E) '' C
       Caterpillar 𝓟' cuts ∧

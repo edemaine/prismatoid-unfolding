@@ -6,9 +6,10 @@ statements suffice to assess the main claims of the
 Lean checks the proofs through [AbstractBridge.lean](AbstractBridge.lean).
 Use `import Abstract` for the namespace `Prismatoid.Abstract`.
 
-All five statements take a prismatoid `𝓟 : Prismatoid`. Its base `𝓟.B` and
-lid `𝓟.A` lie at heights zero and `𝓟.h`. Their convex hull `𝓟.body` is a
-polyhedron, denoted by `P : Set Space` in the general definitions.
+All five statements assume `𝓟.IsSolid` for a prismatoid `𝓟 : Prismatoid`.
+Its base `𝓟.B` and lid `𝓟.A` lie at heights zero and `𝓟.h`. Their convex
+hull `𝓟.body` is a polyhedron, denoted by `P : Set Space` in the general
+definitions.
 
 * `prismatoids_edge_unfold` gives an `EdgeUnfolding` for `𝓟.body` in its given
   coordinates. The facet placements determine the planar net and hinge graph.
@@ -18,13 +19,15 @@ polyhedron, denoted by `P : Set Space` in the general definitions.
 * `prismatoids_bloom_with_prescribed_base` keeps every base edge and
   exactly one lid edge intact when both polygons have positive area.
 * `prismatoids_admit_same_cutting_at_all_heights` gives a single graph of
-  retained hinges that works at every positive height.
+  retained hinges that works at every nonzero height.
 * `prismatoids_admit_caterpillar_cuts_at_all_heights` gives the cut edges
   as a spanning caterpillar with the prescribed base when both polygons
-  have positive area.
+  have positive area. The same cuts work at every nonzero height.
 
 At height `h`, each facet is identified by scaling its vertical coordinates
-by `h / 𝓟.h`. [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
+by `h / 𝓟.h`. Solidity rules out zero height. For negative heights the
+bridge reflects the positive-height construction across the base plane.
+[PrismatoidHeight.lean](PrismatoidHeight.lean) handles
 point and segment caps too. For two segments, the same three endpoints
 form the base of a triangular pyramid at every height.
 
