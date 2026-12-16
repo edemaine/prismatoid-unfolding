@@ -5,6 +5,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
@@ -930,29 +931,15 @@ theorem inside {b a : Finset Spec.Plane} {h : ℝ}
   rw [xyz.image_interior,he,xyz_aff.convex_hull,image_union,xyz_layer,xyz_layer,hs,ht] at hi
   exact hi
 
-abbrev bloom_with_prescribed_base_result (b a : Finset Plane) (h : ℝ) : Prop :=
-    let B := cap b 0
-    let A := cap a h
-    let K := convexHull ℝ (B ∪ A)
-    ∃ N : Net K,
-      let H := N.hinges
-      N.motion ∧
-      ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-        (∀ i, H.Adj b i ↔ i ≠ b ∧ (B ∩ i.val).Nontrivial) ∧
-        (∃! i, H.Adj i a) ∧
-        H.edist b a ≤ 3
+def Net.petals {K : Set Spec.Space} (N : Net K) (B A : Set Spec.Space) : Prop :=
+  ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
+    (∀ i, N.hinges.Adj b i ↔ i ≠ b ∧ (B ∩ i.val).Nontrivial) ∧
+    (∃! i, N.hinges.Adj i a) ∧ N.hinges.edist b a ≤ 3
 
-theorem bloom_with_prescribed_base_witness
-    {b a : Finset Plane} {h : ℝ}
-    (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
-    (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
-    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
-    bloom_with_prescribed_base_result b a h := by
-  dsimp only [bloom_with_prescribed_base_result]
-  rw [hull_caps] at hi ⊢
-  obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned hb ha (height_ne_zero hi))
-  obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h hi) D f c
-  refine ⟨N,bloom D m N place hinges,?_⟩
+private theorem Net.petals_of_choice {K B A : Set Spec.Space} {D : EdgeUnfolding K}
+    (N : Net K) (hinges : N.hinges = D.hinges) (t : D.PetalChoice B A) :
+    N.petals B A := by
+  unfold Net.petals
   rw [hinges]
   obtain ⟨base,lid,hb,ha,kept,unique,i,link,path⟩ := t
   refine ⟨base,lid,hb,ha,?_,unique,?_⟩
@@ -963,6 +950,21 @@ theorem bloom_with_prescribed_base_witness
   · exact (SimpleGraph.Walk.cons direct (.cons link .nil)).edist_le.trans (by simp +decide)
   · exact (SimpleGraph.Walk.cons first (.cons second (.cons link .nil))).edist_le.trans
       (by simp +decide)
+
+abbrev petal_bloom_result (b a : Finset Plane) (h : ℝ) : Prop :=
+    ∃ N : Net (convexHull ℝ (cap b 0 ∪ cap a h)), N.motion ∧ N.petals (cap b 0) (cap a h)
+
+theorem petal_bloom_witness
+    {b a : Finset Plane} {h : ℝ}
+    (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
+    (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
+    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
+    petal_bloom_result b a h := by
+  dsimp only [petal_bloom_result]
+  rw [hull_caps] at hi ⊢
+  obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned hb ha (height_ne_zero hi))
+  obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h hi) D f c
+  exact ⟨N,bloom D m N place hinges,N.petals_of_choice hinges t⟩
 
 /-- A rigid motion of the solid leaves the planar pieces in place.
 Reindex them by the moved facets and move only the values of the fold. -/
@@ -1029,9 +1031,8 @@ private theorem stretch_twice {t : ℝ} (ht : t ≠ 0) (h : ℝ) (x : Spec.Space
 private theorem unit_hinges {b a : Finset Plane} {t : ℝ}
     (hi : (interior (prism b a t)).Nonempty) :
     ∃ H : SimpleGraph (Faces (prism b a 1)), ∀ h : ℝ, h ≠ 0 →
-      ∃ e : Faces (prism b a 1) ≃ Faces (prism b a h),
-        (∀ i, (e i).val = stretch h '' i.val) ∧
-        ∃ N : Net (prism b a h), ∀ i j, N.hinges.Adj (e i) (e j) ↔ H.Adj i j := by
+      ∃ N : Net (prism b a h), ∃ e : H ≃g N.hinges,
+        ∀ i, (e i).val = stretch h '' i.val := by
   obtain ⟨g,hg,_⟩ := signed_frame b a t
   have ht := abs_pos.mpr (height_ne_zero hi)
   rw [← hg] at hi
@@ -1047,43 +1048,50 @@ private theorem unit_hinges {b a : Finset Plane} {t : ℝ}
   obtain ⟨r,hr,_,_,scale⟩ := signed_frame b a h
   rw [← hr]
   obtain ⟨M,_,_,d,hd,links⟩ := N.transport r
-  refine ⟨e.trans d,?_,M,?_⟩
-  · intro i
-    rw [Equiv.trans_apply,hd,he,div_one,image_image]
-    exact image_congr (fun x _ => scale x)
-  · intro i j
+  have preserved (i j : Faces (prism b a 1)) :
+      M.hinges.Adj ((e.trans d) i) ((e.trans d) j) ↔ D.hinges.Adj i j := by
     rw [Equiv.trans_apply,Equiv.trans_apply,links,hinges,adj,adj',he,he,
       Height.ratio 1 pos,Height.ratio 1 pos]
+  refine ⟨M,⟨e.trans d,fun {i j} => preserved i j⟩,?_⟩
+  intro i
+  change (d (e i)).val = _
+  rw [hd,he,div_one,image_image]
+  exact image_congr (fun x _ => scale x)
 
-abbrev admit_same_cutting_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
+def worksAtAllHeights (K : ℝ → Set Spec.Space) (t : ℝ) (D : Net (K t)) : Prop :=
+  ∀ h : ℝ, h ≠ 0 → ∃ N : Net (K h), ∃ e : D.hinges ≃g N.hinges,
+    ∀ i, (e i).val = stretch (h/t) '' i.val
+
+/-- Compose the two identifications with the common facet labels. -/
+private theorem compare_heights {I : Type} {H : SimpleGraph I} {S : I → Set Spec.Space}
+    {K : ℝ → Set Spec.Space} {t : ℝ} {D : Net (K t)} (ht : t ≠ 0)
+    (d : H ≃g D.hinges) (hd : ∀ i, (d i).val = stretch t '' S i)
+    (all : ∀ h : ℝ, h ≠ 0 → ∃ N : Net (K h), ∃ e : H ≃g N.hinges,
+      ∀ i, (e i).val = stretch h '' S i) : worksAtAllHeights K t D := by
+  intro h hh
+  obtain ⟨N,e,he⟩ := all h hh
+  refine ⟨N,d.symm.trans e,?_⟩
+  intro i
+  obtain ⟨i,rfl⟩ := d.surjective i
+  change (e (d.symm (d i))).val = _
+  rw [d.symm_apply_apply,he,hd,image_image]
+  exact image_congr fun x _ => (stretch_twice ht h x).symm
+
+abbrev same_hinges_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
     let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)
-    ∃ H : SimpleGraph (Faces (K t)), ∀ h : ℝ, h ≠ 0 →
-      ∃ e : Faces (K t) ≃ Faces (K h),
-        (∀ i, (e i).val = stretch (h/t) '' i.val) ∧
-        ∃ N : Net (K h), N.hinges = H.comap e.symm
+    ∃ D : Net (K t), worksAtAllHeights K t D
 
-theorem admit_same_cutting_at_all_heights_witness
+theorem same_hinges_at_all_heights_witness
     {b a : Finset Plane} {t : ℝ}
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a t))).Nonempty := by assumption) :
-    admit_same_cutting_at_all_heights_result b a t := by
-  unfold admit_same_cutting_at_all_heights_result
+    same_hinges_at_all_heights_result b a t := by
+  unfold same_hinges_at_all_heights_result
   rw [hull_caps] at hi
   rw [funext (hull_caps b a)]
   have ht := height_ne_zero hi
-  obtain ⟨H,works⟩ := unit_hinges hi
-  obtain ⟨d,hd,D,adj⟩ := works t ht
-  refine ⟨D.hinges,fun h hh => ?_⟩
-  obtain ⟨e,he,N,adj'⟩ := works h hh
-  refine ⟨d.symm.trans e,?_,N,?_⟩
-  · intro i
-    obtain ⟨i,rfl⟩ := d.surjective i
-    rw [Equiv.trans_apply,d.symm_apply_apply,he,hd,image_image]
-    exact image_congr fun x _ => (stretch_twice ht h x).symm
-  · ext i j
-    obtain ⟨i,rfl⟩ := e.surjective i
-    obtain ⟨j,rfl⟩ := e.surjective j
-    change N.hinges.Adj (e i) (e j) ↔ D.hinges.Adj (d (e.symm (e i))) (d (e.symm (e j)))
-    rw [e.symm_apply_apply,e.symm_apply_apply,adj,adj']
+  obtain ⟨_,works⟩ := unit_hinges hi
+  obtain ⟨D,d,hd⟩ := works t ht
+  exact ⟨D,compare_heights (S := fun i => i.val) ht d hd works⟩
 
 /-- On a compact convex body, a one-dimensional exposed set is a whole
 segment. Its farthest pair of points must be its two endpoints. -/
@@ -1163,6 +1171,106 @@ private theorem move_edge {K E : Set Spec.Space} (g : Spec.Space ≃ᵃⁱ[ℝ] 
   have e := send g.symm h
   rwa [Geometry.undo,Geometry.undo] at e
 
+def graphCuts {K : Set Spec.Space} (H : SimpleGraph (Faces K)) : Set (Set Spec.Space) :=
+  {e | Edge K e ∧ ¬ ∃ i j, H.Adj i j ∧ e = i.val ∩ j.val}
+
+open Solid Solid.Layout in
+/-- Every ridge belongs to two facets. It occurs in the construction's
+cut set exactly when the corresponding pair is absent from the hinge graph. -/
+private theorem layout_cuts {I : Type} {valid : I → Prop} {V : I → Set Space}
+    {R : I → I → Prop} {r : I} {F : I → Space → Point} {K : Set Space}
+    (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
+    graphCuts (M.graphNet g).hinges = image (restore g) '' cutSet valid V R := by
+  let d := (M.index g).symm
+  have shared (i j : Subtype valid) :
+      (d i).val ∩ (d j).val = restore g '' (V i.val ∩ V j.val) :=
+    (image_inter (restore g).injective).symm
+  ext e
+  obtain ⟨E,rfl⟩ : ∃ E, restore g '' E = e := ⟨_,(restore g).image_preimage e⟩
+  have ridge : Edge (restore g '' K) (restore g '' E) ↔ Ridge K E := by
+    rw [restore_image,restore_image,move_edge,Euclid.edge_iff]
+  rw [graphCuts,mem_ofPred_eq,ridge,
+    (show Function.Injective (image (restore g)) from
+      fun _ _ => (image_eq_image (restore g).injective).mp).mem_set_image]
+  constructor
+  · rintro ⟨he,noHinge⟩
+    obtain ⟨i,hi,hs⟩ := M.incident he
+    obtain ⟨j,hj,ne,eq⟩ := M.mate hi he hs
+    by_contra missing
+    have link := cut_or_retained hi hj ne (eq.symm ▸ he.1) (by rwa [eq])
+    exact noHinge ⟨d ⟨i,hi⟩,d ⟨j,hj⟩,(M.joined_vertices g _ _).mpr link,
+      (congrArg (image (restore g)) eq.symm).trans (shared ⟨i,hi⟩ ⟨j,hj⟩).symm⟩
+  intro cut
+  refine ⟨M.cut_edge cut,?_⟩
+  rintro ⟨i,j,link,eq⟩
+  obtain ⟨i,rfl⟩ := d.surjective i
+  obtain ⟨j,rfl⟩ := d.surjective j
+  have same := (image_eq_image (restore g).injective).mp (eq.trans (shared i j))
+  rw [same] at cut
+  rcases (M.joined_vertices g i j).mp link with h | h
+  · exact M.retained h (inter_comm _ _ ▸ cut)
+  · exact M.retained h cut
+
+open Solid Solid.Layout in
+/-- Keep the same facet labels for the petal choice, the physical cut
+segments and the comparison between heights. -/
+private theorem labeled_petal {I : Type} (P : PetalSurface I)
+    (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
+    ∃ D : EdgeUnfolding (restore g '' P.K),
+      D.PetalChoice (restore g '' P.V P.r) (restore g '' P.V P.l) ∧
+      D.Folds ∧ D.NoExtraContacts ∧
+      Caterpillar (restore g '' P.K) (restore g '' P.V P.r) (restore g '' P.V P.l)
+        (graphCuts D.hinges) ∧
+      ∃ e : P.net.tree.toTree.graph ≃g D.hinges, ∀ i, (e i).val = restore g '' P.V i.val := by
+  refine ⟨P.layout.graphNet g,P.layout.choice g P.net.tree P.net.base_hinges,
+    P.layout.folds g,P.layout.exact_contacts g,?_,⟨(P.layout.index g).symm,
+      fun {i j} => P.layout.joined_vertices g i j⟩,P.layout.index_inv g⟩
+  rw [layout_cuts,restore_image,restore_image,restore_image]
+  simpa only [image_image,Function.comp_def,restore_image] using move_tree g P.caterpillar
+
+open Solid Solid.Layout Euclid in
+private theorem petal_family {b a : Finset Plane}
+    (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty)
+    (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty) :
+    ∃ (I : Type) (H : SimpleGraph I) (S : I → Set Spec.Space), ∀ h : ℝ, h ≠ 0 →
+      ∃ N : Net (prism b a h), N.petals (cap b 0) (cap a h) ∧
+        Caterpillar (prism b a h) (cap b 0) (cap a h) (graphCuts N.hinges) ∧
+        ∃ e : H ≃g N.hinges, ∀ i, (e i).val = Spec.stretch h '' S i := by
+  obtain ⟨s,hs,hs'⟩ := points_of_euclidean b hb
+  obtain ⟨t,ht,ht'⟩ := points_of_euclidean a ha
+  have hB := Footprint.of_interior s hs'
+  have hA := Footprint.of_interior t ht'
+  obtain ⟨valid,V,R,tree,all⟩ := edge_unfolding s t hs' ht'
+  refine ⟨Subtype valid,tree.toTree.graph,fun i => xyz '' V i.val,fun h hh => ?_⟩
+  have pos := abs_pos.mpr hh
+  obtain ⟨F,hn⟩ := all |h| pos
+  have he := hull_points (convexHull_nonempty_iff.mp hB.nonempty)
+    (convexHull_nonempty_iff.mp hA.nonempty) |h|
+  rw [← he] at hn
+  let P : PetalSurface FaceId := ⟨_,_,_,hB,hA,pos,_,_,_,_,_,_,hn⟩
+  obtain ⟨g,body,base,lid,scale⟩ := signed_frame b a h
+  have hk : xyz '' hull (convexHull ℝ (s : Set Point)) (convexHull ℝ (t : Set Point)) |h| =
+      prism b a |h| := by
+    rw [he,xyz_aff.convex_hull,image_union,xyz_layer,xyz_layer,hs,ht]
+    rfl
+  have built := labeled_petal P g
+  dsimp only [P,PetalSurface.K] at built
+  rw [hn.lower,hn.upper,restore_image g (hull _ _ _),hk,body] at built
+  unfold cap at base lid
+  simp only [restore_image,xyz_layer,xy_aff.convex_hull,hs,ht,base,lid] at built
+  obtain ⟨D,choice,folds,contacts,cuts,e,faces⟩ := built
+  have hi : (interior (prism b a h)).Nonempty := by
+    rw [← body]
+    change (interior (g.toHomeomorph '' _)).Nonempty
+    rw [← g.toHomeomorph.image_interior]
+    exact (inside hb ha pos).image _
+  obtain ⟨N,_,hinges⟩ := edge_net (solid_prism b a h hi) D folds contacts
+  refine ⟨N,N.petals_of_choice hinges choice,?_⟩
+  rw [hinges]
+  refine ⟨cuts,e,fun i => ?_⟩
+  rw [faces,image_image,image_image,image_image]
+  exact image_congr fun x _ => scale (xyz x)
+
 /-- Transport the unique uncut lid edge along with the cuts. -/
 private theorem move_lid {K A : Set Spec.Space} {C : Set (Set Spec.Space)}
     (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) (h : ∃! E, Edge K E ∧ E ⊆ A ∧ E ∉ C) :
@@ -1178,19 +1286,34 @@ private theorem move_lid {K A : Set Spec.Space} {C : Set (Set Spec.Space)}
   obtain ⟨F,rfl⟩ : ∃ S, g '' S = F := ⟨_,image_preimage_eq F g.surjective⟩
   exact fun hf => congrArg (image g) (unique F ((rule F).mp hf))
 
-/-- Expose the path, its leaves, and the fold without the implementation records. -/
-abbrev admit_caterpillar_cuts_at_all_heights_result (b a : Finset Spec.Plane) (t : ℝ) : Prop :=
+/-- The undirected path graph gives the same segments as the consecutive
+pairs in the construction, since reversing a segment leaves it unchanged. -/
+private theorem spine_edges {n : ℕ} (path : Fin (n+1) → Spec.Space) :
+    Set.range (fun i : Fin n => segment ℝ (path i.castSucc) (path i.succ)) =
+      {E | ∃ i j, (SimpleGraph.pathGraph (n+1)).Adj i j ∧ E = segment ℝ (path i) (path j)} := by
+  ext E
+  constructor
+  · rintro ⟨i,rfl⟩
+    exact ⟨i.castSucc,i.succ,SimpleGraph.pathGraph_adj.mpr (.inl rfl),rfl⟩
+  rintro ⟨i,j,adj,rfl⟩
+  have step (u v : Fin (n+1)) (h : u.val + 1 = v.val) :
+      ∃ k : Fin n, segment ℝ (path k.castSucc) (path k.succ) = segment ℝ (path u) (path v) := by
+    let k : Fin n := ⟨u.val,by omega⟩
+    exact ⟨k,by rw [show k.castSucc = u from Fin.ext rfl,show k.succ = v from Fin.ext h]⟩
+  rcases SimpleGraph.pathGraph_adj.mp adj with h | h
+  · exact step i j h
+  · rw [segment_symm ℝ (path i) (path j)]
+    exact step j i h
+
+/-- The boundary formulation also certifies the two copies of each open cut
+edge and uniqueness of the fold at interior points. -/
+abbrev boundary_at_all_heights_result (b a : Finset Spec.Plane) (t : ℝ) : Prop :=
     ∃ C : Set (Set Spec.Space), C.Finite ∧ ∀ h : ℝ, h ≠ 0 →
       let B := Spec.cap b 0
       let A := Spec.cap a h
       let K := convexHull ℝ (B ∪ A)
       let D := (fun E => Spec.stretch (h / t) '' E) '' C
-      (Disjoint B A ∧ K.extremePoints ℝ = B.extremePoints ℝ ∪ A.extremePoints ℝ ∧
-        ∃ n : ℕ, ∃ path : Fin (n+1) → Spec.Space, Function.Injective path ∧
-          Set.range path = A.extremePoints ℝ ∧
-          ∃ tip : Spec.Space → Spec.Space, (∀ x ∈ B.extremePoints ℝ, tip x ∈ A.extremePoints ℝ) ∧
-          D = Set.range (fun i : Fin n => segment ℝ (path i.castSucc) (path i.succ)) ∪
-            (fun x => segment ℝ x (tip x)) '' B.extremePoints ℝ) ∧
+      Caterpillar K B A D ∧
       (∀ E ∈ D, ¬ E ⊆ B) ∧ (∃! E, (IsExposed ℝ K E ∧ (affineSpan ℝ E).finDim = 1) ∧ E ⊆ A ∧ E ∉ D) ∧
       ∃ N : Net K,
         let U := N.U
@@ -1202,13 +1325,13 @@ abbrev admit_caterpillar_cuts_at_all_heights_result (b a : Finset Spec.Plane) (t
           ∀ z ∈ openSegment ℝ p q, ∃ x ∈ frontier U, ∃ y ∈ frontier U,
             x ≠ y ∧ f x = z ∧ f y = z
 
-theorem admit_caterpillar_cuts_at_all_heights_witness
+theorem boundary_at_all_heights
     {b a : Finset Spec.Plane} {t : ℝ}
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a t))).Nonempty := by assumption)
     (hb : (interior (convexHull ℝ (b : Set Spec.Plane))).Nonempty := by assumption)
     (ha : (interior (convexHull ℝ (a : Set Spec.Plane))).Nonempty := by assumption) :
-    admit_caterpillar_cuts_at_all_heights_result b a t := by
-  unfold admit_caterpillar_cuts_at_all_heights_result
+    boundary_at_all_heights_result b a t := by
+  unfold boundary_at_all_heights_result
   rw [hull_caps] at hi
   have ht := height_ne_zero hi
   obtain ⟨C,hC,works⟩ := caterpillar_unfolding b a hb ha
@@ -1234,7 +1357,7 @@ theorem admit_caterpillar_cuts_at_all_heights_witness
   obtain ⟨N,hU,eq⟩ := net_of_whole (solid_prism b a |h| (inside hb ha pos))
     net.net net.connected net.pieces
   obtain ⟨M,region,fold,_⟩ := N.transport g
-  refine ⟨⟨moved.separate,moved.vertices,moved.cuts⟩,?_,move_lid g net.lid,M,?_⟩
+  refine ⟨moved,?_,move_lid g net.lid,M,?_⟩
   · rintro _ ⟨E,hE,rfl⟩
     exact fun sub => net.base E hE ((image_subset_image_iff g.injective).mp sub)
   rw [region,hU,fold]
@@ -1268,6 +1391,48 @@ theorem admit_caterpillar_cuts_at_all_heights_witness
     exact ⟨x.val,hx,y.val,hy,fun h => hne (Subtype.ext h),
       congrArg g ((eq x).trans ex),congrArg g ((eq y).trans ey)⟩
 
+abbrev same_caterpillar_cuts_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
+  let B := cap b 0
+  let A := cap a t
+  let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)
+  ∃ D : Net (K t), D.petals B A ∧
+    (let C := {e | (IsExposed ℝ (K t) e ∧ (affineSpan ℝ e).finDim = 1) ∧
+       ¬ ∃ i j, D.hinges.Adj i j ∧ e = i.val ∩ j.val}
+     let edge (p q : Spec.Space) := segment ℝ p q
+     ∃ n : ℕ, ∃ spine : Fin n ≃ A.extremePoints ℝ,
+       ∃ tip : B.extremePoints ℝ → A.extremePoints ℝ,
+         let G := SimpleGraph.pathGraph n
+         C = {E | ∃ i j, G.Adj i j ∧ E = edge (spine i) (spine j)} ∪
+           {edge x (tip x) | x : B.extremePoints ℝ}) ∧
+    worksAtAllHeights K t D
+
+theorem same_caterpillar_cuts_at_all_heights_witness
+    {b a : Finset Plane} {t : ℝ}
+    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a t))).Nonempty)
+    (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty)
+    (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty) :
+    same_caterpillar_cuts_at_all_heights_result b a t := by
+  unfold same_caterpillar_cuts_at_all_heights_result
+  rw [funext (hull_caps b a)]
+  rw [hull_caps] at hi
+  have ht := height_ne_zero hi
+  obtain ⟨I,H,S,all⟩ := petal_family hb ha
+  obtain ⟨D,petal,tree,d,hd⟩ := all t ht
+  refine ⟨D,petal,?_,compare_heights (S := S) ht d hd ?_⟩
+  · have hc : IsCompact (prism b a t) :=
+      ((b.finite_toSet.image (level 0)).union (a.finite_toSet.image (level t))).isCompact_convexHull ℝ
+    have hv : Convex ℝ (prism b a t) := convex_convexHull ℝ _
+    obtain ⟨m,path,hp,hr,tip,htip,hcuts⟩ := tree.cuts
+    simp_rw [← edge_iff hc hv]
+    rw [← hr] at htip ⊢
+    refine ⟨m + 1,Equiv.ofInjective path hp,fun x => ⟨tip x,htip x x.property⟩,?_⟩
+    unfold graphCuts at hcuts
+    rw [hcuts,spine_edges,image_eq_range (fun x => segment ℝ x (tip x))]
+    rfl
+  intro h hh
+  obtain ⟨N,_,_,labels⟩ := all h hh
+  exact ⟨N,labels⟩
+
 /-- Copy a bridge witness into the record expected by the abstract. -/
 macro "prismatoid_edge_net%" n:term : term => `({
   polytope := ($n).polytope
@@ -1298,37 +1463,36 @@ theorem prismatoids_bloom {b a : Finset Plane} {h : ℝ}
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) : Goal :=
   transfer (bloom_witness hi)
 
-theorem prismatoids_bloom_with_prescribed_base {b a : Finset Plane} {h : ℝ}
+theorem prismatoids_petal_bloom {b a : Finset Plane} {h : ℝ}
     {Goal : Prop}
-    (transfer : bloom_with_prescribed_base_result b a h → Goal := by
+    (transfer : petal_bloom_result b a h → Goal := by
       rintro ⟨N,motion,petals⟩
       exact ⟨prismatoid_edge_net% N,motion,petals⟩)
     (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
     (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) : Goal :=
-  transfer (bloom_with_prescribed_base_witness hb ha hi)
+  transfer (petal_bloom_witness hb ha hi)
 
-theorem prismatoids_admit_same_cutting_at_all_heights {b a : Finset Plane} {t : ℝ}
+theorem prismatoids_same_hinges_at_all_heights {b a : Finset Plane} {t : ℝ}
     {Goal : Prop}
-    (transfer : admit_same_cutting_at_all_heights_result b a t → Goal := by
-      rintro ⟨H,all⟩
-      refine ⟨H,fun h hh => ?_⟩
-      obtain ⟨e,stretchFacet,N,hinges⟩ := all h hh
-      exact ⟨e,stretchFacet,prismatoid_edge_net% N,hinges⟩)
+    (transfer : same_hinges_at_all_heights_result b a t → Goal := by
+      rintro ⟨D,all⟩
+      refine ⟨prismatoid_edge_net% D,fun h hh => ?_⟩
+      obtain ⟨N,e,stretchFacet⟩ := all h hh
+      exact ⟨prismatoid_edge_net% N,e,stretchFacet⟩)
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a t))).Nonempty := by assumption) : Goal :=
-  transfer (admit_same_cutting_at_all_heights_witness hi)
+  transfer (same_hinges_at_all_heights_witness hi)
 
-theorem prismatoids_admit_caterpillar_cuts_at_all_heights {b a : Finset Spec.Plane} {t : ℝ}
+theorem prismatoids_same_caterpillar_cuts_at_all_heights {b a : Finset Spec.Plane} {t : ℝ}
     {Goal : Prop}
-    (transfer : admit_caterpillar_cuts_at_all_heights_result b a t → Goal := by
-      rintro ⟨C,finite,all⟩
-      refine ⟨C,finite,fun h hh => ?_⟩
-      obtain ⟨caterpillar,base,lid,N,cuts⟩ := all h hh
-      rw [← N.facetPlacement_region] at cuts
-      exact ⟨caterpillar,base,lid,prismatoid_edge_net% N,cuts⟩)
+    (transfer : same_caterpillar_cuts_at_all_heights_result b a t → Goal := by
+      rintro ⟨D,petal,tree,all⟩
+      refine ⟨prismatoid_edge_net% D,petal,tree,fun h hh => ?_⟩
+      obtain ⟨N,e,stretchFacet⟩ := all h hh
+      exact ⟨prismatoid_edge_net% N,e,stretchFacet⟩)
     (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a t))).Nonempty := by assumption)
     (hb : (interior (convexHull ℝ (b : Set Spec.Plane))).Nonempty := by assumption)
     (ha : (interior (convexHull ℝ (a : Set Spec.Plane))).Nonempty := by assumption) : Goal :=
-  transfer (admit_caterpillar_cuts_at_all_heights_witness hi hb ha)
+  transfer (same_caterpillar_cuts_at_all_heights_witness hi hb ha)
 
 end Prismatoid.AbstractBridge

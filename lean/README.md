@@ -16,20 +16,27 @@ definitions.
   The interior of the net is path connected.
 * `prismatoids_bloom` gives an unfolding with a continuous motion from the
   solid to the planar net with nondecreasing hinge angles.
-* `prismatoids_bloom_with_prescribed_base` keeps every base edge and
+* `prismatoids_petal_bloom` keeps every base edge and
   exactly one lid edge intact when both polygons have positive area.
-* `prismatoids_admit_same_cutting_at_all_heights` gives a single graph of
-  retained hinges that works at every nonzero height.
-* `prismatoids_admit_caterpillar_cuts_at_all_heights` gives the cut edges
-  as a spanning caterpillar with the prescribed base when both polygons
-  have positive area. The same cuts work at every nonzero height.
+* `prismatoids_same_hinges_at_all_heights` gives an unfolding whose hinges
+  are preserved under vertical stretching to every nonzero height.
+* `prismatoids_same_caterpillar_cuts_at_all_heights` gives a petal unfolding
+  with the prescribed base when both polygons have positive area. Its cuts
+  form a spanning caterpillar, and its hinges work at every nonzero height.
 
-At height `h`, each facet is identified by scaling its vertical coordinates
-by `h / 𝓟.h`. Solidity rules out zero height. For negative heights the
+Both all-height theorems use `WorksAtAllHeights`. At height `h`, scaling
+vertical coordinates by `h / 𝓟.h` gives an isomorphism of hinge graphs.
+Solidity rules out zero height. For negative heights the
 bridge reflects the positive-height construction across the base plane.
 [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
 point and segment caps too. For two segments, the same three endpoints
 form the base of a triangular pyramid at every height.
+
+`U.cuts` consists of the edges whose incident facets are unhinged.
+In [AbstractBridge.lean](AbstractBridge.lean), `layout_cuts` identifies
+these edges with the construction's cut set. The separate theorem
+`boundary_at_all_heights` describes the cuts via the folded net boundary
+and certifies two distinct boundary copies of each point in an open cut edge.
 
 The bridge proves in `vertex_iff` that, up to a rigid motion, the solid
 hulls are exactly the polytopes in the vertex formulation below. For polygonal caps,

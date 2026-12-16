@@ -29,9 +29,9 @@ BLOOM_PUBLIC = ("Prismatoid.pyramid_blooms", "Prismatoid.parallel_planes_bloom",
                 "Prismatoid.two_planes_bloom",
                 "Prismatoid.Abstract.prismatoids_edge_unfold",
                 "Prismatoid.Abstract.prismatoids_bloom",
-                "Prismatoid.Abstract.prismatoids_bloom_with_prescribed_base",
-                "Prismatoid.Abstract.prismatoids_admit_same_cutting_at_all_heights",
-                "Prismatoid.Abstract.prismatoids_admit_caterpillar_cuts_at_all_heights")
+                "Prismatoid.Abstract.prismatoids_petal_bloom",
+                "Prismatoid.Abstract.prismatoids_same_hinges_at_all_heights",
+                "Prismatoid.Abstract.prismatoids_same_caterpillar_cuts_at_all_heights")
 
 
 def combine(sources, goal="PrismatoidTwoPlanes"):
