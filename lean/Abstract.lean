@@ -19,7 +19,9 @@ We prove that every convex 3D polytope with vertices on two parallel planes
 can be cut along edges and unfolded continuously (bloomed) without
 collisions into an interior-connected planar region, with each hinge
 angle nondecreasing.
-One choice of cuts works at every positive distance between the planes.
+
+We also prove that one choice of cuts gives an edge unfolding at every
+positive distance between the planes.
 If both planes contain polygonal faces, either can serve as the base.
 We can then keep every base edge and exactly one lid edge intact, with
 the cuts forming a spanning caterpillar whose spine lies on the lid.
@@ -127,7 +129,9 @@ def net (place : (F : Facet P) → F → Plane) : Set Plane :=
   ⋃ F : Facet P, Set.range (place F)
 
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
-of P's facets in a planar polygonal region that folds onto the surface of P. -/
+of P's facets in a planar polygonal region that folds onto the surface of P.
+The interiors of distinct facet copies cannot overlap because the fold
+would have to send a shared planar point to two different spatial points. -/
 structure EdgeUnfolding (P : Set Space) where
   /-- The polyhedron P is a solid convex polytope. -/
   polytope : IsSolidPolytope P
@@ -153,8 +157,8 @@ the method being defined. -/
 def EdgeUnfolding.net (U : EdgeUnfolding P) : Set Plane :=
   Prismatoid.Abstract.net U.place
 
-/-- Theorem. Every solid prismatoid has an edge unfolding, even when either
-or both caps are points or segments. -/
+/-- Theorem. Every solid prismatoid has an edge unfolding, even when the
+base, the lid, or both degenerate to points or segments. -/
 theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
     ∃ _ : EdgeUnfolding 𝓟.body, True :=
   AbstractBridge.prismatoids_edge_unfold
@@ -227,7 +231,7 @@ of the hinge graph.
 lid a, or is ∞ if no path exists. Two intermediate facets give three hinges. -/
 def IsPetal (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
   ∃ b a : Facet 𝓟.body, ↑b = 𝓟.B ∧ ↑a = 𝓟.A ∧
-    (∀ F, U.hinges.Adj b F ↔ F ≠ b ∧ (𝓟.B ∩ F).Nontrivial) ∧
+    (∀ F ≠ b, (𝓟.B ∩ F).Nontrivial → U.hinges.Adj b F) ∧
     (∃! F, U.hinges.Adj F a) ∧
     U.hinges.edist b a ≤ 3
 
@@ -236,8 +240,9 @@ positive area. `(b : Set Plane)` views the finite set as a set of points. -/
 def SpansPolygon (b : Finset Plane) : Prop :=
   (interior (convexHull ℝ (b : Set Plane))).Nonempty
 
-/-- Theorem. Every solid prismatoid with both caps of positive area admits
-a petal unfolding with prescribed base `𝓟.B` that blooms monotonically. -/
+/-- Theorem. If the base and lid of a solid prismatoid 𝓟 both have positive
+area, 𝓟 admits a petal unfolding with prescribed base `𝓟.B` that blooms
+monotonically. -/
 theorem prismatoids_petal_bloom
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :
@@ -266,7 +271,8 @@ def WorksAtAllHeights (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :
       ∀ F : Facet 𝓟.body, ↑(e F) = (F : Set Space).image stretch
 
 /-- Theorem. A solid prismatoid can unfold with the same hinges at every
-nonzero height, even for point or segment caps. -/
+nonzero height, even when the base, the lid, or both degenerate to points
+or segments. -/
 theorem prismatoids_same_hinges_at_all_heights
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
     ∃ U : EdgeUnfolding 𝓟.body, WorksAtAllHeights 𝓟 U :=
@@ -303,8 +309,8 @@ def IsCaterpillar (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
       U.cuts = {e | ∃ i j, G.Adj i j ∧ e = edge (spine i) (spine j)} ∪
         {edge b (tip b) | b : baseVertices}
 
-/-- Theorem. For a solid prismatoid 𝓟 with both caps of positive area,
-there is a petal unfolding with prescribed base `𝓟.B` whose cuts form
+/-- Theorem. If the base and lid of a solid prismatoid 𝓟 both have positive
+area, 𝓟 admits a petal unfolding with prescribed base `𝓟.B` whose cuts form
 a caterpillar and whose hinges work at every nonzero height. -/
 theorem prismatoids_same_caterpillar_cuts_at_all_heights
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)

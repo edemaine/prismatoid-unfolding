@@ -933,7 +933,7 @@ theorem inside {b a : Finset Spec.Plane} {h : ℝ}
 
 def Net.petals {K : Set Spec.Space} (N : Net K) (B A : Set Spec.Space) : Prop :=
   ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-    (∀ i, N.hinges.Adj b i ↔ i ≠ b ∧ (B ∩ i.val).Nontrivial) ∧
+    (∀ i ≠ b, (B ∩ i.val).Nontrivial → N.hinges.Adj b i) ∧
     (∃! i, N.hinges.Adj i a) ∧ N.hinges.edist b a ≤ 3
 
 private theorem Net.petals_of_choice {K B A : Set Spec.Space} {D : EdgeUnfolding K}
@@ -943,9 +943,10 @@ private theorem Net.petals_of_choice {K B A : Set Spec.Space} {D : EdgeUnfolding
   rw [hinges]
   obtain ⟨base,lid,hb,ha,kept,unique,i,link,path⟩ := t
   refine ⟨base,lid,hb,ha,?_,unique,?_⟩
-  · intro F
-    rw [kept,← hb]
-    exact N.facet_inter_iff base F
+  · intro F hne points
+    apply (kept F).mpr
+    rw [← hb] at points ⊢
+    exact (N.facet_inter_iff base F).mpr ⟨hne,points⟩
   rcases path with direct | ⟨j,first,second⟩
   · exact (SimpleGraph.Walk.cons direct (.cons link .nil)).edist_le.trans (by simp +decide)
   · exact (SimpleGraph.Walk.cons first (.cons second (.cons link .nil))).edist_le.trans
