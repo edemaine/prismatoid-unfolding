@@ -59,7 +59,7 @@ theorem refold_motion :
 theorem folds : (M.graphNet g).Folds := by
   have finite : Finite (Spec.Faces (restore g '' K)) :=
     (M.index g).finite_iff.mpr M.tree.finite
-  refine ⟨paper valid V F,g ∘ M.refold,M.refold_motion g,finite,?_,?_,?_⟩
+  refine ⟨paper valid V F,g ∘ M.refold,M.refold_motion g,M.paper_connected,finite,?_,?_,?_⟩
   · change paper valid V F = ⋃ i, M.originalPlace g i '' i.val
     simp only [M.present_image]
     ext x

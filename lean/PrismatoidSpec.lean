@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Convex.Exposed
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Affine.Isometry
+import Mathlib.Topology.Connected.PathConnected
 
 /-!
 # Edge unfolding of a prismatoid
@@ -63,6 +64,7 @@ cut edge lie on the net boundary. -/
 structure Petal (K B A : Set Space) (cuts : Set (Set Space))
     (U : Set Plane) (fold : U → Space) : Prop where
   net : IsNetOf (frontier K) U fold
+  connected : IsPathConnected (interior U)
   unique : ∀ x y : U, x.val ∈ interior U → fold x = fold y → x = y
   pieces : WholeFacets K U fold
   edges : ∀ E ∈ cuts, Edge K E

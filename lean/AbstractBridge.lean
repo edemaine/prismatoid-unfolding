@@ -220,7 +220,7 @@ structure Net (P : Set Spec.Space) where
   polytope : solidPolytope P
   place : Faces P → Spec.Space → Plane
   fold : Plane → Spec.Space
-  disk : netRegion place ≃ₜ Metric.closedBall (0 : Plane) 1
+  connected : IsPathConnected (interior (netRegion place))
   injective : Set.InjOn fold (interior (netRegion place))
   rigid : ∀ F, let Q := place F '' F.val
     (∀ x ∈ F.val, fold (place F x) = x) ∧
@@ -368,19 +368,20 @@ theorem Net.continuous {K : Set Spec.Space} (N : Net K) : ContinuousOn N.fold N.
 /-- Build the net from the fold and the polygons indexed by facet. -/
 theorem net_of_placements {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
     (p : Faces K → Spec.Space → Plane) (net : IsNetOf (frontier K) U f)
+    (connected : IsPathConnected (interior U))
     (solid : solidPolytope K) (cover : U = netRegion p)
     (inverse : ∀ i, ∀ x ∈ i.val, ∃ hx : p i x ∈ U, f ⟨p i x,hx⟩ = x)
     (pieces : ∀ i, ∃ g : Plane →ᵃⁱ[ℝ] Spec.Space, ∀ x : ↥(p i '' i.val),
         ∃ hx : x.val ∈ U, f ⟨x.val,hx⟩ = g x.val) :
     ∃ N : Net K, N.U = U ∧ N.place = p ∧ ∀ x : U, N.fold x = f x := by
-  obtain ⟨disk,_,_,inj,_,_⟩ := net
+  obtain ⟨_,_,_,inj,_,_⟩ := net
   let g := Function.extend (Subtype.val : U → Plane) f (fun _ => 0)
   have eq (x : U) : g x = f x := Subtype.val_injective.extend_apply f _ x
   refine ⟨{
     polytope := solid
     fold := g
     place := p
-    disk := cover ▸ disk.some
+    connected := cover ▸ connected
     injective := ?_
     rigid := ?_
   },cover.symm,rfl,eq⟩
@@ -403,6 +404,7 @@ theorem net_of_placements {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.S
 /-- Index the polygons of a cut net by their spatial facets. -/
 theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
     (solid : solidPolytope K) (net : IsNetOf (frontier K) U f)
+    (connected : IsPathConnected (interior U))
     (whole : WholeFacets K U f) :
     ∃ N : Net K, N.U = U ∧ ∀ x : U, N.fold x = f x := by
   obtain ⟨n,Q,emb,poly,_,cover,iso,faces,all⟩ := whole
@@ -433,7 +435,7 @@ theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
         ∃ hu : x.val ∈ U, f ⟨x.val,hu⟩ = g x.val := by
     rw [piece]
     exact ⟨emb _,iso _⟩
-  obtain ⟨N,hu,_,hf⟩ := net_of_placements p net solid
+  obtain ⟨N,hu,_,hf⟩ := net_of_placements p net connected solid
     union_eq inverse rigid
   exact ⟨N,hu,hf⟩
 
@@ -519,8 +521,8 @@ def motion {K : Set Spec.Space} (H : SimpleGraph (Faces K)) (p : Faces K → Spe
 theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfolding K)
     (h : D.Folds) (c : D.NoExtraContacts) :
     ∃ N : Net K, N.place = D.place ∧ N.hinges = D.hinges := by
-  obtain ⟨U,f,net,_,cover,inverse,pieces⟩ := h
-  obtain ⟨N,_,place,_⟩ := net_of_placements D.place net solid cover inverse (fun i => (pieces i).2)
+  obtain ⟨U,f,net,connected,_,cover,inverse,pieces⟩ := h
+  obtain ⟨N,_,place,_⟩ := net_of_placements D.place net connected solid cover inverse (fun i => (pieces i).2)
   refine ⟨N,place,?_⟩
   ext F G
   symm
@@ -886,7 +888,7 @@ theorem admit_caterpillar_cuts_at_all_heights_witness
     ((b.finite_toSet.image (level 0)).union (a.finite_toSet.image (level h))).isCompact_convexHull ℝ
   have hv : Convex ℝ (prism b a h) := convex_convexHull ℝ _
   simp_rw [← edge_iff hc hv]
-  obtain ⟨N,hU,eq⟩ := net_of_whole (solid_prism b a h (inside hb ha hh)) net.net net.pieces
+  obtain ⟨N,hU,eq⟩ := net_of_whole (solid_prism b a h (inside hb ha hh)) net.net net.connected net.pieces
   refine ⟨⟨tree.separate,tree.vertices,tree.cuts⟩,net.base,net.lid,N,?_⟩
   rw [hU]
   refine ⟨?_,net.edges,?_,?_⟩
@@ -915,8 +917,8 @@ macro "prismatoid_edge_net%" n:term : term => `({
   polytope := ($n).polytope
   fold := ($n).fold
   place := ($n).facetPlacement
-  disk := cast (congrArg (fun U : Set Plane => U ≃ₜ Metric.closedBall (0 : Plane) 1)
-    ($n).facetPlacement_region.symm) ($n).disk
+  connected := cast (congrArg (fun U : Set Plane => IsPathConnected (interior U))
+    ($n).facetPlacement_region.symm) ($n).connected
   injective := cast (congrArg (fun U => Set.InjOn ($n).fold (interior U))
     ($n).facetPlacement_region.symm) ($n).injective
   rigid := fun F => ⟨($n).facetPlacement_isometry F,

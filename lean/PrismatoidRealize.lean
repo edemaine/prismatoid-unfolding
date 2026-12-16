@@ -51,7 +51,7 @@ theorem to_spec {l : I} (ht : CapTree valid R r l)
     (hb : ∀ ⦃i⦄, valid i → (R r i ↔ EdgeSegment (V i ∩ V r))) :
     Spec.Petal (xyz '' K) (xyz '' V r) (xyz '' V l)
       ((fun E => xyz '' E) '' cutSet valid V R) (paper valid V F) M.refold := by
-  refine ⟨M.is_net,M.refold_unique,M.whole,?_,M.refold_boundary,?_,?_,?_⟩
+  refine ⟨M.is_net,M.paper_connected,M.refold_unique,M.whole,?_,M.refold_boundary,?_,?_,?_⟩
   · rintro _ ⟨S,hs,rfl⟩
     exact edge_iff.mpr (M.cut_edge hs)
   · rintro _ ⟨S,hs,rfl⟩

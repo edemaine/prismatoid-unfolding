@@ -110,6 +110,10 @@ theorem piece_separate (hi : valid i) (hj : valid j) (hn : i ≠ j) :
 theorem paper_disk : Nonempty (↥(paper valid V F) ≃ₜ Metric.closedBall (0 : Spec.Plane) 1) :=
   is_disk (M.tree.disk M.embedded M.faces M.compact M.convex)
 
+theorem paper_connected : IsPathConnected (interior (paper valid V F)) := by
+  rw [paper,← xy.image_interior]
+  exact M.interior_pathConnected.image xy.continuous
+
 end Layout
 
 end Prismatoid.Solid

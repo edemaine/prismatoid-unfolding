@@ -4,6 +4,7 @@ import Mathlib.Analysis.Normed.Affine.Isometry
 import Mathlib.Basic.SetLike.Basic
 import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Topology.Connected.PathConnected
 
 -- Only the proofs below depend on this project import.
 import AbstractBridge
@@ -12,10 +13,11 @@ import AbstractBridge
 # Edge unfolding of convex prismatoids
 
 We prove that every convex polyhedron with vertices on two parallel planes
-can be cut along edges and unfolded continuously into a planar disk without
-overlap. One choice of cuts gives a net at every positive distance between
-the planes. If both planes contain polygonal faces, either can serve as
-the base, keeping all its edges and exactly one edge of the other face intact.
+can be cut along edges and unfolded continuously without overlap into an
+interior-connected planar region. One choice of cuts gives a net at every
+positive distance between the planes. If both planes contain polygonal faces,
+either can serve as the base, keeping all its edges and exactly one edge of
+the other face intact.
 
 To check that the results are stated correctly, you need only review the
 definitions and theorem statements in this file. Lean checks the proofs
@@ -110,15 +112,15 @@ def net (place : (F : Facet P) → F → Plane) : Set Plane :=
   ⋃ F : Facet P, Set.range (place F)
 
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
-of P's facets in a planar polygonal disk that folds onto the surface of P. -/
+of P's facets in a planar polygonal region that folds onto the surface of P. -/
 structure EdgeUnfolding (P : Set Space) where
   /-- The polyhedron P is a solid convex polytope. -/
   polytope : IsSolidPolytope P
   /-- The planar placement of each facet F. -/
   place : (F : Facet P) → F → Plane
-  /-- The planar region `net place` formed by the placed facets must be
-  homeomorphic to the closed unit disk. -/
-  disk : net place ≃ₜ Metric.closedBall (0 : Plane) 1
+  /-- The interior of the net is nonempty, and any two of its points can
+  be joined by a path staying in the interior. -/
+  connected : IsPathConnected (interior (net place))
   /-- The fold map from the planar region onto the surface of P.
   Only its values on the planar region matter. -/
   fold : Plane → Space

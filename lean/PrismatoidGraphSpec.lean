@@ -69,7 +69,7 @@ def EdgeUnfolding.NoExtraContacts {K : Set Space} (D : EdgeUnfolding K) : Prop :
 the entire boundary, with one rigid polygon per facet. -/
 def EdgeUnfolding.Folds {K : Set Space} (D : EdgeUnfolding K) : Prop :=
   ∃ (U : Set Plane) (f : U → Space), IsNetOf (frontier K) U f ∧
-    Finite (Faces K) ∧ U = ⋃ i, D.place i '' i.val ∧
+    IsPathConnected (interior U) ∧ Finite (Faces K) ∧ U = ⋃ i, D.place i '' i.val ∧
     (∀ i, ∀ x ∈ i.val, ∃ hx : D.place i x ∈ U, f ⟨D.place i x,hx⟩ = x) ∧
     ∀ i, Polygon (D.place i '' i.val) ∧
       ∃ g : Plane →ᵃⁱ[ℝ] Space, ∀ x : ↥(D.place i '' i.val),

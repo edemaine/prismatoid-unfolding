@@ -12,6 +12,7 @@ polyhedron, denoted by `P : Set Space` in the general definitions.
 
 * `prismatoids_edge_unfold` gives an `EdgeUnfolding` for `𝓟.body` in its given
   coordinates. The facet placements determine the planar net and hinge graph.
+  The interior of the net is path connected.
 * `prismatoids_bloom` gives an unfolding with a continuous motion from the
   solid to the planar net with nondecreasing hinge angles.
 * `prismatoids_bloom_with_prescribed_base` keeps every base edge and

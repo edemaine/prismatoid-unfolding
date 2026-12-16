@@ -1,4 +1,6 @@
 import PrismatoidOpenHinge
+import Mathlib.Algebra.CharP.Invertible
+import Mathlib.Analysis.Convex.PathConnected
 
 /-!
 The interior of the net is exactly the union of the face interiors
@@ -121,6 +123,54 @@ theorem interior_iff : x ∈ interior (region V F {i | valid i}) ↔ regular val
   have h₀ : (hm.toFinset : Set I) = {i | valid i} := hm.coe_toFinset
   exact M.inside_part hm.toFinset (by rwa [h₀]) (fun _ h => hm.mem_toFinset.mp h)
     (hm.mem_toFinset.mpr M.tree.root_valid) (by rwa [h₀])
+
+/-- Paths can cross each retained hinge through its open segment. -/
+theorem interior_pathConnected : IsPathConnected (interior (region V F {i | valid i})) := by
+  let U := interior (region V F {i | valid i})
+  obtain ⟨o,ho⟩ := (M.body M.tree.root_valid).inside
+  have join {i : I} (hi : valid i) {x y : Point}
+      (hx : x ∈ interior (placed V F i)) (hy : y ∈ placed V F i) (hyU : y ∈ U) :
+      JoinedIn U x y := by
+    have seg : segment ℝ x y ⊆ U := by
+      rw [← insert_endpoints_openSegment]
+      exact insert_subset_iff.mpr ⟨interior_mono (part hi) hx,
+        insert_subset_iff.mpr ⟨hyU,((M.body hi).convex.openSegment_interior_self_subset_interior
+          hx hy).trans (interior_mono (part hi))⟩⟩
+    have hl := left_mem_segment ℝ x y
+    have hr := right_mem_segment ℝ x y
+    exact (((convex_segment x y).isPathConnected ⟨x,hl⟩).joinedIn x hl y hr).mono seg
+  have reach (i : I) (hi : valid i) :
+      ∀ x ∈ interior (placed V F i), JoinedIn U o x := by
+    have path := M.tree.reaches hi
+    clear hi
+    induction path with
+    | refl =>
+      intro x hx
+      exact join M.tree.root_valid ho (interior_subset hx) (interior_mono (part M.tree.root_valid) hx)
+    | @tail j i _ edge ih =>
+      intro x hx
+      obtain ⟨hj,hi⟩ := M.tree.endpoints edge
+      obtain ⟨a,b,hn,he⟩ := M.tree.hinge_segment M.embedded edge
+      let z := midpoint ℝ a b
+      have hz : z ∈ openSegment ℝ a b := midpoint_mem_openSegment a b
+      have hzU : z ∈ U := interior_mono (union_subset (part hj) (part hi))
+        (inside_hinge (M.body hj) (M.body hi) hn he hz)
+      have hzPieces : z ∈ placed V F j ∩ placed V F i :=
+        he.symm ▸ openSegment_subset_segment ℝ a b hz
+      obtain ⟨y,hy⟩ := (M.body hj).inside
+      exact (ih y hy).trans ((join hj hy hzPieces.1 hzU).trans (join hi hx hzPieces.2 hzU).symm)
+  refine ⟨o,interior_mono (part M.tree.root_valid) ho,?_⟩
+  intro x hx
+  rcases M.interior_iff.mp hx with ⟨i,hi,hx⟩ | ⟨j,i,edge,p,q,hn,he,hx'⟩
+  · exact reach i hi x hx
+  · have hi := (M.tree.endpoints edge).2
+    obtain ⟨y,hy⟩ := (M.body hi).inside
+    have hinge : openSegment ℝ p q ⊆ V i := by
+      apply (openSegment_subset_segment ℝ p q).trans
+      rw [← he]
+      exact inter_subset_left
+    have hxPiece : x ∈ placed V F i := image_mono hinge hx'
+    exact (reach i hi y hy).trans (join hi hy hxPiece hx)
 
 end Layout
 
