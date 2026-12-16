@@ -6,8 +6,11 @@ import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Maps
 import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Data.Set.Pairwise.Basic
+import Mathlib.Data.Sym.Sym2
 import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Topology.Path
+import Mathlib.Topology.UnitInterval
 
 -- Only the proofs below depend on this project import.
 import AbstractBridge
@@ -20,8 +23,8 @@ can be cut along edges and unfolded continuously (bloomed) without
 collisions into an interior-connected planar region, with each hinge
 angle nondecreasing.
 
-We also prove that one choice of cuts gives an edge unfolding at every
-positive distance between the planes.
+One choice of cuts and one schedule for opening the hinges one at a time
+work at every positive distance between the planes.
 If both planes contain polygonal faces, either can serve as the base.
 We can then keep every base edge and exactly one lid edge intact, with
 the cuts forming a spanning caterpillar whose spine lies on the lid.
@@ -200,12 +203,16 @@ between hinged facets over time.
 `Antitone` on the contact condition means that points touching at time t
 already touched at every earlier time (“sticky paper”), which prevents
 collisions. -/
+def EdgeUnfolding.IsMonotoneBlooming (U : EdgeUnfolding P)
+    (f : Path U.fold (lift 0)) : Prop :=
+  (∀ t F, Isometry (f t ∘ U.place F)) ∧
+  (∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
+    Monotone (fun t => dist (f t (U.place F x)) (f t (U.place G y)))) ∧
+  ∀ x y : U.net, Antitone (fun t => f t x = f t y)
+
+/-- Unfolding U admits a monotone blooming. -/
 def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
-  ∃ f : Path U.fold (lift 0),
-    (∀ t F, Isometry (f t ∘ U.place F)) ∧
-    (∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
-      Monotone (fun t => dist (f t (U.place F x)) (f t (U.place G y)))) ∧
-    ∀ x y : U.net, Antitone (fun t => f t x = f t y)
+  ∃ f, U.IsMonotoneBlooming f
 
 /-- Theorem. Every solid prismatoid admits an edge unfolding that blooms
 monotonically. -/
@@ -250,29 +257,57 @@ theorem prismatoids_petal_bloom
   AbstractBridge.prismatoids_petal_bloom
 
 /-!
-## Same hinges at all heights
+## Same hinges and blooming schedule at all heights
 -/
 
-/-- An edge unfolding U works at all heights if the prismatoid can unfold
-with the same hinges at every nonzero height. Vertical stretching identifies
-corresponding facets.
+/-- A blooming schedule τ assigns each hinge a nonempty open time interval
+in [0, 1]. These intervals must be pairwise disjoint so that hinges open
+one at a time. Unfolding U blooms monotonically on schedule τ if it admits
+a monotone blooming in which each hinge is partway open only during its
+assigned interval. We test this by asking when the distance d between
+points on the two hinged facets lies strictly between its initial and
+final values.
+
+`Sym2 (Facet P)` is the type of unordered pairs `s(F, G)` of facets.
+`U.hinges.edgeSet` consists of the pairs joined by a hinge. As a type,
+`unitInterval` consists of real numbers t with a proof that 0 ≤ t ≤ 1.
+Thus `τ e : Set unitInterval` is a subset of [0, 1]. `E.PairwiseDisjoint τ`
+means that for any two distinct edges e and e′ in E, `τ e` and `τ e′`
+have no time in common. `Set.Ioo a b` is the open interval (a, b), so
+consecutive intervals may share an endpoint. -/
+def EdgeUnfolding.BloomsOn (U : EdgeUnfolding P)
+    (τ : Sym2 (Facet P) → Set unitInterval) : Prop :=
+  U.hinges.edgeSet.PairwiseDisjoint τ ∧
+  (∀ e ∈ U.hinges.edgeSet, ∃ a b : unitInterval, a < b ∧ τ e = Set.Ioo a b) ∧
+  ∃ f, U.IsMonotoneBlooming f ∧
+    ∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
+      let d := fun t => dist (f t (U.place F x)) (f t (U.place G y))
+      ∀ t, d 0 < d t → d t < d 1 → t ∈ τ s(F, G)
+
+/-- An edge unfolding U works at all heights if the prismatoid can bloom
+with the same hinges and the same schedule τ at every nonzero height.
+The angles and speeds within each interval may depend on height.
 
 `{ 𝓟 with h := h }` copies 𝓟 with only its height changed.
 `e : U.hinges ≃g U'.hinges` is a graph isomorphism, a bijection of facets
 that preserves hinge adjacency in both directions.
 `↑(e F)` is the underlying point set of the facet `e F`. It must equal
 the image of F under vertical scaling by `h / 𝓟.h`, which fixes the base
-and takes the lid from height `𝓟.h` to height h. -/
+and takes the lid from height `𝓟.h` to height h.
+`Sym2.map e.symm` maps both facets of a hinge back to their original
+facets so that `τ ∘ Sym2.map e.symm` gives it the same time interval. -/
 def WorksAtAllHeights (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
-  ∀ h : ℝ, h ≠ 0 →
-    let 𝓟' := { 𝓟 with h := h }
-    let stretch (x : Space) : Space := !₂[x 0, x 1, h / 𝓟.h * x 2]
-    ∃ U' : EdgeUnfolding 𝓟'.body, ∃ e : U.hinges ≃g U'.hinges,
-      ∀ F : Facet 𝓟.body, ↑(e F) = (F : Set Space).image stretch
+  ∃ τ, U.BloomsOn τ ∧
+    ∀ h : ℝ, h ≠ 0 →
+      let 𝓟' := { 𝓟 with h := h }
+      let stretch (x : Space) : Space := !₂[x 0, x 1, h / 𝓟.h * x 2]
+      ∃ U' : EdgeUnfolding 𝓟'.body, ∃ e : U.hinges ≃g U'.hinges,
+        (∀ F : Facet 𝓟.body, ↑(e F) = (F : Set Space).image stretch) ∧
+        U'.BloomsOn (τ ∘ Sym2.map e.symm)
 
-/-- Theorem. A solid prismatoid can unfold with the same hinges at every
-nonzero height, even when the base, the lid, or both degenerate to points
-or segments. -/
+/-- Theorem. A solid prismatoid can bloom with the same hinges and
+schedule at every nonzero height, even when the base, the lid, or both
+degenerate to points or segments. -/
 theorem prismatoids_same_hinges_at_all_heights
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
     ∃ U : EdgeUnfolding 𝓟.body, WorksAtAllHeights 𝓟 U :=
@@ -311,7 +346,8 @@ def IsCaterpillar (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
 
 /-- Theorem. If the base and lid of a solid prismatoid 𝓟 both have positive
 area, 𝓟 admits a petal unfolding with prescribed base `𝓟.B` whose cuts form
-a caterpillar and whose hinges work at every nonzero height. -/
+a caterpillar and whose hinges and blooming schedule work at every
+nonzero height. -/
 theorem prismatoids_same_caterpillar_cuts_at_all_heights
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
     (hb : SpansPolygon 𝓟.b) (ha : SpansPolygon 𝓟.a) :

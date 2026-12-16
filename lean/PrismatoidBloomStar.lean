@@ -76,10 +76,12 @@ def starDevelopment (x : Fin n → ℝ) : Option (Fin n) → Space → Space
   | none => id
   | some i => lift 0 ∘ nativeMap B A h (x i)
 
+variable {m : ℕ} (order : Fin n ↪ Fin m)
+
 def starPlacement (x : Fin n → ℝ) (b : Fin n → Point) (t : ℝ) :
     Option (Fin n) → Space → Space
   | none => id
-  | some i => swing h (score B A (x i)) (x i) (clock i t) (b i) ∘ nativeMap B A h (x i)
+  | some i => swing h (score B A (x i)) (x i) (clock (order i) t) (b i) ∘ nativeMap B A h (x i)
 
 variable {B A h} {x : Fin n → ℝ} {b a : Fin n → Point}
 
@@ -96,17 +98,17 @@ theorem hull_on_base (hh : 0 < h) {p : Space} (hp : p ∈ hull B A h) (hz : p.2 
 
 theorem star_wall_rigid (hh : 0 < h) (t : ℝ) (i : Fin n)
     {p q : Space} (hp : p ∈ wall B A h (x i)) (hq : q ∈ wall B A h (x i)) :
-    square (starPlacement B A h x b t (some i) p - starPlacement B A h x b t (some i) q)
+    square (starPlacement B A h order x b t (some i) p - starPlacement B A h order x b t (some i) q)
       = square (p-q) := by
   simp only [starPlacement,Function.comp_apply]
-  rw [swing_rigid hh (clock_range i t)]
+  rw [swing_rigid hh (clock_range (order i) t)]
   exact native_rigid _ _ hh _ p hp q hq
 
 /-- The whole distance across a base hinge is nondecreasing during the star motion. -/
 theorem star_hinge_distance_monotone (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
     {p q : Space} (hp : p ∈ wall B A h (x i)) (hq : q ∈ layer B 0) :
-    MonotoneOn (fun t => square (starPlacement B A h x b t (some i) p -
-      starPlacement B A h x b t none q)) (Icc (0 : ℝ) 1) := by
+    MonotoneOn (fun t => square (starPlacement B A h order x b t (some i) p -
+      starPlacement B A h order x b t none q)) (Icc (0 : ℝ) 1) := by
   obtain ⟨z,hz,rfl⟩ := hq
   have movingSide : 0 ≤ proj (x i) (nativeMap B A h (x i) p-b i) := by
     rw [native_relative_projection hh hb hp]
@@ -116,50 +118,50 @@ theorem star_hinge_distance_monotone (hh : 0 < h) (i : Fin n) (hb : Supports B (
     exact hb.2 _ hz
   intro s hs t ht hst
   exact swing_table_distance_monotone (g := score B A (x i)) hh _ _ movingSide fixedSide
-    (clock_range i s) (clock_range i t) (clock_monotone i hst)
+    (clock_range (order i) s) (clock_range (order i) t) (clock_monotone (order i) hst)
 
 theorem star_wall_zero (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
-    {p : Space} (hp : p ∈ wall B A h (x i)) {t : ℝ} (ht : clock i t = 0) :
-    starPlacement B A h x b t (some i) p = p := by
+    {p : Space} (hp : p ∈ wall B A h (x i)) {t : ℝ} (ht : clock (order i) t = 0) :
+    starPlacement B A h order x b t (some i) p = p := by
   simp only [starPlacement,Function.comp_apply,ht,swing_zero]
   exact native_inverse hh hb hp
 
-theorem star_wall_one (i : Fin n) (p : Space) {t : ℝ} (ht : clock i t = 1) :
-    starPlacement B A h x b t (some i) p = lift 0 (nativeMap B A h (x i) p) := by
+theorem star_wall_one (i : Fin n) (p : Space) {t : ℝ} (ht : clock (order i) t = 1) :
+    starPlacement B A h order x b t (some i) p = lift 0 (nativeMap B A h (x i) p) := by
   simp only [starPlacement,Function.comp_apply,ht,swing_one]
 
 theorem star_wall_fixed (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
     {p : Space} (hp : p ∈ wall B A h (x i)) (hz : p.2 = 0) (t : ℝ) :
-    starPlacement B A h x b t (some i) p = p :=
+    starPlacement B A h order x b t (some i) p = p :=
   native_swing_fixed hh hb hp hz _
 
 theorem star_meets_base (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
     {p : Space} (hp : p ∈ wall B A h (x i)) {t : ℝ}
-    (he : starPlacement B A h x b t (some i) p ∈ layer B 0) : p.2 = 0 := by
-  rcases (clock_range i t).2.eq_or_lt with e | e
-  · rw [star_wall_one i p e] at he
+    (he : starPlacement B A h order x b t (some i) p ∈ layer B 0) : p.2 = 0 := by
+  rcases (clock_range (order i) t).2.eq_or_lt with e | e
+  · rw [star_wall_one order i p e] at he
     exact native_swing_over_base hh hb hp (layer_mem.mp he).1
   · exact native_swing_not_land hh e hb hp (layer_mem.mp he).2
 
 theorem star_meets_original (hh : 0 < h) (i : Fin n) (hb : Supports B (x i) (b i))
     (ha : Supports A (x i) (a i)) {p : Space} (hp : p ∈ wall B A h (x i)) {t : ℝ}
-    (ht : 0 < clock i t)
-    (he : starPlacement B A h x b t (some i) p ∈ hull B A h) : p.2 = 0 := by
-  rcases (clock_range i t).2.eq_or_lt with e | e
-  · rw [star_wall_one i p e] at he
+    (ht : 0 < clock (order i) t)
+    (he : starPlacement B A h order x b t (some i) p ∈ hull B A h) : p.2 = 0 := by
+  rcases (clock_range (order i) t).2.eq_or_lt with e | e
+  · rw [star_wall_one order i p e] at he
     exact native_swing_over_base hh hb hp (hull_on_base hh he rfl)
   · exact native_swing_original_contact hh ⟨ht,e⟩ hb ha hp he
 
 theorem star_landed_contact (hh : 0 < h) {i j : Fin n} {t : ℝ} {p q : Space}
     (hb : ∀ i, Supports B (x i) (b i)) (hd : normal (x i) ≠ normal (x j))
     (hp : p ∈ wall B A h (x i)) (hq : q ∈ wall B A h (x j))
-    (hj : clock j t = 1)
-    (he : starPlacement B A h x b t (some i) p = starPlacement B A h x b t (some j) q) :
+    (hj : clock (order j) t = 1)
+    (he : starPlacement B A h order x b t (some i) p = starPlacement B A h order x b t (some j) q) :
     p.2 = 0 ∧ q.2 = 0 := by
-  rw [star_wall_one j q hj] at he
-  have hz : (starPlacement B A h x b t (some i) p).2 = 0 := congrArg Prod.snd he
-  rcases (clock_range i t).2.eq_or_lt with e | e
-  · have ei := star_wall_one (B := B) (A := A) (h := h) (x := x) (b := b) i p e
+  rw [star_wall_one order j q hj] at he
+  have hz : (starPlacement B A h order x b t (some i) p).2 = 0 := congrArg Prod.snd he
+  rcases (clock_range (order i) t).2.eq_or_lt with e | e
+  · have ei := star_wall_one order (B := B) (A := A) (h := h) (x := x) (b := b) i p e
     have ef := congrArg Prod.fst (ei.symm.trans he)
     have hi' := mem_image_of_mem (nativeMap B A h (x i)) hp
     have hj' := mem_image_of_mem (nativeMap B A h (x j)) hq
@@ -170,7 +172,7 @@ theorem star_landed_contact (hh : 0 < h) {i j : Fin n} {t : ℝ} {p q : Space}
     exact ⟨native_swing_over_base hh (hb i) hp hbase,
       native_swing_over_base hh (hb j) hq (ef ▸ hbase)⟩
   · have hp' := native_swing_not_land hh e (hb i) hp hz
-    rw [star_wall_fixed hh i (hb i) hp hp' t] at he
+    rw [star_wall_fixed order hh i (hb i) hp hp' t] at he
     have hbase := (wall_base hh hp hp').1
     have ef : p.1 = nativeMap B A h (x j) q := congrArg Prod.fst he
     exact ⟨hp',native_swing_over_base hh (hb j) hq (ef ▸ hbase)⟩
@@ -179,50 +181,50 @@ theorem star_wall_contacts (hh : 0 < h) (hb : ∀ i, Supports B (x i) (b i))
     (ha : ∀ i, Supports A (x i) (a i)) (hd : Function.Injective (normal ∘ x))
     {i j : Fin n} {p q : Space} (hp : p ∈ wall B A h (x i)) (hq : q ∈ wall B A h (x j))
     {s t : ℝ} (hst : s ≤ t)
-    (he : starPlacement B A h x b t (some i) p = starPlacement B A h x b t (some j) q) :
-    starPlacement B A h x b s (some i) p = starPlacement B A h x b s (some j) q := by
+    (he : starPlacement B A h order x b t (some i) p = starPlacement B A h order x b t (some j) q) :
+    starPlacement B A h order x b s (some i) p = starPlacement B A h order x b s (some j) q := by
   by_cases eq : i = j
   · subst j
-    have hr := star_wall_rigid hh (b := b) t i hp hq
+    have hr := star_wall_rigid order hh (b := b) t i hp hq
     rw [he,sub_self,show square 0 = 0 by simp [square,FanMotion.sq]] at hr
     rw [sub_eq_zero.mp (square_zero.mp hr.symm)]
   have finish (hp' : p.2 = 0) (hq' : q.2 = 0) :
-      starPlacement B A h x b s (some i) p = starPlacement B A h x b s (some j) q := by
-    rw [star_wall_fixed hh i (hb i) hp hp' s,star_wall_fixed hh j (hb j) hq hq' s]
-    simpa only [star_wall_fixed hh i (hb i) hp hp' t,star_wall_fixed hh j (hb j) hq hq' t] using he
-  rcases (clock_range i t).1.eq_or_lt with ei | hi
-  · rcases (clock_range j t).1.eq_or_lt with ej | hj
-    · have esi := le_antisymm ((clock_monotone i hst).trans_eq ei.symm) (clock_range i s).1
-      have esj := le_antisymm ((clock_monotone j hst).trans_eq ej.symm) (clock_range j s).1
-      rw [star_wall_zero hh i (hb i) hp esi,star_wall_zero hh j (hb j) hq esj]
-      simpa only [star_wall_zero hh i (hb i) hp ei.symm,star_wall_zero hh j (hb j) hq ej.symm] using he
+      starPlacement B A h order x b s (some i) p = starPlacement B A h order x b s (some j) q := by
+    rw [star_wall_fixed order hh i (hb i) hp hp' s,star_wall_fixed order hh j (hb j) hq hq' s]
+    simpa only [star_wall_fixed order hh i (hb i) hp hp' t,star_wall_fixed order hh j (hb j) hq hq' t] using he
+  rcases (clock_range (order i) t).1.eq_or_lt with ei | hi
+  · rcases (clock_range (order j) t).1.eq_or_lt with ej | hj
+    · have esi := le_antisymm ((clock_monotone (order i) hst).trans_eq ei.symm) (clock_range (order i) s).1
+      have esj := le_antisymm ((clock_monotone (order j) hst).trans_eq ej.symm) (clock_range (order j) s).1
+      rw [star_wall_zero order hh i (hb i) hp esi,star_wall_zero order hh j (hb j) hq esj]
+      simpa only [star_wall_zero order hh i (hb i) hp ei.symm,star_wall_zero order hh j (hb j) hq ej.symm] using he
     · have he' := he
-      rw [star_wall_zero hh i (hb i) hp ei.symm] at he'
-      have hz := star_meets_original hh j (hb j) (ha j) hq hj (he' ▸ in_hull hp)
-      rw [star_wall_fixed hh j (hb j) hq hz t] at he'
+      rw [star_wall_zero order hh i (hb i) hp ei.symm] at he'
+      have hz := star_meets_original order hh j (hb j) (ha j) hq hj (he' ▸ in_hull hp)
+      rw [star_wall_fixed order hh j (hb j) hq hz t] at he'
       exact finish (he'.symm ▸ hz) hz
-  · rcases (clock_range j t).1.eq_or_lt with ej | hj
+  · rcases (clock_range (order j) t).1.eq_or_lt with ej | hj
     · have he' := he
-      rw [star_wall_zero hh j (hb j) hq ej.symm] at he'
-      have hz := star_meets_original hh i (hb i) (ha i) hp hi (he'.symm ▸ in_hull hq)
-      rw [star_wall_fixed hh i (hb i) hp hz t] at he'
+      rw [star_wall_zero order hh j (hb j) hq ej.symm] at he'
+      have hz := star_meets_original order hh i (hb i) (ha i) hp hi (he'.symm ▸ in_hull hq)
+      rw [star_wall_fixed order hh i (hb i) hp hz t] at he'
       exact finish hz (he' ▸ hz)
-    · rcases (clock_range j t).2.eq_or_lt with ej | hj'
-      · obtain ⟨hP,hQ⟩ := star_landed_contact hh hb (fun e => eq (hd e)) hp hq ej he
+    · rcases (clock_range (order j) t).2.eq_or_lt with ej | hj'
+      · obtain ⟨hP,hQ⟩ := star_landed_contact order hh hb (fun e => eq (hd e)) hp hq ej he
         exact finish hP hQ
-      · rcases (clock_range i t).2.eq_or_lt with ei | hi'
-        · obtain ⟨hQ,hP⟩ := star_landed_contact hh hb (fun e => eq (hd e.symm)) hq hp ei he.symm
+      · rcases (clock_range (order i) t).2.eq_or_lt with ei | hi'
+        · obtain ⟨hQ,hP⟩ := star_landed_contact order hh hb (fun e => eq (hd e.symm)) hq hp ei he.symm
           exact finish hP hQ
-        · exact (clock_one_at_a_time eq ⟨hi,hi'⟩ ⟨hj,hj'⟩).elim
+        · exact (clock_one_at_a_time (fun h => eq (order.injective h)) ⟨hi,hi'⟩ ⟨hj,hj'⟩).elim
 
 /-- Open the native side faces one at a time while the entire
 base stays fixed. Coincidences at a positive rotation can occur
 only in the fixed base edge of a moving face. -/
-def star_motion (hh : 0 < h) (hb : ∀ i, Supports B (x i) (b i))
+def star_motion (order : Fin n ↪ Fin m) (hh : 0 < h) (hb : ∀ i, Supports B (x i) (b i))
     (ha : ∀ i, Supports A (x i) (a i)) (hd : Function.Injective (normal ∘ x)) :
     MotionBetween (starFaces B A h x) (starAdmissible (starFaces B A h x))
       (fun _ => id) (starDevelopment B A h x) where
-  position := starPlacement B A h x b
+  position := starPlacement B A h order x b
   continuous i := by
     cases i with
     | none => exact continuous_snd.continuousOn
@@ -230,36 +232,36 @@ def star_motion (hh : 0 < h) (hb : ∀ i, Supports B (x i) (b i))
       apply Continuous.continuousOn
       have c : Continuous (nativeMap B A h (x j)) := by unfold nativeMap frame; fun_prop
       exact (swing_continuous (g := score B A (x j)) (x := x j) (b := b j) hh).comp
-        (((clock_continuous j).comp continuous_fst).prodMk (c.comp continuous_snd))
+        (((clock_continuous (order j)).comp continuous_fst).prodMk (c.comp continuous_snd))
   allowed t _ := by
     constructor
     · rintro (_ | j) p hp q hq
       · rfl
-      · exact star_wall_rigid hh t j hp hq
+      · exact star_wall_rigid order hh t j hp hq
     · intro j p hp
-      exact (star_wall_fixed hh j (hb j) hp.2 (layer_mem.mp hp.1).2 t).symm
+      exact (star_wall_fixed order hh j (hb j) hp.2 (layer_mem.mp hp.1).2 t).symm
   start i p hp := by
     cases i with
     | none => rfl
-    | some j => exact star_wall_zero hh j (hb j) hp (clock_initial j)
+    | some j => exact star_wall_zero order hh j (hb j) hp (clock_initial (order j))
   finish i p _ := by
     cases i with
     | none => rfl
-    | some j => exact star_wall_one j p (clock_final j)
+    | some j => exact star_wall_one order j p (clock_final (order j))
   contacts := by
     intro s hs t ht hst
     rintro (_ | i) (_ | j) p hp q hq he
     · exact he
-    · change p = starPlacement B A h x b t (some j) q at he
-      have h0 := star_meets_base hh j (hb j) hq (he ▸ hp)
-      change p = starPlacement B A h x b s (some j) q
-      rw [star_wall_fixed hh j (hb j) hq h0 s]
-      simpa only [star_wall_fixed hh j (hb j) hq h0 t] using he
-    · change starPlacement B A h x b t (some i) p = q at he
-      have h0 := star_meets_base hh i (hb i) hp (he.symm ▸ hq)
-      change starPlacement B A h x b s (some i) p = q
-      rw [star_wall_fixed hh i (hb i) hp h0 s]
-      simpa only [star_wall_fixed hh i (hb i) hp h0 t] using he
-    · exact star_wall_contacts hh hb ha hd hp hq hst he
+    · change p = starPlacement B A h order x b t (some j) q at he
+      have h0 := star_meets_base order hh j (hb j) hq (he ▸ hp)
+      change p = starPlacement B A h order x b s (some j) q
+      rw [star_wall_fixed order hh j (hb j) hq h0 s]
+      simpa only [star_wall_fixed order hh j (hb j) hq h0 t] using he
+    · change starPlacement B A h order x b t (some i) p = q at he
+      have h0 := star_meets_base order hh i (hb i) hp (he.symm ▸ hq)
+      change starPlacement B A h order x b s (some i) p = q
+      rw [star_wall_fixed order hh i (hb i) hp h0 s]
+      simpa only [star_wall_fixed order hh i (hb i) hp h0 t] using he
+    · exact star_wall_contacts order hh hb ha hd hp hq hst he
 
 end Prismatoid.Bloom

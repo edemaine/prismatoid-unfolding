@@ -137,11 +137,11 @@ The Lean 4 formalization in [lean/](lean/) (starting from
 edge unfolding and a continuous rigid blooming for every convex
 prismatoid, including point and segment caps. It identifies the actual
 supporting facets, builds a planar disk with only prescribed contacts,
-proves that no new contact forms during opening, and verifies one
-hinge tree for all heights. For polygonal caps it also verifies the
-caterpillar cut tree. The written paper
-proves the explicit one-hinge opening schedule, the linear-time
-rational algorithm, and the corrected height bound. See the
+proves that no new contact forms during opening, and verifies that
+the same hinges open one at a time on the same schedule at every
+height. For polygonal caps it also verifies the caterpillar cut tree.
+The paper gives the linear-time rational algorithm and proves the
+corrected height bound. See the
 [formal proof guide](lean/README.md) and the
 [Python guide](python/README.md) for replay instructions and
 the separate exact-arithmetic Python verifiers.

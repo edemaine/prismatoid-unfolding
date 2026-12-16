@@ -368,9 +368,8 @@ theorem open_lid {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
       lidSwing h g w.hingeAngle a 1 p.1 = E (w.placeMap h .lid p))
     (hStart : admissible (fun i : Subtype valid => c.source h i.val) (fun i j => R i.val j.val)
       (fun i => w.blockPlacement h E ready i.val)) :
-    ∃ m : FaceMotion (c := c) h valid R (w.blockPlacement h E ready)
-      (w.blockPlacement h E (fun i => i = .lid ∨ ready i)),
-      m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := by
+    FaceOpening (c := c) (Schedule.single .lid) h valid R (w.blockPlacement h E ready)
+      (w.blockPlacement h E (fun i => i = .lid ∨ ready i)) := by
   classical
   let still := w.blockPlacement h E ready
   have hs (i : FaceId) (p : Space) (hp : p ∈ c.source h i) :
@@ -390,7 +389,7 @@ theorem open_lid {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
         exact continuous_id.continuousOn)
     (fun _ _ _ _ => rfl) hPlane hEnd
     (admissible_congr hStart (fun i p hp => (hs i.val p hp).symm))
-  refine ⟨motion.retarget (fun i p hp => hs i.val p hp) ?_, ?_⟩
+  refine ⟨motion.retarget (fun i p hp => hs i.val p hp) ?_, ?_, ?_⟩
   · intro i p hp
     by_cases hi : i.val = .lid
     · simp only [lidPlacement,blockPlacement,hi,ite_true,true_or]
@@ -423,5 +422,14 @@ theorem open_lid {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
         simp_rw [square_sub_comm p]
         exact lidSwing_distance_monotone hh side height plane
     exact certify i.val j.val (hR _ _ hr) i.property hp hq
+
+  · intro i j hr p hp q hq
+    by_cases e : j.val = .lid
+    · exact Schedule.moving_of_eq e
+    apply Schedule.constant
+    intro s _ t _
+    change square (w.lidPlacement h g a s still i.val p - w.lidPlacement h g a s still j.val q) =
+      square (w.lidPlacement h g a t still i.val p - w.lidPlacement h g a t still j.val q)
+    simp only [lidPlacement,ite_eq_right e,ite_eq_right (w.parent_ne_top (hR _ _ hr))]
 
 end Prismatoid.Plan

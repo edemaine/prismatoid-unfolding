@@ -1,4 +1,5 @@
 import PrismatoidBloomPetalPhase
+import PrismatoidBloomSchedule
 
 /-!
 Ordering the ordinary petals. In each step the base and the remaining
@@ -116,10 +117,10 @@ abbrev FaceMotion (h : ℝ) (valid : FaceId → Prop) (R : FaceId → FaceId →
     (fun i : Subtype valid => c.source h i.val) (fun i j => R i.val j.val))
     (fun i => a i.val) (fun i => b i.val)
 
-abbrev FaceOpening (h : ℝ) (valid : FaceId → Prop) (R : FaceId → FaceId → Prop)
+abbrev FaceOpening {D : FaceId → Prop} (W : Schedule D) (h : ℝ) (valid : FaceId → Prop) (R : FaceId → FaceId → Prop)
     (a b : FaceId → Space → Space) : Prop :=
   ∃ m : FaceMotion (c := c) h valid R a b,
-    m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q))
+    m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) ∧ m.Timed R W
 
 theorem settled_base (S : Finset Point) (p : Space) : w.settled h S .base p = p := by
   classical
@@ -217,17 +218,21 @@ theorem preparing_stationary {u : Wing w} {b : Point} (hh : 0 < h) (hb : Support
 
 theorem preparing_one_fan {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     [DecidableEq (Wing w)]
-    {u : Wing w} {b : Point} (hh : 0 < h) (hb : Supports c.B x b)
+    {u : Wing w} {b : Point} (hb : Supports c.B x b)
     (S : Finset Point) (D : Finset (Wing w)) (hS : normal 0 ∉ S) (hNotDone : normal x ∉ S)
     (hNo : ∀ v ∈ D, ¬v.leads) (hD : ∀ v ∈ D, normal v.anchor = normal x)
     (hU : normal u.anchor = normal x) (hu : u ∉ D) (hnl : ¬u.leads)
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
-    (hclosed : ∀ i, valid i → IsClosed (c.source h i))
-    (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h)
-    (hReady : admissible (fun i : Subtype valid => c.source h i.val)
-      (fun i j => R i.val j.val) (fun i => w.preparing h x b S D i.val)) :
-    FaceOpening (c := c) h valid R (w.preparing h x b S D) (w.preparing h x b S (insert u D)) := by
+    : ∃ W : Schedule (u.owns), ∀ {h : ℝ}, 0 < h →
+    (∀ i, valid i → IsClosed (c.source h i)) →
+    (∀ i, valid i → c.source h i ⊆ hull c.B c.A h) →
+    admissible (fun i : Subtype valid => c.source h i.val)
+      (fun i j => R i.val j.val) (fun i => w.preparing h x b S D i.val) →
+    FaceOpening (c := c) W h valid R (w.preparing h x b S D) (w.preparing h x b S (insert u D)) := by
   classical
+  obtain ⟨W,hw⟩ := u.sweep_times
+  refine ⟨W,?_⟩
+  intro h hh hclosed hin hReady
   let old := w.preparing h x b S D
   have hInit (i : FaceId) (p : Space) : u.phasePlacement old h 0 i p = old i p := by
     by_cases hi : u.owns i
@@ -268,53 +273,87 @@ theorem preparing_one_fan {valid : FaceId → Prop} {R : FaceId → FaceId → P
     (fun i hi _ => (w.preparing_continuous hh S D (hV i hi)).continuousOn)
     (fun i hi h' p hp => w.preparing_stationary hh hb S D hS hNo hD hU hu h' (hV i hi) hp (hin i hi hp))
     hAnchor h0
-  refine ⟨m.retarget (fun i p _ => hInit i.val p) (fun i p _ => hEnd i.val p),?_⟩
+  refine ⟨m.retarget (fun i p _ => hInit i.val p) (fun i p _ => hEnd i.val p),?_,?_⟩
+  · intro i j hr p hp q hq
+    obtain ⟨_,edge⟩ := hR _ _ hr
+    exact u.phaseHinge_monotone hh hnl old hAnchor edge hp hq
   intro i j hr p hp q hq
   obtain ⟨_,edge⟩ := hR _ _ hr
-  exact u.phaseHinge_monotone hh hnl old hAnchor edge hp hq
+  exact u.sweep_control hw hh hnl old edge hp hq
 
 theorem preparing_all_fans {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
-    {b : Point} (hh : 0 < h) (hb : Supports c.B x b) (S : Finset Point) (D : Finset (Wing w))
+    {b : Point} (hb : Supports c.B x b) (S : Finset Point) (D : Finset (Wing w))
     (hS : normal 0 ∉ S) (hn : normal x ∉ S) (hNo : ∀ v ∈ D, ¬v.leads)
     (hD : ∀ v ∈ D, normal v.anchor = normal x) (hV : ∀ i, valid i → c.valid i)
-    (hR : ∀ i j, R i j → w.parent i j) (hclosed : ∀ i, valid i → IsClosed (c.source h i))
-    (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h)
-    (hReady : admissible (fun i : Subtype valid => c.source h i.val)
-      (fun i j => R i.val j.val) (fun i => w.settled h S i.val)) :
-    FaceOpening (c := c) h valid R (w.settled h S) (w.preparing h x b S D) := by
+    (hR : ∀ i j, R i j → w.parent i j)
+    : ∃ W : Schedule (fun j => ∃ u ∈ D, u.owns j), ∀ {h : ℝ}, 0 < h →
+    (∀ i, valid i → IsClosed (c.source h i)) →
+    (∀ i, valid i → c.source h i ⊆ hull c.B c.A h) →
+    admissible (fun i : Subtype valid => c.source h i.val)
+      (fun i j => R i.val j.val) (fun i => w.settled h S i.val) →
+    FaceOpening (c := c) W h valid R (w.settled h S) (w.preparing h x b S D) := by
   classical
   induction D using Finset.induction_on with
   | empty =>
+    rw [show (fun j => ∃ u ∈ (∅ : Finset (Wing w)), u.owns j) = (fun _ => False) by funext; simp]
+    refine ⟨Schedule.none,?_⟩
+    intro h hh hclosed hin hReady
     have cont (i : Subtype valid) : ContinuousOn (w.settled h S i.val) (c.source h i.val) := by
       rw [← w.preparing_empty h x b S]
       exact (w.preparing_continuous hh (b := b) (x := x) S ∅ (hV _ i.property)).continuousOn
     let m := MotionBetween.constant hReady cont
     exact ⟨m.retarget (fun _ _ _ => rfl) (fun _ _ _ => by simp [preparing]),
-      fun _ _ _ _ _ _ _ _ _ _ _ _ => le_rfl⟩
+      fun _ _ _ _ _ _ _ _ _ _ _ _ => le_rfl,
+      fun _ _ _ _ _ _ _ => Schedule.constant _ (fun _ _ _ _ => rfl)⟩
   | insert u D hu ih =>
     have hD' (v) (hv : v ∈ D) : normal v.anchor = normal x := hD v (Finset.mem_insert_of_mem hv)
     have hNo' (v) (hv : v ∈ D) : ¬v.leads := hNo v (Finset.mem_insert_of_mem hv)
-    obtain ⟨m,mono⟩ := ih hNo' hD'
-    obtain ⟨m',mono'⟩ := w.preparing_one_fan hh hb S D hS hn hNo' hD' (hD u (Finset.mem_insert_self _ _))
-      hu (hNo u (Finset.mem_insert_self _ _)) hV hR hclosed hin m.finish_admissible
-    exact ⟨_,MotionBetween.monotoneHinges_concatenate mono mono' (fun i => hclosed _ i.property)⟩
+    obtain ⟨W,prior⟩ := ih hNo' hD'
+    obtain ⟨V,next⟩ := w.preparing_one_fan hb S D hS hn hNo' hD' (hD u (Finset.mem_insert_self _ _))
+      hu (hNo u (Finset.mem_insert_self _ _)) hV hR
+    have split (j) : (∃ v ∈ insert u D, v.owns j) ↔ (∃ v ∈ D, v.owns j) ∨ u.owns j := by
+      simp only [Finset.mem_insert]; grind
+    have sep (j) : (∃ v ∈ D, v.owns j) → ¬u.owns j := by
+      rintro ⟨v,hv,own⟩ ⟨y,hy,rfl⟩
+      exact hu (((v.phase_owner_of_upper hy).mp own) ▸ hv)
+    refine ⟨W.combine V split sep,?_⟩
+    intro h hh hclosed hin hReady
+    obtain ⟨m,mono,time⟩ := prior hh hclosed hin hReady
+    obtain ⟨m',mono',time'⟩ := next hh hclosed hin m.finish_admissible
+    exact ⟨_,MotionBetween.monotoneHinges_concatenate mono mono' (fun i => hclosed _ i.property),
+      MotionBetween.timed_join time time' (fun i => hclosed _ i.property) split sep⟩
 
 theorem settling_petal {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
-    {b : Point} (hh : 0 < h) (hb : Supports c.B x b) (hx : x ∈ c.t) (S : Finset Point)
+    {b : Point} (hb : Supports c.B x b) (hx : x ∈ c.t) (S : Finset Point)
     (hS : normal 0 ∉ S) (hn : normal x ∉ S) (hN : normal x ≠ normal 0)
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
-    (hclosed : ∀ i, valid i → IsClosed (c.source h i))
-    (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h)
-    (hReady : admissible (fun i : Subtype valid => c.source h i.val)
-      (fun i j => R i.val j.val) (fun i => w.settled h S i.val)) :
-    FaceOpening (c := c) h valid R (w.settled h S) (w.settled h (insert (normal x) S)) := by
+    : ∃ W : Schedule (w.PetalMember (normal x)), ∀ {h : ℝ}, 0 < h →
+    (∀ i, valid i → IsClosed (c.source h i)) →
+    (∀ i, valid i → c.source h i ⊆ hull c.B c.A h) →
+    admissible (fun i : Subtype valid => c.source h i.val)
+      (fun i j => R i.val j.val) (fun i => w.settled h S i.val) →
+    FaceOpening (c := c) W h valid R (w.settled h S) (w.settled h (insert (normal x) S)) := by
   classical
   let D := (w.finite_anchored (normal x)).toFinset
   have hD (u : Wing w) : u ∈ D ↔ normal u.anchor = normal x :=
     (w.finite_anchored (normal x)).mem_toFinset
   have hNo (u) (hu : u ∈ D) : ¬u.leads :=
     fun e => hN (((hD u).mp hu).symm.trans (congrArg normal (u.anchor_leading e)))
-  obtain ⟨m,mono⟩ := w.preparing_all_fans hh hb S D hS hn hNo (fun u e => (hD u).mp e) hV hR hclosed hin hReady
+  obtain ⟨W,prep⟩ := w.preparing_all_fans hb S D hS hn hNo (fun u e => (hD u).mp e) hV hR
+  have split (j) : w.PetalMember (normal x) j ↔ (∃ u ∈ D, u.owns j) ∨ j = .bottom (normal x) := by
+    constructor
+    · intro hj
+      cases hj with
+      | native => exact .inr rfl
+      | wing u y hy e => exact .inl ⟨u,(hD u).mpr e,y,hy,rfl⟩
+    rintro (⟨u,hu,y,hy,rfl⟩|rfl)
+    · exact .wing u y hy ((hD u).mp hu)
+    exact .native
+  have sep (j) : (∃ u ∈ D, u.owns j) → j ≠ .bottom (normal x) := by
+    rintro ⟨u,_,y,_,rfl⟩; simp
+  refine ⟨W.combine (Schedule.single (.bottom (normal x))) split sep,?_⟩
+  intro h hh hclosed hin hReady
+  obtain ⟨m,mono,time⟩ := prep hh hclosed hin hReady
   have hInit (i : FaceId) (p : Space) (hp : p ∈ c.source h i) :
       w.placePetalPhase h x b (w.settled h S) 0 i p = w.preparing h x b S D i p := by
     by_cases hi : w.PetalMember (normal x) i
@@ -373,30 +412,70 @@ theorem settling_petal {valid : FaceId → Prop} {R : FaceId → FaceId → Prop
     obtain ⟨_,edge⟩ := hR _ _ hr
     exact w.petalPhase_distance_monotone hh hx hb (w.settled h S) edge (w.socket_not_other hN)
       (fun p _ => w.settled_base S p) hp hq
-  exact ⟨_,MotionBetween.monotoneHinges_concatenate mono mono' (fun i => hclosed _ i.property)⟩
+  have time' : m''.Timed R (Schedule.single (.bottom (normal x))) := by
+    intro i j hr p hp q hq
+    by_cases e : j.val = .bottom (normal x)
+    · exact Schedule.moving_of_eq e
+    have same : w.PetalMember (normal x) i.val ↔ w.PetalMember (normal x) j.val := by
+      obtain ⟨_,edge⟩ := hR _ _ hr
+      generalize i.val = a, j.val = d at edge e ⊢
+      cases edge with
+      | bottom =>
+        exact iff_of_false (fun h => (w.member_lateral h).1 rfl)
+          (fun h => e (congrArg FaceId.bottom (w.member_bottom_iff.mp h)))
+      | start _ _ hy => rw [w.member_upper_iff _ hy,w.member_bottom_iff]
+      | next _ _ _ hf => rw [w.member_upper_iff _ hf.prev,w.member_upper_iff _ hf.next]
+      | cap => exact iff_of_false (w.socket_not_other hN) (fun h => (w.member_lateral h).2 rfl)
+    apply Schedule.constant
+    intro s hs t ht
+    change square (w.placePetalPhase h x b (w.settled h S) s i.val p -
+      w.placePetalPhase h x b (w.settled h S) s j.val q) =
+      square (w.placePetalPhase h x b (w.settled h S) t i.val p -
+      w.placePetalPhase h x b (w.settled h S) t j.val q)
+    by_cases hi : w.PetalMember (normal x) i.val
+    · simp only [placePetalPhase,ite_eq_left hi,ite_eq_left (same.mp hi),swing_rigid hh hs,swing_rigid hh ht]
+    simp only [placePetalPhase,ite_eq_right hi,ite_eq_right (same.not.mp hi)]
+  exact ⟨_,MotionBetween.monotoneHinges_concatenate mono mono' (fun i => hclosed _ i.property),
+    MotionBetween.timed_join time time' (fun i => hclosed _ i.property) split sep⟩
 
 theorem settling_petals {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
-    (hh : 0 < h) (S : Finset Point) (hS : normal 0 ∉ S)
+    (S : Finset Point) (hS : normal 0 ∉ S)
     (hNormal : ∀ n ∈ S, ∃ x ∈ c.t, normal x = n)
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
-    (hclosed : ∀ i, valid i → IsClosed (c.source h i))
-    (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h) :
-    FaceOpening (c := c) h valid R (fun _ => id) (w.settled h S) := by
+    : ∃ W : Schedule (fun j => ∃ n ∈ S, w.PetalMember n j), ∀ {h : ℝ}, 0 < h →
+    (∀ i, valid i → IsClosed (c.source h i)) →
+    (∀ i, valid i → c.source h i ⊆ hull c.B c.A h) →
+    FaceOpening (c := c) W h valid R (fun _ => id) (w.settled h S) := by
   classical
   induction S using Finset.induction_on with
   | empty =>
+    rw [show (fun j => ∃ n ∈ (∅ : Finset Point), w.PetalMember n j) = (fun _ => False) by funext; simp]
+    refine ⟨Schedule.none,?_⟩
+    intro h hh hclosed hin
     let m : FaceMotion (c := c) h valid R (fun _ => id) (fun _ => id) :=
       MotionBetween.constant ⟨fun _ _ _ _ _ => rfl,fun _ _ _ _ _ => rfl⟩
         (fun _ => continuous_id.continuousOn)
     exact ⟨m.retarget (fun _ _ _ => rfl) (fun _ _ _ => by simp [settled]),
-      fun _ _ _ _ _ _ _ _ _ _ _ _ => le_rfl⟩
+      fun _ _ _ _ _ _ _ _ _ _ _ _ => le_rfl,
+      fun _ _ _ _ _ _ _ => Schedule.constant _ (fun _ _ _ _ => rfl)⟩
   | insert n S hn ih =>
     have hS' : normal 0 ∉ S := fun e => hS (Finset.mem_insert_of_mem e)
-    obtain ⟨m,mono⟩ := ih hS' (fun n e => hNormal n (Finset.mem_insert_of_mem e))
+    obtain ⟨W,prior⟩ := ih hS' (fun n e => hNormal n (Finset.mem_insert_of_mem e))
     obtain ⟨x,hx,rfl⟩ := hNormal n (Finset.mem_insert_self _ _)
     obtain ⟨b,hb⟩ := c.base_pt x
     have hN : normal x ≠ normal 0 := fun e => hS (e ▸ Finset.mem_insert_self _ _)
-    obtain ⟨m',mono'⟩ := w.settling_petal hh hb hx S hS' hn hN hV hR hclosed hin m.finish_admissible
-    exact ⟨_,MotionBetween.monotoneHinges_concatenate mono mono' (fun i => hclosed _ i.property)⟩
+    obtain ⟨V,next⟩ := w.settling_petal hb hx S hS' hn hN hV hR
+    have split (j) : (∃ n ∈ insert (normal x) S, w.PetalMember n j) ↔
+        (∃ n ∈ S, w.PetalMember n j) ∨ w.PetalMember (normal x) j := by
+      simp only [Finset.mem_insert]; grind
+    have sep (j) : (∃ n ∈ S, w.PetalMember n j) → ¬w.PetalMember (normal x) j := by
+      rintro ⟨n,hn',hj⟩ e
+      exact hn (w.member_unique hj e ▸ hn')
+    refine ⟨W.combine V split sep,?_⟩
+    intro h hh hclosed hin
+    obtain ⟨m,mono,time⟩ := prior hh hclosed hin
+    obtain ⟨m',mono',time'⟩ := next hh hclosed hin m.finish_admissible
+    exact ⟨_,MotionBetween.monotoneHinges_concatenate mono mono' (fun i => hclosed _ i.property),
+      MotionBetween.timed_join time time' (fun i => hclosed _ i.property) split sep⟩
 
 end Prismatoid.Plan

@@ -181,6 +181,42 @@ theorem pyramid {K T : Set Spec.Space} {s : Spec.Space}
   rw [← eB,← eA,m.hull_preimage,m.layer_preimage] at result
   rwa [ek,eb]
 
+/-- Three fixed vertices give the base of a pyramid at every nonzero height. -/
+theorem tetra_base (hb : CapSet B) (ha : CapSet A) (fb : ¬Full B) (fa : ¬Full A) :
+    ∃ T : Set Spec.Space, ∀ h : ℝ, ∀ K : Set Spec.Space, K = xyz '' hull B A h →
+      (interior K).Nonempty → ∃ z, Geometry.Layers K (Spec.stretch h '' T) {z} := by
+  obtain ⟨p,q,eb⟩ := hb.flat fb
+  obtain ⟨r,s,ea⟩ := ha.flat fa
+  let u := xyz (lift 0 p)
+  let v := xyz (lift 0 q)
+  let w := xyz (lift 1 r)
+  let z := xyz (lift 1 s)
+  let T := ({u,v,w} : Set Spec.Space)
+  have unit : xyz '' hull B A 1 = convexHull ℝ (T ∪ {z}) := by
+    rw [hull_eq hb.convex ha.convex hb.nonempty ha.nonempty,eb,ea,layer,layer,
+      (lift_aff _).segment,(lift_aff _).segment,xyz_aff.convex_hull,image_union,
+      xyz_segment,xyz_segment,← convexHull_pair,← convexHull_pair,
+      convexHull_convexHull_union_left,convexHull_convexHull_union_right]
+    change convexHull ℝ (({u,v} : Set Spec.Space) ∪ {w,z}) = _
+    congr 1
+    ext; simp [T]; tauto
+  refine ⟨convexHull ℝ T,?_⟩
+  rintro h _ rfl ins
+  have body : xyz '' hull B A h = convexHull ℝ
+      (({Spec.stretch h u,Spec.stretch h v,Spec.stretch h w} : Set Spec.Space) ∪
+        {Spec.stretch h z}) := by
+    have e : xyz '' hull B A h = Spec.stretch h '' (xyz '' hull B A 1) := by
+      rw [← stretch_hull B A h,image_image,image_image]
+      rfl
+    rw [e,unit,(scale_aff h).convex_hull,image_union]
+    simp [T]
+  have base : Spec.stretch h '' convexHull ℝ T =
+      convexHull ℝ ({Spec.stretch h u,Spec.stretch h v,Spec.stretch h w} : Set Spec.Space) := by
+    rw [(scale_aff h).convex_hull]
+    simp [T]
+  rw [base]
+  exact ⟨_,Geometry.tetra_layers ins body⟩
+
 /-- With two segments, keep the same three vertices for the triangular
 base and the same fourth vertex for the apex at every height. -/
 theorem family (hb : CapSet B) (ha : CapSet A)
@@ -202,52 +238,29 @@ theorem family (hb : CapSet B) (ha : CapSet A)
     change xyz (Bloom.flipHeight h (stretch h p)) =
       xyz (stretch h (Bloom.flipHeight 1 p))
     simp [Bloom.flipHeight,stretch,mul_sub]
-  obtain ⟨p,q,eb⟩ := hb.flat fb
-  obtain ⟨r,s,ea⟩ := ha.flat fa
-  let u := xyz (lift 0 p)
-  let v := xyz (lift 0 q)
-  let w := xyz (lift 1 r)
-  let z := xyz (lift 1 s)
-  let T := ({u,v,w} : Set Spec.Space)
-  have unit : xyz '' hull B A 1 = convexHull ℝ (T ∪ {z}) := by
-    rw [hull_eq hb.convex ha.convex hb.nonempty ha.nonempty,eb,ea,layer,layer,
-      (lift_aff _).segment,(lift_aff _).segment,xyz_aff.convex_hull,image_union,
-      xyz_segment,xyz_segment,← convexHull_pair,← convexHull_pair,
-      convexHull_convexHull_union_left,convexHull_convexHull_union_right]
-    change convexHull ℝ (({u,v} : Set Spec.Space) ∪ {w,z}) = _
-    congr 1
-    ext; simp [T]; tauto
-  refine ⟨fun X Y => X ≠ Y ∧ (X = convexHull ℝ T ∨ Y = convexHull ℝ T),fun h hh => ?_⟩
-  have body : xyz '' hull B A h = convexHull ℝ
-      (({Spec.stretch h u,Spec.stretch h v,Spec.stretch h w} : Set Spec.Space) ∪
-        {Spec.stretch h z}) := by
-    have e : xyz '' hull B A h = Spec.stretch h '' (xyz '' hull B A 1) := by
-      rw [← stretch_hull B A h,image_image,image_image]
-      rfl
-    rw [e,unit,(scale_aff h).convex_hull,image_union]
-    simp [T]
+  obtain ⟨T,hT⟩ := tetra_base hb ha fb fa
+  refine ⟨fun X Y => X ≠ Y ∧ (X = T ∨ Y = T),fun h hh => ?_⟩
   have ins := (hi h hh).image xyz
   rw [xyz.image_interior] at ins
-  have star := pyramid (Geometry.tetra_layers ins body)
-  have base : Spec.stretch h '' convexHull ℝ T =
-      convexHull ℝ ({Spec.stretch h u,Spec.stretch h v,Spec.stretch h w} : Set Spec.Space) := by
-    rw [(scale_aff h).convex_hull]
-    simp [T]
-  rw [← base] at star
+  obtain ⟨_,layers⟩ := hT h _ rfl ins
+  have star := pyramid layers
   obtain ⟨D,f,c,adj⟩ := star
   have inj : Function.Injective (Spec.stretch h⁻¹) :=
     fun x y e => xyz.symm.injective ((stretch_bijective (inv_pos.mpr hh)).1
       (congrArg xyz.symm e))
   refine ⟨D,f,c,fun i j => ?_⟩
-  have eq (S : Set Spec.Space) : Spec.stretch h⁻¹ '' S = convexHull ℝ T ↔
-      S = Spec.stretch h '' convexHull ℝ T :=
-    by rw [← image_eq_image inj (s := S) (t := Spec.stretch h '' convexHull ℝ T),cancel hh]
+  have eq (S : Set Spec.Space) : Spec.stretch h⁻¹ '' S = T ↔
+      S = Spec.stretch h '' T :=
+    by rw [← image_eq_image inj (s := S) (t := Spec.stretch h '' T),cancel hh]
   simp only [adj,ne_eq,image_eq_image inj,eq]
 
 variable {b a : Finset Spec.Plane}
 
-theorem horizontal (ht : 0 < t) (hi : (interior (Spec.prism b a t)).Nonempty) :
-    Uniform (Spec.prism b a) ∧ ∀ h : ℝ, 0 < h → (interior (Spec.prism b a h)).Nonempty := by
+theorem planar_data (hi : (interior (Spec.prism b a t)).Nonempty) :
+    ∃ B A : Set Point, CapSet B ∧ CapSet A ∧
+      xy '' B = convexHull ℝ (b : Set Spec.Plane) ∧
+      xy '' A = convexHull ℝ (a : Set Spec.Plane) ∧
+      Spec.prism b a = (fun h => xyz '' hull B A h) := by
   have flat (c : Finset Spec.Plane) (z : ℝ) :
       ¬(interior (convexHull ℝ (Spec.level z '' (c : Set Spec.Plane)))).Nonempty := by
     intro e
@@ -274,9 +287,14 @@ theorem horizontal (ht : 0 < t) (hi : (interior (Spec.prism b a t)).Nonempty) :
     rw [hull_points (nb.image xy.symm) (na.image xy.symm),xyz_aff.convex_hull,
       image_union,xyz_layer,xyz_layer]
     simp [Spec.prism,image_image]
+  refine ⟨_,_,cap b nb,cap a na,?_,?_,e⟩ <;> rw [xy_aff.convex_hull] <;> simp [image_image]
+
+theorem horizontal (ht : 0 < t) (hi : (interior (Spec.prism b a t)).Nonempty) :
+    Uniform (Spec.prism b a) ∧ ∀ h : ℝ, 0 < h → (interior (Spec.prism b a h)).Nonempty := by
+  obtain ⟨B,A,hb,ha,_,_,e⟩ := planar_data hi
   rw [e] at hi ⊢
   rw [← xyz.image_interior,image_nonempty] at hi
-  refine ⟨family (cap b nb) (cap a na) (fun _ hh => solid hi ht hh),fun h hh => ?_⟩
+  refine ⟨family hb ha (fun _ hh => solid hi ht hh),fun h hh => ?_⟩
   rw [← xyz.image_interior]
   exact (solid hi ht hh).image _
 

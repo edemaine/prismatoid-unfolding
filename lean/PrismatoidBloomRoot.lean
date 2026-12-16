@@ -126,8 +126,8 @@ theorem root_roll_into_place {valid : FaceId → Prop} {R : FaceId → FaceId �
     (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h)
     (hReady : admissible (fun i : Subtype valid => c.source h i.val)
       (fun i j => R i.val j.val) (fun i => w.preparing h 0 b (otherNormals c) D i.val)) :
-    ∃ m : FaceMotion (c := c) h valid R (w.preparing h 0 b (otherNormals c) D) (w.rootPlacement h b D),
-      m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q)) := by
+    FaceOpening (c := c) (Schedule.single (.bottom (normal 0))) h valid R
+      (w.preparing h 0 b (otherNormals c) D) (w.rootPlacement h b D) := by
   classical
   let still := w.preparing h 0 b (otherNormals c) D
   have hInit (i : FaceId) (p : Space) (hp : p ∈ c.source h i) :
@@ -213,7 +213,24 @@ theorem root_roll_into_place {valid : FaceId → Prop} {R : FaceId → FaceId �
     (fun i j hr hi hj _ _ =>
       (hi (Or.inl (w.tableReady_cross (hR i j hr) (fun e => hi (e.mpr hj))).1)).elim)
     h0
-  refine ⟨motion.retarget (fun i p hp => hInit i.val p hp) (fun i p hp => hEnd i.val p hp), ?_⟩
+  refine ⟨motion.retarget (fun i p hp => hInit i.val p hp) (fun i p hp => hEnd i.val p hp), ?_, ?_⟩
+  case refine_2 =>
+    intro i j hr p hp q hq
+    by_cases e : j.val = .bottom (normal 0)
+    · exact Schedule.moving_of_eq e
+    have same : w.tableReady i.val ↔ w.tableReady j.val :=
+      Classical.byContradiction fun ne => e (w.tableReady_cross (hR _ _ hr) ne).2
+    apply Schedule.constant
+    intro s hs t ht
+    change square (w.rootRollPlace h 0 b w.tableReady still s i.val p -
+      w.rootRollPlace h 0 b w.tableReady still s j.val q) =
+      square (w.rootRollPlace h 0 b w.tableReady still t i.val p -
+      w.rootRollPlace h 0 b w.tableReady still t j.val q)
+    by_cases hi : w.tableReady i.val
+    · simp only [rootRollPlace,ite_eq_left hi,ite_eq_left (same.mp hi)]
+      rw [swing_rigid hh (t := 1-s) ⟨sub_nonneg.mpr hs.2,by linarith [hs.1]⟩,
+        swing_rigid hh (t := 1-t) ⟨sub_nonneg.mpr ht.2,by linarith [ht.1]⟩]
+    simp only [rootRollPlace,ite_eq_right hi,ite_eq_right (same.not.mp hi)]
   intro i j hr p hp q hq
   change MonotoneOn (fun t => square (w.rootRollPlace h 0 b w.tableReady still t i.val p -
     w.rootRollPlace h 0 b w.tableReady still t j.val q)) (Icc 0 1)
@@ -263,22 +280,47 @@ theorem mem_rootWings (u : Wing w) :
 the root. The lid and the leading fan remain in their original
 relative positions throughout this prefix of the opening. -/
 theorem opening_to_root {valid : FaceId → Prop} {R : FaceId → FaceId → Prop} {b a : Point}
-    (hh : 0 < h) (hb : Supports c.B 0 b) (ha : Supports c.A 0 a)
-    (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j)
-    (hclosed : ∀ i, valid i → IsClosed (c.source h i))
-    (hin : ∀ i, valid i → c.source h i ⊆ hull c.B c.A h) :
-    FaceOpening (c := c) h valid R (fun _ => id) (w.rootPlacement h b w.rootWings) := by
+    (hb : Supports c.B 0 b) (ha : Supports c.A 0 a)
+    (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j) :
+    ∃ W : Schedule (fun j => w.rootReady w.rootWings j ∧ j ≠ .base),
+      ∀ {h : ℝ}, 0 < h → (∀ i, valid i → IsClosed (c.source h i)) →
+      (∀ i, valid i → c.source h i ⊆ hull c.B c.A h) →
+      FaceOpening (c := c) W h valid R (fun _ => id) (w.rootPlacement h b w.rootWings) := by
   classical
   have hS : normal 0 ∉ otherNormals c := fun e => (mem_otherNormals.mp e).1 rfl
-  obtain ⟨m,mono⟩ := w.settling_petals hh (otherNormals c) hS (fun _ e => (mem_otherNormals.mp e).2)
-    hV hR hclosed hin
+  obtain ⟨W,outer⟩ := w.settling_petals (otherNormals c) hS (fun _ e => (mem_otherNormals.mp e).2)
+    hV hR
   have hD (u) (hu : u ∈ w.rootWings) := (w.mem_rootWings u).mp hu
-  obtain ⟨prep,monoPrep⟩ := w.preparing_all_fans hh hb (otherNormals c) w.rootWings hS hS
-    (fun u hu => (hD u hu).2) (fun u hu => (hD u hu).1) hV hR hclosed hin m.finish_admissible
-  obtain ⟨roll,monoRoll⟩ := w.root_roll_into_place hh hb ha w.rootWings (fun u hu => (hD u hu).1) hV hR hin
-    prep.finish_admissible
+  obtain ⟨V,fans⟩ := w.preparing_all_fans hb (otherNormals c) w.rootWings hS hS
+    (fun u hu => (hD u hu).2) (fun u hu => (hD u hu).1) hV hR
+  let ready j := (∃ n ∈ otherNormals c, w.PetalMember n j) ∨ ∃ u ∈ w.rootWings, u.owns j
+  have sep (j) : (∃ n ∈ otherNormals c, w.PetalMember n j) → ¬∃ u ∈ w.rootWings, u.owns j := by
+    rintro ⟨n,hn,hj⟩ ⟨u,hu,y,hy,rfl⟩
+    exact (mem_otherNormals.mp hn).1 (((w.member_upper_iff u hy).mp hj).symm.trans (hD u hu).1)
+  have split (j) : w.rootReady w.rootWings j ∧ j ≠ .base ↔ ready j ∨ j = .bottom (normal 0) := by
+    have nonbase : ready j → j ≠ .base := by
+      rintro (⟨n,_,hj⟩|⟨u,_,y,_,rfl⟩)
+      · exact (w.member_lateral hj).1
+      simp
+    unfold rootReady tableReady
+    unfold ready at *
+    grind
+  have no (j) : ready j → j ≠ .bottom (normal 0) := by
+    rintro (⟨n,hn,hj⟩|⟨u,_,y,_,rfl⟩) e
+    · subst j
+      exact (mem_otherNormals.mp hn).1 (w.member_bottom_iff.mp hj).symm
+    cases e
+  have union (j) : ready j ↔ (∃ n ∈ otherNormals c, w.PetalMember n j) ∨
+    ∃ u ∈ w.rootWings, u.owns j := Iff.rfl
+  refine ⟨(W.combine V union sep).combine (Schedule.single _) split no,?_⟩
+  intro h hh hclosed hin
+  obtain ⟨m,mono,time⟩ := outer hh hclosed hin
+  obtain ⟨prep,monoPrep,tPrep⟩ := fans hh hclosed hin m.finish_admissible
+  obtain ⟨roll,monoRoll,tRoll⟩ := w.root_roll_into_place hh hb ha w.rootWings (fun u hu => (hD u hu).1)
+    hV hR hin prep.finish_admissible
   have closed (i : Subtype valid) : IsClosed (c.source h i.val) := hclosed _ i.property
   exact ⟨_,MotionBetween.monotoneHinges_concatenate
-    (MotionBetween.monotoneHinges_concatenate mono monoPrep closed) monoRoll closed⟩
+    (MotionBetween.monotoneHinges_concatenate mono monoPrep closed) monoRoll closed,
+    MotionBetween.timed_join (MotionBetween.timed_join time tPrep closed union sep) tRoll closed split no⟩
 
 end Prismatoid.Plan

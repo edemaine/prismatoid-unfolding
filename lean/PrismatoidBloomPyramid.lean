@@ -138,17 +138,18 @@ theorem hinge_to_base {i j : Subtype (Plan.sideLabel c)} (hr : w.sideParent i.va
 
 end NativeIndex
 
-theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a}) (hh : 0 < h)
-    (hi : (interior (hull c.B c.A h)).Nonempty) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
-    ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull c.B c.A h),
-      D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
+/-- The order of native side faces may be prescribed externally, even
+when the pyramid base changes shape with height. -/
+theorem pyramid_opening (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a}) (hh : 0 < h)
+    {n : ℕ} (order : Fin (NativeIndex.count c) ↪ Fin n) :
+    ∃ motion : LayoutOpening (c.source h) w.sideParent (w.placeMap h) (Plan.sideLabel c),
+      motion.MonotoneHinges (fun i j => w.sideParent i.val j.val) (fun p q => square (p-q)) ∧
+      ∀ i j : Subtype (Plan.sideLabel c), w.sideParent i.val j.val → ∀ k,
+        NativeIndex.label (no_upper_edges c ha) j = some k →
+        ∀ s t, clock (order k) s = clock (order k) t →
+        motion.position s i = motion.position t i ∧ motion.position s j = motion.position t j := by
   classical
   let valid := Plan.sideLabel c
-  let M : Layout (hull c.B c.A h) valid (c.source h) w.sideParent .base (w.placeMap h) := by
-    have hf : ¬Full c.A := ha ▸ apex_is_thin a
-    exact ⟨hull_compact c.base.compact (Polygon.compact _ _) h,
-      hull_convex c.base.convex (Polygon.convex _ _) h,hi,w.side_tree,
-      c.side_catalog hf hh,c.side_boundary hf hh hi,w.side_embedded hh⟩
   let he := no_upper_edges c ha
   let x := NativeIndex.atAngle c
   let index : Subtype valid → Option (Fin (NativeIndex.count c)) := NativeIndex.label he
@@ -157,7 +158,7 @@ theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a
   have hs (i : Fin (NativeIndex.count c)) : Supports c.A (x i) a := by
     rw [ha]
     exact ⟨by simp,fun _ hq => le_of_eq (congrArg _ (mem_singleton_iff.mp hq))⟩
-  let m := star_motion hh hb hs (NativeIndex.distinct c)
+  let m := star_motion order hh hb hs (NativeIndex.distinct c)
   have hv (i : Subtype valid) : starFaces c.B c.A h x (index i) = c.source h i.val :=
     NativeIndex.sources he h i
   let motion : LayoutOpening (c.source h) w.sideParent (w.placeMap h) valid := {
@@ -182,8 +183,14 @@ theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a
       intro s hs t ht hst i j p hp q hq h
       exact m.contacts s hs t ht hst (index i) (index j) p ((hv i).symm ▸ hp)
         q ((hv j).symm ▸ hq) h }
-  refine ⟨M.graphNet g,M.folds g,M.exact_contacts g,?_⟩
-  apply layout_blooms_monotonically_in M g (lift 0) (by intro p q; simp [lift,square]) motion
+  refine ⟨motion,?_,?_⟩
+  case refine_2 =>
+    intro i j hr k eq s t heq
+    have ei : index i = none := (NativeIndex.hinge_to_base he w hr).1
+    have ej : index j = some k := eq
+    change starPlacement c.B c.A h order x b s (index i) = starPlacement c.B c.A h order x b t (index i) ∧
+      starPlacement c.B c.A h order x b s (index j) = starPlacement c.B c.A h order x b t (index j)
+    simp only [ei,ej,starPlacement,heq,and_self]
   intro i j edge p hp q hq
   obtain ⟨ei,k,ej⟩ := NativeIndex.hinge_to_base he w edge
   change index i = none at ei
@@ -192,10 +199,25 @@ theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a
   have hq' : q ∈ starFaces c.B c.A h x (index j) := (hv j).symm ▸ hq
   rw [ei] at hp'
   rw [ej] at hq'
-  change MonotoneOn (fun t => square (starPlacement c.B c.A h x b t (index i) p -
-    starPlacement c.B c.A h x b t (index j) q)) _
+  change MonotoneOn (fun t => square (starPlacement c.B c.A h order x b t (index i) p -
+    starPlacement c.B c.A h order x b t (index j) q)) _
   rw [ei,ej]
-  simpa only [square_sub_comm] using star_hinge_distance_monotone hh k (hb k) hq' hp'
+  simpa only [square_sub_comm] using star_hinge_distance_monotone order hh k (hb k) hq' hp'
+
+theorem chart_pyramid_blooms (c : Chart) (w : Plan c) {a : Point} (ha : c.A = {a}) (hh : 0 < h)
+    (hi : (interior (hull c.B c.A h)).Nonempty) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
+    ∃ D : Spec.EdgeUnfolding (Layout.restore g '' hull c.B c.A h),
+      D.Folds ∧ D.NoExtraContacts ∧ D.BloomsMonotonically := by
+  classical
+  let valid := Plan.sideLabel c
+  let M : Layout (hull c.B c.A h) valid (c.source h) w.sideParent .base (w.placeMap h) := by
+    have hf : ¬Full c.A := ha ▸ apex_is_thin a
+    exact ⟨hull_compact c.base.compact (Polygon.compact _ _) h,
+      hull_convex c.base.convex (Polygon.convex _ _) h,hi,w.side_tree,
+      c.side_catalog hf hh,c.side_boundary hf hh hi,w.side_embedded hh⟩
+  obtain ⟨motion,mono,_⟩ := pyramid_opening c w ha hh (Function.Embedding.refl _)
+  exact ⟨M.graphNet g,M.folds g,M.exact_contacts g,
+    layout_blooms_monotonically_in M g (lift 0) (by intro p q; simp [lift,square]) motion mono⟩
 
 theorem chart_motion_isometry (m : Motion) :
     Isometry (xyz ∘ m.over ∘ xyz.symm) := by

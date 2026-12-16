@@ -73,12 +73,12 @@ theorem to_plane_isometry {E : Point → Space}
   rw [xyz_sub,xy_sub,xyz_sq,xy_sq]
   exact hE p q
 
-private def layoutPosition (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+def layoutPosition (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
     (position : ℝ → Subtype valid → Space → Space) :
     ℝ → Spec.Faces (Layout.restore g '' K) → Spec.Space → Spec.Space :=
   fun t i p => Layout.restore g (position t (M.index g i) ((Layout.restore g).symm p))
 
-private theorem layout_blooming_in (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+theorem layout_blooming_in (M : Layout K valid V R r F) (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
     (E : Point → Space) (hE : ∀ p q, square (E p-E q) = FanMotion.sq (p-q))
     (m : MotionBetween (fun i : Subtype valid => V i.val)
       (admissible (fun i : Subtype valid => V i.val) (fun i j : Subtype valid => R i.val j.val))
@@ -118,15 +118,15 @@ private theorem layout_blooming_in (M : Layout K valid V R r F) (g : Spec.Space 
     apply congrArg S
     exact m.contacts s hs t ht hst _ _ _ (M.present g hp) _ (M.present g hq) (S.injective he)
 
-theorem layout_blooms_monotonically_in (M : Layout K valid V R r F)
+theorem layout_monotone (M : Layout K valid V R r F)
     (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) (E : Point → Space)
-    (hE : ∀ p q, square (E p-E q) = FanMotion.sq (p-q))
     (m : MotionBetween (fun i : Subtype valid => V i.val)
       (admissible (fun i : Subtype valid => V i.val) (fun i j => R i.val j.val))
       (fun _ => id) (fun i p => E (F i.val p)))
     (monotone : m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q))) :
-    (M.graphNet g).BloomsMonotonically := by
-  refine ⟨_,_,layout_blooming_in M g E hE m,?_⟩
+    ∀ i j, (M.graphNet g).hinges.Adj i j → ∀ p ∈ i.val, ∀ q ∈ j.val,
+      MonotoneOn (fun t => dist (layoutPosition M g m.position t i p)
+        (layoutPosition M g m.position t j q)) (Icc (0 : ℝ) 1) := by
   intro i j edge p hp q hq
   let S := Layout.restore g
   let J := M.index g
@@ -143,5 +143,15 @@ theorem layout_blooms_monotonically_in (M : Layout K valid V R r F)
   rcases (M.hinge_iff g).mp edge with edge | edge
   · exact forward edge hp hq
   · simpa only [dist_comm] using forward edge hq hp
+
+theorem layout_blooms_monotonically_in (M : Layout K valid V R r F)
+    (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) (E : Point → Space)
+    (hE : ∀ p q, square (E p-E q) = FanMotion.sq (p-q))
+    (m : MotionBetween (fun i : Subtype valid => V i.val)
+      (admissible (fun i : Subtype valid => V i.val) (fun i j => R i.val j.val))
+      (fun _ => id) (fun i p => E (F i.val p)))
+    (monotone : m.MonotoneHinges (fun i j => R i.val j.val) (fun p q => square (p-q))) :
+    (M.graphNet g).BloomsMonotonically :=
+  ⟨_,_,layout_blooming_in M g E hE m,layout_monotone M g E m monotone⟩
 
 end Prismatoid.Bloom

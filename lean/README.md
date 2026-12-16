@@ -18,14 +18,19 @@ definitions.
   solid to the planar net with nondecreasing hinge angles.
 * `prismatoids_petal_bloom` keeps every base edge and
   exactly one lid edge intact when both polygons have positive area.
-* `prismatoids_same_hinges_at_all_heights` gives an unfolding whose hinges
-  are preserved under vertical stretching to every nonzero height.
+* `prismatoids_same_hinges_at_all_heights` gives one choice of hinges and
+  one schedule for opening them one at a time at every nonzero height.
 * `prismatoids_same_caterpillar_cuts_at_all_heights` gives a petal unfolding
   with the prescribed base when both polygons have positive area. Its cuts
-  form a spanning caterpillar, and its hinges work at every nonzero height.
+  form a spanning caterpillar, with the same schedule at every nonzero height.
 
 Both all-height theorems use `WorksAtAllHeights`. At height `h`, scaling
 vertical coordinates by `h / 𝓟.h` gives an isomorphism of hinge graphs.
+Before we choose `h`, the schedule assigns each hinge a nonempty open
+interval in [0, 1]. These intervals are pairwise disjoint. A hinge can
+be partway open only during its interval. Its motion within that interval
+may depend on height.
+
 Solidity rules out zero height. For negative heights the
 bridge reflects the positive-height construction across the base plane.
 [PrismatoidHeight.lean](PrismatoidHeight.lean) handles
@@ -161,8 +166,14 @@ Contacts between closed face copies can only disappear during the motion.
 [PrismatoidBloomAbstract.lean](PrismatoidBloomAbstract.lean) contains the
 spatial statements. `two_planes_bloom` covers every prismatoid, including
 point and segment caps. `parallel_planes_bloom` prescribes either polygonal
-cap as the base. The hinge schedule and the replacement height bound
-are given in the written proof.
+cap as the base.
+
+[PrismatoidBloomSchedule.lean](PrismatoidBloomSchedule.lean) tracks the
+time intervals as successive motions are combined.
+[PrismatoidBloomUniform.lean](PrismatoidBloomUniform.lean) assigns these
+intervals to the physical hinges. For a tetrahedron, a fixed ordering of
+the side facets determines the schedule. The bridge transfers the timing
+to the point trajectories in the formal abstract.
 
 [PrismatoidBloomOuter.lean](PrismatoidBloomOuter.lean) assembles the inward
 fan motions and swings of the outer petals.
@@ -224,7 +235,7 @@ with `Prismatoid` and end with the names in the table.
 The edge unfolding, blooming and all-height results cover every solid
 prismatoid. The prescribed-base and caterpillar conclusions assume two
 polygonal caps of positive area. The [paper](../edge-unfolding.tex)
-gives the linear-time bound and the explicit opening schedule.
+gives the linear-time bound and the corrected height bound.
 The [Python tools](../python/) implement the selector and check examples.
 The modules Partition, Stopping and Strip support alternative arguments
 and are outside the main proof.

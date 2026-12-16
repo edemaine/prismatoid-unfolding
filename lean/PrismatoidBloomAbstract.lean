@@ -36,7 +36,8 @@ theorem graph_blooms {c : Chart} (w : Plan c) {h : ℝ} {valid : FaceId → Prop
     (M : Layout (hull c.B c.A h) valid (c.source h) R .base (w.placeMap h))
     (hV : ∀ i, valid i → c.valid i) (hR : ∀ i j, R i j → w.parent i j) :
     (M.graphNet g).BloomsMonotonically := by
-  obtain ⟨E,hE,m,mono⟩ := w.chart_opening hh hV hR
+  obtain ⟨_,_,_,run⟩ := w.chart_opening hV hR
+  obtain ⟨E,hE,m,mono,_⟩ := run hh
     (fun _ hi => ((M.faces.facets hi).compact M.compact).isClosed) (fun _ hi => M.subset hi)
   exact layout_blooms_monotonically_in M g E hE m mono
 

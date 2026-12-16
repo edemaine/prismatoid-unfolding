@@ -1791,14 +1791,15 @@ once for the entire family.
 The Lean statements in \texttt{Abstract.lean} certify edge unfoldings
 and monotone continuous bloomings for all prismatoids, including point and
 segment caps, and with either cap prescribed as the base when both are
-polygons. They certify a single choice of cuts at all positive heights,
-with caterpillar cuts in the polygonal case. The blooming certificates
+polygons. They certify a single choice of cuts and a single opening schedule
+for all positive heights, with caterpillar cuts in the polygonal case.
+Each hinge opens within its assigned time interval, and distinct hinges'
+intervals have disjoint interiors. The blooming certificates
 check hinge agreement throughout, the exact planar endpoint, and that
 contacts between closed facet copies only disappear. Nondecreasing
 distances between points on opposite sides of each retained hinge
 certify that its interior dihedral angle is nondecreasing. The paper
-proves the height-independent schedule in Section~\ref{sec:bloom}, as
-well as the linear-time algorithm and corrected height bound.
+also proves the linear-time bound and the corrected height bound.
 
 \section{Continuous blooming}\label{sec:bloom}
 An edge unfolding \emph{blooms continuously} if the cut polyhedron can
