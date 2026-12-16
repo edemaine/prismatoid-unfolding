@@ -1,5 +1,6 @@
 import PrismatoidHeight
 import Mathlib.Analysis.Convex.KreinMilman
+import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -507,16 +508,13 @@ private theorem Net.hinges_adj {K : Set Spec.Space} (N : Net K) (F G : Faces K) 
   rw [Net.hinges,SimpleGraph.fromRel_adj,
     Set.inter_comm (Set.range (N.facetPlacement G)) (Set.range (N.facetPlacement F)),or_self]
 
-def motion {K : Set Spec.Space} (H : SimpleGraph (Faces K)) (p : Faces K → Spec.Space → Plane) : Prop :=
-  ∃ f : ℝ → Faces K → Spec.Space → Spec.Space, ∃ e : Plane →ᵃⁱ[ℝ] Spec.Space,
-    (∀ i, ContinuousOn (fun z : ℝ × Spec.Space => f z.1 i z.2) (Icc 0 1 ×ˢ i.val)) ∧
-    (∀ t ∈ Icc 0 1,
-      (∀ i, Isometry (fun x : i.val => f t i x)) ∧
-      (∀ i j, H.Adj i j → ∀ x ∈ i.val ∩ j.val, f t i x = f t j x)) ∧
-    (∀ i, ∀ x : i.val, f 0 i x = x.val ∧ f 1 i x = e (p i x.val)) ∧
-    (∀ i j, H.Adj i j → ∀ (x : i.val) (y : j.val),
-      MonotoneOn (fun t => dist (f t i x) (f t j y)) (Icc 0 1)) ∧
-    ContactsDecrease (P := fun i => i.val) f
+def Net.motion {K : Set Spec.Space} (N : Net K) : Prop :=
+  let R := ⋃ F, Set.range (N.facetPlacement F)
+  ∃ e : Plane →ᵃⁱ[ℝ] Spec.Space, ∃ f : Path N.fold e,
+    (∀ t F, Isometry (f t ∘ N.facetPlacement F)) ∧
+    (∀ F G, N.hinges.Adj F G → ∀ (x : F.val) (y : G.val),
+      Monotone (fun t => dist (f t (N.facetPlacement F x)) (f t (N.facetPlacement G y)))) ∧
+    ∀ x ∈ R, ∀ y ∈ R, Antitone (fun t => f t x = f t y)
 
 theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfolding K)
     (h : D.Folds) (c : D.NoExtraContacts) :
@@ -588,13 +586,46 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
     · exact (noHinge edge.1.symm).elim
     · rfl
 
-theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.BloomsMonotonically) :
-    motion D.hinges D.place := by
-  obtain ⟨f,e,⟨cont,rigid,joined,ends,contacts⟩,mono⟩ := h
-  exact ⟨f,e,cont,fun t ht => ⟨fun i => Isometry.of_dist_eq
-    (fun x y => rigid t ht i x x.property y y.property),joined t ht⟩,
-    fun i x => ends i x.val x.property,
-    fun i j edge x y => mono i j edge x x.property y y.property,contacts⟩
+/-- Facet points that coincide in the final net coincided at all earlier
+times. Thus any facet containing a net point gives the same path for it. -/
+theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.BloomsMonotonically)
+    (N : Net K) (place : N.place = D.place) (hinges : N.hinges = D.hinges) : N.motion := by
+  obtain ⟨f,e,⟨cont,rigid,_,ends,contacts⟩,mono⟩ := h
+  rw [← place] at ends
+  have trajectory (z : Plane) : ∃ p : Path (N.fold z) (e z),
+      ∀ F, ∀ x ∈ F.val, N.place F x = z → ∀ t : unitInterval, p t = f t F x := by
+    by_cases hz : z ∈ N.U
+    · obtain ⟨F,hF⟩ := mem_iUnion.mp hz
+      obtain ⟨x,hx,rfl⟩ := hF
+      refine ⟨{ toFun := fun t => f t F x
+                continuous_toFun := (cont F).comp_continuous
+                  (continuous_subtype_val.prodMk (continuous_const (y := x)))
+                  (fun t => ⟨t.property,hx⟩)
+                source' := (ends F x hx).1.trans ((N.rigid F).1 x hx).symm
+                target' := (ends F x hx).2 }, ?_⟩
+      intro G y hy eq t
+      apply contacts t t.property 1 (right_mem_Icc.mpr zero_le_one) t.property.2 F G x hx y hy
+      rw [(ends F x hx).2,(ends G y hy).2,eq]
+    · -- Outside the net only the endpoints matter.
+      refine ⟨Path.segment _ _,fun F x hx eq => ?_⟩
+      exact (hz (mem_iUnion.mpr ⟨F,x,hx,eq⟩)).elim
+  choose p hp using trajectory
+  have onFacet (F : Faces K) (x : F.val) (t : unitInterval) :
+      p (N.facetPlacement F x) t = f t F x := hp _ F x x.property rfl t
+  refine ⟨e,Path.pi p,?_,?_,?_⟩
+  · intro t F
+    refine Isometry.of_dist_eq fun x y => ?_
+    simp only [Function.comp_apply,Path.pi_coe,onFacet]
+    exact rigid t t.property F x x.property y y.property
+  · intro F G edge x y s t hst
+    rw [hinges] at edge
+    simp only [Path.pi_coe,onFacet]
+    exact mono F G edge x x.property y y.property s.property t.property hst
+  · intro z hz w hw s t hst
+    obtain ⟨F,x,rfl⟩ := mem_iUnion.mp hz
+    obtain ⟨G,y,rfl⟩ := mem_iUnion.mp hw
+    simp only [Path.pi_coe,onFacet]
+    exact contacts s s.property t t.property hst F G x x.property y y.property
 
 /-- A rigid image of horizontal levels has a common unit normal. -/
 theorem normal (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) :
@@ -681,7 +712,7 @@ theorem edge_unfold_witness {b a : Finset Plane} {h : ℝ}
   exact ⟨N⟩
 
 abbrev bloom_result (b a : Finset Plane) (h : ℝ) : Prop :=
-    ∃ N : Net (convexHull ℝ (cap b 0 ∪ cap a h)), motion N.hinges N.place
+    ∃ N : Net (convexHull ℝ (cap b 0 ∪ cap a h)), N.motion
 
 theorem bloom_witness {b a : Finset Plane} {h : ℝ}
     (hh : 0 < h := by assumption)
@@ -691,7 +722,7 @@ theorem bloom_witness {b a : Finset Plane} {h : ℝ}
   have hp := on_two_planes hh hi
   obtain ⟨D,f,c,m⟩ := two_planes_bloom hp
   obtain ⟨N,place,hinges⟩ := edge_net ⟨hp.1,hp.2.1⟩ D f c
-  exact ⟨N,by rw [hinges,place]; exact bloom D m⟩
+  exact ⟨N,bloom D m N place hinges⟩
 
 /-- The two specified polygonal caps lie in the horizontal planes at 0 and h. -/
 theorem positioned {b a : Finset Plane} {h : ℝ}
@@ -735,7 +766,7 @@ abbrev bloom_with_prescribed_base_result (b a : Finset Plane) (h : ℝ) : Prop :
     let K := convexHull ℝ (B ∪ A)
     ∃ N : Net K,
       let H := N.hinges
-      motion H N.place ∧
+      N.motion ∧
       ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
         (∀ i, H.Adj b i ↔ (affineSpan ℝ (B ∩ i.val)).finDim = 1) ∧
         (∃! i, H.Adj i a) ∧
@@ -751,11 +782,9 @@ theorem bloom_with_prescribed_base_witness
   rw [hull_caps]
   obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned hb ha hh)
   obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h (inside hb ha hh)) D f c
-  refine ⟨N,?_,?_⟩
-  · rw [hinges,place]
-    exact bloom D m
-  · rw [hinges]
-    exact t
+  refine ⟨N,bloom D m N place hinges,?_⟩
+  rw [hinges]
+  exact t
 
 abbrev admit_same_cutting_at_all_heights_result (b a : Finset Plane) (t : ℝ) : Prop :=
     let K := fun h => convexHull ℝ (cap b 0 ∪ cap a h)

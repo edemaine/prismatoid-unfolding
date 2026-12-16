@@ -5,6 +5,7 @@ import Mathlib.Basic.SetLike.Basic
 import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Topology.Connected.PathConnected
+import Mathlib.Topology.Path
 
 -- Only the proofs below depend on this project import.
 import AbstractBridge
@@ -158,28 +159,26 @@ def EdgeUnfolding.hinges (U : EdgeUnfolding P) : SimpleGraph (Facet P) :=
   SimpleGraph.fromRel fun F G =>
     (Set.range (U.place F) ∩ Set.range (U.place G)).Nontrivial
 
-/-- A monotone blooming moves the closed facets continuously and rigidly
-from the solid to the planar placement, preserving hinges. Distances
-between points on opposite sides of a hinge never decrease, so its
-interior dihedral angle never decreases. Contacts only disappear.
-Any two points touching at time t already touched at every earlier time s.
-`f t F x` is the position at time t of point x on facet F. The isometry e
-embeds the final planar net in space. `→ᵃⁱ[ℝ]` denotes an affine isometry.
-`Set.Icc 0 1 ×ˢ (F : Set Space)` is the Cartesian product of the closed
-time interval [0, 1] and facet F. In `ContinuousOn`, `z.1` is time and
-`z.2` is the material point, so continuity is joint in both.
-`MonotoneOn` means nondecreasing on the given time interval. -/
+/-- A blooming moves each closed facet continuously and rigidly from the
+solid to the flat net. Hinges stay joined because each point of the net
+follows a single trajectory. In a *monotone* blooming, distances across
+each hinge never decrease, so neither does its interior dihedral angle.
+`f : Path a b` gives a continuous map on [0, 1] together with proofs
+that `f 0 = a` and `f 1 = b`. In `Path U.fold e`, the endpoints are
+themselves maps from the plane to space. The affine isometry
+`e : Plane →ᵃⁱ[ℝ] Space` embeds the final planar net in space.
+For a point x of facet F, let `z = U.place F x` be its position in the net.
+Then `f t z` moves continuously from `f 0 z = U.fold z = x` to `f 1 z = e z`.
+`Isometry (f t ∘ U.place F)` requires all distances within F to stay
+constant throughout the motion.
+`Monotone` means nondecreasing. `Antitone` on the contact condition
+means that points touching at time t already touched at every earlier time. -/
 def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
-  ∃ f : ℝ → Facet P → Space → Space, ∃ e : Plane →ᵃⁱ[ℝ] Space,
-    (∀ F, ContinuousOn (fun z : ℝ × Space => f z.1 F z.2) (Set.Icc 0 1 ×ˢ (F : Set Space))) ∧
-    (∀ t ∈ Set.Icc 0 1,
-      (∀ F : Facet P, Isometry (fun x : F => f t F x)) ∧
-      (∀ F F', U.hinges.Adj F F' → ∀ x ∈ (F : Set Space) ∩ F', f t F x = f t F' x)) ∧
-    (∀ (F : Facet P), ∀ x : F, f 0 F x = x ∧ f 1 F x = e (U.place F x)) ∧
-    (∀ (F G : Facet P), U.hinges.Adj F G → ∀ (x : F) (y : G),
-      MonotoneOn (fun t => dist (f t F x) (f t G y)) (Set.Icc 0 1)) ∧
-    ∀ s ∈ Set.Icc 0 1, ∀ t ∈ Set.Icc 0 1, s ≤ t →
-      ∀ F F' : Facet P, ∀ x ∈ F, ∀ y ∈ F', f t F x = f t F' y → f s F x = f s F' y
+  ∃ e : Plane →ᵃⁱ[ℝ] Space, ∃ f : Path U.fold e,
+    (∀ t F, Isometry (f t ∘ U.place F)) ∧
+    (∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
+      Monotone (fun t => dist (f t (U.place F x)) (f t (U.place G y)))) ∧
+    ∀ x ∈ U.net, ∀ y ∈ U.net, Antitone (fun t => f t x = f t y)
 
 /-- Theorem. Every solid prismatoid admits an edge unfolding that blooms
 monotonically. -/
