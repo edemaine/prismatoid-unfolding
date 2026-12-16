@@ -112,8 +112,8 @@ structure EdgeUnfolding (P : Set Space) where
   polytope : IsSolidPolytope P
   /-- The planar placement of each facet F. -/
   place : (F : Facet P) → F → Plane
-  /-- A homeomorphism from the planar region `net place` formed by the
-  placed facets to the closed unit disk. -/
+  /-- The planar region `net place` formed by the placed facets must be
+  homeomorphic to the closed unit disk. -/
   disk : net place ≃ₜ Metric.closedBall (0 : Plane) 1
   /-- The fold map from the planar region onto the surface of P.
   Only its values on the planar region matter. -/
@@ -122,20 +122,20 @@ structure EdgeUnfolding (P : Set Space) where
   each placed point back to its original spatial position. -/
   rigid : ∀ F : Facet P,
     Isometry (place F) ∧ ∀ x : F, fold (place F x) = x
-  /-- The fold is injective on the interior of the planar region. Distinct
-  boundary points can fold to the same spatial point along a cut. -/
+  /-- The fold is injective on the interior of the planar region.
+  (Distinct boundary points can fold to the same spatial point along a cut.) -/
   injective : Set.InjOn fold (interior (net place))
 
 /-- The planar net of the edge unfolding N.
-We qualify `Abstract.net` because an unqualified `net` would refer to
+We qualify `Prismatoid.Abstract.net` because an unqualified `net` would refer to
 the method being defined. -/
 def EdgeUnfolding.net {P : Set Space} (N : EdgeUnfolding P) : Set Plane :=
-  Abstract.net N.place
+  Prismatoid.Abstract.net N.place
 
-/-- Theorem. Every solid prismatoid has an edge net, even when either
+/-- Theorem. Every solid prismatoid has an edge unfolding, even when either
 or both caps are points or segments. -/
 theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hi : 𝓟.IsSolid) :
+    (hs : 𝓟.IsSolid) :
     ∃ _ : EdgeUnfolding 𝓟.body, True :=
   AbstractBridge.prismatoids_edge_unfold
 
@@ -149,7 +149,7 @@ def IsPlacement {X : Type} [MetricSpace X] (T : SimpleGraph (Facet P))
   (∀ F, ∀ x ∈ F, ∀ y ∈ F, dist (p F x) (p F y) = dist x y) ∧
   (∀ F F', T.Adj F F' → ∀ x ∈ (F : Set Space) ∩ F', p F x = p F' x)
 
-/-- The tree T gives the hinges of an edge net N. Adjacent facets share
+/-- The tree T gives the hinges of an edge unfolding N. Adjacent facets share
 a whole edge. Two placed facet points coincide exactly when they represent
 the same spatial point and their facets are connected by retained hinges
 that all contain that point.
@@ -184,7 +184,7 @@ The rigid motion g places the solid in arbitrary spatial coordinates.
 `Space ≃ᵃⁱ[ℝ] Space` denotes a bijective affine isometry, and `g '' S`
 means `S.image g`. -/
 theorem prismatoids_bloom (𝓟 : Prismatoid) (hh : 0 < 𝓟.h)
-    (hi : 𝓟.IsSolid) (g : Space ≃ᵃⁱ[ℝ] Space) :
+    (hs : 𝓟.IsSolid) (g : Space ≃ᵃⁱ[ℝ] Space) :
     ∃ N : EdgeUnfolding (g '' 𝓟.body), ∃ T, N.HasHinges T ∧ N.Blooms T :=
   AbstractBridge.prismatoids_bloom
 
@@ -223,7 +223,7 @@ Here e sends each facet to its vertical stretch. In `T.comap e.symm`, two
 new facets are adjacent exactly when their preimages are adjacent in T. -/
 theorem prismatoids_admit_same_cutting_at_all_heights
     (𝓟 : Prismatoid) (hp : 0 < 𝓟.h)
-    (hi : 𝓟.IsSolid) :
+    (hs : 𝓟.IsSolid) :
     ∃ T : SimpleGraph (Facet 𝓟.body), T.IsTree ∧ ∀ h : ℝ, 0 < h →
       let 𝓟' := { 𝓟 with h := h }
       ∃ e : Facet 𝓟.body ≃ Facet 𝓟'.body,

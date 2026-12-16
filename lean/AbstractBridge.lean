@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 /-!
 # Transfer to the formal abstract
 
-Assemble the edge nets and translate the hinge, blooming, and cut
+Assemble edge unfoldings and translate the hinge, blooming, and cut
 claims to the statements in the formal abstract.
 -/
 
