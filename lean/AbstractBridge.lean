@@ -1,12 +1,16 @@
 import PrismatoidBloomUniform
+import Mathlib.Analysis.Convex.GaugeRescale
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.Convex
+import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Geometry.Euclidean.Projection
+import Mathlib.Geometry.Manifold.Instances.Sphere
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -226,7 +230,6 @@ structure Net (P : Set Spec.Space) where
   place : Faces P → Spec.Space → Plane
   fold : Plane → Spec.Space
   connected : IsPathConnected (interior (netRegion place))
-  injective : Set.InjOn fold (interior (netRegion place))
   rigid : ∀ F, let Q := place F '' F.val
     (∀ x ∈ F.val, fold (place F x) = x) ∧
       ∃ g : Plane →ᵃⁱ[ℝ] Spec.Space, Set.EqOn fold g Q
@@ -318,51 +321,6 @@ theorem Net.polygon {K : Set Spec.Space} (N : Net K) (F : Faces K) :
   exact ⟨Geometry.rank_plane convex rank.symm,
     hq.toFinset,by rw [hq.coe_toFinset]; exact hull⟩
 
-/-- If interiors overlap, a supporting functional for either facet is
-constant on an open patch of the other copy, hence on the entire copy. -/
-theorem Net.disjoint {P : Set Spec.Space} (N : Net P) :
-    Pairwise (fun F G =>
-      Disjoint (interior (N.place F '' F.val)) (interior (N.place G '' G.val))) := by
-  intro F G hne
-  by_contra hd
-  have overlap : (interior (N.place F '' F.val) ∩ interior (N.place G '' G.val)).Nonempty :=
-    Set.not_disjoint_iff_nonempty_inter.mp hd
-  have subset (i j : Faces P)
-      (h : (interior (N.place i '' i.val) ∩ interior (N.place j '' j.val)).Nonempty) :
-      j.val ⊆ i.val := by
-    let Qi := N.place i '' i.val
-    let Qj := N.place j '' j.val
-    let R := interior Qi ∩ interior Qj
-    have openR : IsOpen R := isOpen_interior.inter isOpen_interior
-    obtain ⟨a,ha⟩ := (N.rigid i).2
-    obtain ⟨b,hb⟩ := (N.rigid j).2
-    have ai : a '' Qi = i.val :=
-      (image_congr ha.symm).trans (LeftInvOn.image_image (N.rigid i).1)
-    have bj : b '' Qj = j.val :=
-      (image_congr hb.symm).trans (LeftInvOn.image_image (N.rigid j).1)
-    obtain ⟨x,hx⟩ := h
-    have xi : a x ∈ i.val := ai ▸ mem_image_of_mem a (interior_subset hx.1)
-    obtain ⟨l,he⟩ := i.property.1 ⟨a x,xi⟩
-    have max (y : Spec.Space) (hy : y ∈ i.val) : ∀ z ∈ P, l z ≤ l y :=
-      ((Set.ext_iff.mp he y).mp hy).2
-    have constOn :
-        EqOn (l.toLinearMap.toAffineMap.comp b.toAffineMap)
-          (AffineMap.const ℝ Plane (l (a x))) R := by
-      intro y hy
-      have yi : a y ∈ i.val := ai ▸ mem_image_of_mem a (interior_subset hy.1)
-      have e := (hb (interior_subset hy.2)).symm.trans (ha (interior_subset hy.1))
-      change l (b y) = l (a x)
-      rw [e]
-      exact le_antisymm (max _ xi _ (i.property.1.subset yi))
-        (max _ yi _ (i.property.1.subset xi))
-    have equal := AffineMap.ext_on (openR.affineSpan_eq_top ⟨x,hx⟩) constOn
-    intro y hy
-    obtain ⟨q,hq,rfl⟩ := bj.symm ▸ hy
-    have eql : l (b q) = l (a x) := DFunLike.congr_fun equal q
-    rw [he]
-    exact ⟨j.property.1.subset (bj ▸ mem_image_of_mem b hq), fun z hz => eql ▸ max _ xi z hz⟩
-  exact hne (Subtype.ext ((subset G F (inter_comm _ _ ▸ overlap)).antisymm (subset F G overlap)))
-
 /-- The fold is continuous because it is rigid on each of finitely many
 closed polygons. -/
 theorem Net.continuous {K : Set Spec.Space} (N : Net K) : ContinuousOn N.fold N.U := by
@@ -379,14 +337,13 @@ theorem Net.continuous {K : Set Spec.Space} (N : Net K) : ContinuousOn N.fold N.
 
 /-- Build the net from the fold and the polygons indexed by facet. -/
 theorem net_of_placements {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
-    (p : Faces K → Spec.Space → Plane) (net : IsNetOf (frontier K) U f)
+    (p : Faces K → Spec.Space → Plane)
     (connected : IsPathConnected (interior U))
     (solid : solidPolytope K) (cover : U = netRegion p)
     (inverse : ∀ i, ∀ x ∈ i.val, ∃ hx : p i x ∈ U, f ⟨p i x,hx⟩ = x)
     (pieces : ∀ i, ∃ g : Plane →ᵃⁱ[ℝ] Spec.Space, ∀ x : ↥(p i '' i.val),
         ∃ hx : x.val ∈ U, f ⟨x.val,hx⟩ = g x.val) :
     ∃ N : Net K, N.U = U ∧ N.place = p ∧ ∀ x : U, N.fold x = f x := by
-  obtain ⟨_,_,_,inj,_,_⟩ := net
   let g := Function.extend (Subtype.val : U → Plane) f (fun _ => 0)
   have eq (x : U) : g x = f x := Subtype.val_injective.extend_apply f _ x
   refine ⟨{
@@ -394,28 +351,21 @@ theorem net_of_placements {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.S
     fold := g
     place := p
     connected := cover ▸ connected
-    injective := ?_
     rigid := ?_
   },cover.symm,rfl,eq⟩
-  · rw [← cover]
-    intro x hx y hy e
-    let u : U := ⟨x,interior_subset hx⟩
-    let v : U := ⟨y,interior_subset hy⟩
-    exact congrArg Subtype.val (inj (show u.val ∈ interior U from hx)
-      (show v.val ∈ interior U from hy) ((eq u).symm.trans (e.trans (eq v))))
-  · intro i
-    constructor
-    · intro x hx
-      obtain ⟨hu,hf⟩ := inverse i x hx
-      exact (eq ⟨p i x,hu⟩).trans hf
-    · obtain ⟨a,ha⟩ := pieces i
-      refine ⟨a,fun x hx => ?_⟩
-      obtain ⟨hu,hf⟩ := ha ⟨x,hx⟩
-      exact (eq ⟨x,hu⟩).trans hf
+  intro i
+  constructor
+  · intro x hx
+    obtain ⟨hu,hf⟩ := inverse i x hx
+    exact (eq ⟨p i x,hu⟩).trans hf
+  · obtain ⟨a,ha⟩ := pieces i
+    refine ⟨a,fun x hx => ?_⟩
+    obtain ⟨hu,hf⟩ := ha ⟨x,hx⟩
+    exact (eq ⟨x,hu⟩).trans hf
 
 /-- Index the polygons of a cut net by their spatial facets. -/
 theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
-    (solid : solidPolytope K) (net : IsNetOf (frontier K) U f)
+    (solid : solidPolytope K)
     (connected : IsPathConnected (interior U))
     (whole : WholeFacets K U f) :
     ∃ N : Net K, N.U = U ∧ ∀ x : U, N.fold x = f x := by
@@ -447,7 +397,7 @@ theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
         ∃ hu : x.val ∈ U, f ⟨x.val,hu⟩ = g x.val := by
     rw [piece]
     exact ⟨emb _,iso _⟩
-  obtain ⟨N,hu,_,hf⟩ := net_of_placements p net connected solid
+  obtain ⟨N,hu,_,hf⟩ := net_of_placements (f := f) p connected solid
     union_eq inverse rigid
   exact ⟨N,hu,hf⟩
 
@@ -455,14 +405,16 @@ theorem net_of_whole {K : Set Spec.Space} {U : Set Plane} {f : U → Spec.Space}
 private theorem Net.panels {K : Set Spec.Space} (N : Net K) :
     IsCompact (Euclid.xyz ⁻¹' K) ∧ Convex ℝ (Euclid.xyz ⁻¹' K) ∧
     ∀ i : Faces K, ∃ f : Space → Point,
-      Nonempty (Solid.Panel (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) f) := by
+      Nonempty (Solid.Panel (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) f) ∧
+      ∀ x ∈ i.val, f (Euclid.xyz.symm x) = Euclid.xy.symm (N.place i x) := by
   obtain ⟨hi,v,hK⟩ := N.polytope
   have compact : IsCompact (Euclid.xyz ⁻¹' K) :=
     Euclid.xyz.isCompact_preimage.mpr (hK ▸ v.finite_toSet.isCompact_convexHull ℝ)
   have convex : Convex ℝ (Euclid.xyz ⁻¹' K) :=
     Euclid.xyz_aff.convex_preimage (hK ▸ convex_convexHull ℝ (v : Set Spec.Space))
   have panel (i : Faces K) : ∃ f : Space → Point,
-      Nonempty (Solid.Panel (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) f) := by
+      Nonempty (Solid.Panel (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) f) ∧
+      ∀ x ∈ i.val, f (Euclid.xyz.symm x) = Euclid.xy.symm (N.place i x) := by
     have facet : Solid.Facet (Euclid.xyz ⁻¹' K) (Euclid.xyz ⁻¹' i.val) := by
       apply Euclid.facet_iff.mp
       rw [Euclid.xyz.image_preimage,Euclid.xyz.image_preimage]
@@ -488,7 +440,11 @@ private theorem Net.panels {K : Set Spec.Space} (N : Net K) :
     have foldBack (p : Spec.Space) (hp : p ∈ i.val) : g (N.place i p) = p :=
       (hg (mem_image_of_mem _ hp)).symm.trans ((N.rigid i).1 p hp)
     refine ⟨Euclid.xy.symm ∘ project ∘ Euclid.xyz,
-      facet.panel compact convex (Euclid.plane_aff.comp (project_aff.comp Euclid.xyz_aff)) ?_⟩
+      facet.panel compact convex (Euclid.plane_aff.comp (project_aff.comp Euclid.xyz_aff)) ?_,?_⟩
+    swap
+    · intro x hx
+      simp only [Function.comp_apply,Homeomorph.apply_symm_apply]
+      exact congrArg Euclid.xy.symm ((congrArg project (foldBack x hx).symm).trans (project_left _))
     intro p hp q hq
     change FanMotion.sq (Euclid.xy.symm (project (Euclid.xyz p)) -
       Euclid.xy.symm (project (Euclid.xyz q))) = Solid.square (p - q)
@@ -521,8 +477,8 @@ private theorem Net.facet_inter_iff {K : Set Spec.Space} (N : Net K) (F G : Face
       contradiction
   rintro ⟨hne,points⟩
   obtain ⟨compact,convex,panel⟩ := N.panels
-  obtain ⟨_,⟨a⟩⟩ := panel F
-  obtain ⟨_,⟨b⟩⟩ := panel G
+  obtain ⟨_,⟨a⟩,_⟩ := panel F
+  obtain ⟨_,⟨b⟩,_⟩ := panel G
   obtain ⟨p,q,eq⟩ := a.inter_segment b compact convex (separate hne.symm) (by
     obtain ⟨x,hx⟩ := points.nonempty
     exact ⟨Euclid.xyz.symm x,by simpa only [mem_inter_iff,mem_preimage,
@@ -538,14 +494,326 @@ private theorem Net.three_facets {K : Set Spec.Space} (N : Net K) {F G J : Faces
     (hFG : F ≠ G) (hFJ : F ≠ J) (hGJ : G ≠ J) :
     (F.val ∩ G.val ∩ J.val).Subsingleton := by
   obtain ⟨_,_,panel⟩ := N.panels
-  obtain ⟨_,⟨a⟩⟩ := panel F
-  obtain ⟨_,⟨b⟩⟩ := panel G
-  obtain ⟨_,⟨c⟩⟩ := panel J
+  obtain ⟨_,⟨a⟩,_⟩ := panel F
+  obtain ⟨_,⟨b⟩,_⟩ := panel G
+  obtain ⟨_,⟨c⟩,_⟩ := panel J
   intro p hp q hq
   apply Euclid.xyz.symm.injective
   apply a.triple b c (separate hFG) (separate hFJ) (separate hGJ)
   · simpa only [mem_inter_iff,mem_preimage,Homeomorph.apply_symm_apply] using hp
   · simpa only [mem_inter_iff,mem_preimage,Homeomorph.apply_symm_apply] using hq
+
+private theorem Net.only {K : Set Spec.Space} (N : Net K) {i j : Faces K}
+    {x : Spec.Space} (hx : x ∈ i.val) (hy : x ∈ j.val)
+    (h : N.place i x ∈ interior (N.place i '' i.val)) : i = j := by
+  obtain ⟨_,_,panel⟩ := N.panels
+  obtain ⟨f,⟨a⟩,hf⟩ := panel i
+  obtain ⟨_,⟨b⟩,_⟩ := panel j
+  by_contra ne
+  apply separate ne
+  apply a.only b (p := Euclid.xyz.symm x)
+  · simpa only [mem_preimage,Homeomorph.apply_symm_apply] using hx
+  · have raw : Euclid.xyz ⁻¹' i.val = Euclid.xyz.symm '' i.val := by rw [Euclid.xyz.image_symm]
+    have img : f '' (Euclid.xyz ⁻¹' i.val) = Euclid.xy.symm '' (N.place i '' i.val) := by
+      rw [raw,image_image,image_image]
+      exact image_congr hf
+    rw [hf x hx,img,← Homeomorph.image_interior]
+    exact mem_image_of_mem _ h
+  · simpa only [mem_preimage,Homeomorph.apply_symm_apply] using hy
+
+/-- A point interior to one polygon cannot lie in any other polygon. -/
+theorem Net.disjoint {P : Set Spec.Space} (N : Net P) :
+    Pairwise (fun F G =>
+      Disjoint (interior (N.place F '' F.val)) (interior (N.place G '' G.val))) := by
+  intro F G hne
+  apply Set.disjoint_left.mpr
+  intro z hz hw
+  obtain ⟨x,hx,rfl⟩ := interior_subset hz
+  obtain ⟨y,hy,eq⟩ := interior_subset hw
+  have same := N.nonoverlap G F ⟨y,hy⟩ ⟨x,hx⟩ eq
+  exact hne (N.only hx (show x ∈ G.val from (show y = x from same) ▸ hy) hz)
+
+/-- A convex body's boundary has arbitrarily small neighborhoods that stay
+connected after removal of their center. Use a sphere chart, including at vertices. -/
+private theorem punctured {K : Set Spec.Space} (solid : solidPolytope K)
+    {x : Spec.Space} (hx : x ∈ frontier K) {W : Set Spec.Space} (hw : IsOpen W) (hxw : x ∈ W) :
+    ∃ V : Set Spec.Space, IsOpen V ∧ x ∈ V ∧ V ∩ frontier K ⊆ W ∧
+      IsPreconnected ((V ∩ frontier K) \ {x}) := by
+  obtain ⟨hi,v,hv⟩ := solid
+  have cv : Convex ℝ K := hv ▸ convex_convexHull ℝ _
+  have compact : IsCompact K := hv ▸ v.finite_toSet.isCompact_convexHull ℝ
+  obtain ⟨h,_,_,hs⟩ :=
+    exists_homeomorph_image_interior_closure_frontier_eq_unitBall cv hi compact.isBounded
+  let u := (h.image (frontier K)).trans (Homeomorph.setCongr hs)
+  let a : frontier K := ⟨x,hx⟩
+  let _ : Fact (Module.finrank ℝ Spec.Space = 2+1) := ⟨finrank_euclideanSpace_fin⟩
+  let e := u.toOpenPartialHomeomorph.trans (chartAt Plane (u a))
+  have ha : a ∈ e.source := ⟨mem_univ _,mem_chart_source Plane (u a)⟩
+  have nb := (e.symm.continuousAt (e.map_source ha)).preimage_mem_nhds
+    ((hw.preimage continuous_subtype_val).mem_nhds
+      (show e.symm (e a) ∈ (Subtype.val : frontier K → _) ⁻¹' W by rw [e.left_inv ha]; exact hxw))
+  obtain ⟨r,hr,sub⟩ := Metric.mem_nhds_iff.mp
+    (Filter.inter_mem (e.open_target.mem_nhds (e.map_source ha)) nb)
+  let b := OpenPartialHomeomorph.univBall (e a) r
+  let c := b.trans e.symm
+  have bs (t : Plane) : t ∈ b.source := by simp [b]
+  have bt (t : Plane) : b t ∈ Metric.ball (e a) r := by
+    have m := b.map_source (bs t)
+    rwa [show b.target = _ from OpenPartialHomeomorph.univBall_target _ hr] at m
+  have src (t : Plane) : t ∈ c.source := ⟨bs t,(sub (bt t)).1⟩
+  have zero : c 0 = a := by
+    change e.symm (b 0) = a
+    rw [show b 0 = e a from OpenPartialHomeomorph.univBall_apply_zero ..,e.left_inv ha]
+  obtain ⟨V,hV,eq⟩ := isOpen_induced_iff.mp c.open_target
+  let f (t : Plane) := (c t).val
+  have image : f '' univ = V ∩ frontier K := by
+    ext y
+    constructor
+    · rintro ⟨t,_,rfl⟩
+      exact ⟨show c t ∈ (Subtype.val : frontier K → _) ⁻¹' V from
+        eq.symm ▸ c.map_source (src t),(c t).property⟩
+    · rintro ⟨hy,hk⟩
+      have m : (⟨y,hk⟩ : frontier K) ∈ c.target := eq ▸ hy
+      exact ⟨_,mem_univ _,congrArg Subtype.val (c.right_inv m)⟩
+  have inj : Function.Injective f := fun t s h => c.injOn (src t) (src s) (Subtype.ext h)
+  have f0 : f 0 = x := congrArg Subtype.val zero
+  refine ⟨V,hV,(show x ∈ V ∩ frontier K from image ▸ ⟨0,mem_univ _,f0⟩).1,?_,?_⟩
+  · rw [← image]
+    rintro _ ⟨t,_,rfl⟩
+    exact (sub (bt t)).2
+  have dim : 1 < Module.rank ℝ Plane := by
+    rw [← Module.finrank_eq_rank,finrank_euclideanSpace_fin]
+    norm_num
+  have cont : Continuous f := continuous_subtype_val.comp
+    (continuousOn_univ.mp (c.continuousOn.mono fun t _ => src t))
+  have punct := (isConnected_compl_singleton_of_one_lt_rank dim 0).isPreconnected.image _
+    cont.continuousOn
+  rwa [compl_eq_univ_sdiff,image_sdiff inj,image,image_singleton,f0] at punct
+
+private theorem Net.closed_tiles {K : Set Spec.Space} (N : Net K) (A : Set (Faces K)) :
+    IsClosed (⋃ i ∈ A, N.place i '' i.val) := by
+  let _ := finite_facets N.polytope
+  apply (Set.toFinite A).isClosed_biUnion
+  intro i _
+  obtain ⟨_,q,hq⟩ := N.polygon i
+  rw [hq]
+  exact q.finite_toSet.isClosed_convexHull ℝ
+
+/-- Near an interior point z, only tiles containing z occur. -/
+private theorem Net.nearby {K : Set Spec.Space} (N : Net K) {z : Plane} (hz : z ∈ interior N.U) :
+    ∃ r > 0, ∀ w ∈ Metric.ball z r, w ∈ interior N.U ∧
+      ∀ i : Faces K, w ∈ N.place i '' i.val → z ∈ N.place i '' i.val := by
+  let A := {i : Faces K | z ∉ N.place i '' i.val}
+  have inside : z ∈ interior N.U ∩ (⋃ i ∈ A, N.place i '' i.val)ᶜ :=
+    ⟨hz, fun h => by obtain ⟨i,hi,hz⟩ := mem_iUnion₂.mp h; exact hi hz⟩
+  obtain ⟨r,hr,h⟩ := Metric.isOpen_iff.mp
+    (isOpen_interior.inter (N.closed_tiles A).isOpen_compl) _ inside
+  exact ⟨r,hr,fun w hw => ⟨(h hw).1,fun i hi => by
+    by_contra hn
+    exact (h hw).2 (mem_iUnion₂.mpr ⟨i,hn,hi⟩)⟩⟩
+
+private theorem Net.another_tile {K : Set Spec.Space} (N : Net K)
+    {w : Plane} (hw : w ∈ interior N.U) (i : Faces K)
+    (hi : w ∉ interior (N.place i '' i.val)) :
+    ∃ j : Faces K, j ≠ i ∧ w ∈ N.place j '' j.val := by
+  obtain ⟨r,hr,near⟩ := N.nearby hw
+  by_contra hn
+  apply hi
+  apply mem_interior_iff_mem_nhds.mpr
+  apply Filter.mem_of_superset (Metric.ball_mem_nhds w hr)
+  intro v hv
+  obtain ⟨j,hj⟩ := mem_iUnion.mp (interior_subset (near v hv).1)
+  by_cases eq : j = i
+  · exact eq ▸ hj
+  exact (hn ⟨j,eq,(near v hv).2 j hj⟩).elim
+
+/-- If both colors occur among the facets through p, two differently
+colored facets through p meet again arbitrarily close to p. -/
+private theorem crossing_facets {K : Set Spec.Space} (solid : solidPolytope K)
+    {p : Spec.Space} (A : Set (Faces K)) (ha : ∃ i ∈ A, p ∈ i.val)
+    (hb : ∃ i ∈ Aᶜ, p ∈ i.val) {r : ℝ} (hr : 0 < r) :
+    ∃ i ∈ A, ∃ j ∈ Aᶜ, p ∈ i.val ∩ j.val ∧
+      ∃ x ∈ i.val ∩ j.val, x ≠ p ∧ dist x p < r := by
+  let _ := finite_facets solid
+  let U (B : Set (Faces K)) := ⋃ i ∈ B, i.val
+  obtain ⟨v,hv⟩ := solid.2
+  have compact : IsCompact K := hv ▸ v.finite_toSet.isCompact_convexHull ℝ
+  have closed (B) : IsClosed (U B) := (Set.toFinite B).isClosed_biUnion fun i _ =>
+    (i.property.1.isCompact compact).isClosed
+  have cover (i : Faces K) : i.val ⊆ frontier K := by
+    rw [← facets_cover_frontier solid]
+    exact subset_iUnion _ i
+  let missing := {i : Faces K | p ∉ i.val}
+  obtain ⟨V,hV,hp,sub,conn⟩ := punctured solid (cover _ ha.choose_spec.2)
+    (Metric.isOpen_ball.inter (closed missing).isOpen_compl)
+    ⟨Metric.mem_ball_self hr,fun h => by
+      obtain ⟨i,hi,hp⟩ := mem_iUnion₂.mp h
+      exact hi hp⟩
+  let S := (V ∩ frontier K) \ {p}
+  have meets (B : Set (Faces K)) (h : ∃ i ∈ B, p ∈ i.val) : (S ∩ U B).Nonempty := by
+    obtain ⟨i,hi,hpi⟩ := h
+    have nt : i.val.Nontrivial := by
+      by_contra hn
+      have dim := Geometry.finDim_eq_two.mp i.property.2
+      rw [Geometry.dimension_small (Set.not_nontrivial_iff.mp hn)] at dim
+      contradiction
+    have cv := i.property.1.convex (show Convex ℝ K from hv ▸ convex_convexHull ℝ _)
+    obtain ⟨x,⟨hx,hxi⟩,ne⟩ := preperfect_iff_nhds.mp
+      (cv.isPreconnected.preperfect_of_nontrivial nt) p hpi V (hV.mem_nhds hp)
+    exact ⟨x,⟨⟨hx,cover i hxi⟩,ne⟩,mem_iUnion₂.mpr ⟨i,hi,hxi⟩⟩
+  have union : S ⊆ U A ∪ U Aᶜ := by
+    intro x hx
+    obtain ⟨i,hi⟩ := mem_iUnion.mp (show x ∈ ⋃ i : Faces K, i.val by
+      rw [facets_cover_frontier solid]; exact hx.1.2)
+    by_cases h : i ∈ A
+    · exact Or.inl (mem_iUnion₂.mpr ⟨i,h,hi⟩)
+    exact Or.inr (mem_iUnion₂.mpr ⟨i,h,hi⟩)
+  obtain ⟨x,hx,hi,hj⟩ := isPreconnected_closed_iff.mp conn _ _ (closed A) (closed Aᶜ)
+    union (meets A ha) (meets Aᶜ hb)
+  obtain ⟨i,hi,hxi⟩ := mem_iUnion₂.mp hi
+  obtain ⟨j,hj,hxj⟩ := mem_iUnion₂.mp hj
+  have contains (k : Faces K) (hk : x ∈ k.val) : p ∈ k.val := by
+    by_contra hn
+    exact (sub hx.1).2 (mem_iUnion₂.mpr ⟨k,hn,hk⟩)
+  exact ⟨i,hi,j,hj,⟨contains i hxi,contains j hxj⟩,x,⟨hxi,hxj⟩,hx.2,(sub hx.1).1⟩
+
+private theorem Net.contains_fold {K : Set Spec.Space} (N : Net K) {z : Plane}
+    {i : Faces K} (hz : z ∈ N.place i '' i.val) :
+    N.fold z ∈ i.val ∧ N.place i (N.fold z) = z := by
+  obtain ⟨x,hx,rfl⟩ := hz
+  rw [(N.rigid i).1 x hx]
+  exact ⟨hx,rfl⟩
+
+/-- At an interior point z of the net, every incident facet is present.
+Otherwise a shared edge separates a present facet from a missing one.
+The net must cover the other side of that edge near z, forcing three
+distinct spatial facets to share two points. -/
+private theorem Net.all_incident {K : Set Spec.Space} (N : Net K) {z : Plane}
+    (hz : z ∈ interior N.U) (F : Faces K) (hF : N.fold z ∈ F.val) :
+    z ∈ N.place F '' F.val := by
+  let A := {i : Faces K | z ∈ N.place i '' i.val}
+  obtain ⟨r,hr,near⟩ := N.nearby hz
+  obtain ⟨f,hf⟩ := mem_iUnion.mp (interior_subset hz)
+  by_contra absent
+  obtain ⟨i,hi,j,hj,⟨hpi,hpj⟩,x,⟨hxi,hxj⟩,ne,lt⟩ :=
+    crossing_facets N.polytope A ⟨f,hf,(N.contains_fold hf).1⟩ ⟨F,absent,hF⟩ hr
+  have hij : i ≠ j := fun eq => hj (eq ▸ hi)
+  let w := N.place i x
+  have hw : w ∈ Metric.ball z r := by
+    have d : dist w (N.place i (N.fold z)) = dist x (N.fold z) :=
+      (N.facetPlacement_isometry i).dist_eq ⟨x,hxi⟩ ⟨_,hpi⟩
+    rw [(N.contains_fold (i := i) hi).2] at d
+    exact d.trans_lt lt
+  obtain ⟨hwU,subset⟩ := near w hw
+  obtain ⟨k,hki,hk⟩ := N.another_tile hwU i (fun h => hij (N.only hxi hxj h))
+  have hkA : k ∈ A := subset k hk
+  have hjk : j ≠ k := fun eq => hj (eq.symm ▸ hkA)
+  have hxk : x ∈ k.val := (show N.fold w = x from (N.rigid i).1 x hxi) ▸
+    (N.contains_fold hk).1
+  exact ne (N.three_facets hij hki.symm hjk
+    ⟨⟨hxi,hxj⟩,hxk⟩ ⟨⟨hpi,hpj⟩,(N.contains_fold (i := k) hkA).1⟩)
+
+/-- Only boundary points can have multiple copies in the net. -/
+theorem Net.unique {K : Set Spec.Space} (N : Net K) :
+    ∀ z ∈ interior N.U, ∀ w ∈ N.U, N.fold z = N.fold w → z = w := by
+  intro z hz w hw eq
+  obtain ⟨i,hi⟩ := mem_iUnion.mp hw
+  obtain ⟨hwi,ew⟩ := N.contains_fold hi
+  rw [← eq] at hwi ew
+  exact (N.contains_fold (N.all_incident hz i hwi)).2.symm.trans ew
+
+theorem Net.injective {K : Set Spec.Space} (N : Net K) :
+    Set.InjOn N.fold (interior N.U) :=
+  fun z hz w hw => N.unique z hz w (interior_subset hw)
+
+open EuclideanGeometry AffineSubspace in
+/-- Extend the inverse development to the whole plane. Reflections fit the
+vertices one at a time while fixing every vertex already fitted. -/
+private theorem inverse_on_facet {K : Set Spec.Space} (solid : solidPolytope K)
+    (F : Faces K) (p : Spec.Space → Plane)
+    (iso : ∀ x ∈ F.val, ∀ y ∈ F.val, dist (p x) (p y) = dist x y) :
+    ∃ g : Plane →ᵃⁱ[ℝ] Spec.Space, ∀ x ∈ F.val, g (p x) = x := by
+  have bisect (g : Plane →ᵃⁱ[ℝ] Spec.Space) {x y : Spec.Space}
+      (hx : x ∈ F.val) (hy : y ∈ F.val) (eq : g (p y) = y) :
+      y ∈ perpBisector (g (p x)) x := by
+    rw [mem_perpBisector_iff_dist_eq]
+    calc
+      dist y (g (p x)) = dist (g (p y)) (g (p x)) := by rw [eq]
+      _ = dist y x := (g.isometry.dist_eq _ _).trans (iso _ hy _ hx)
+  have fit (s : Set Spec.Space) (fin : s.Finite) (sub : s ⊆ F.val) :
+      ∃ g : Plane →ᵃⁱ[ℝ] Spec.Space, ∀ x ∈ s, g (p x) = x := by
+    induction s, fin using Set.Finite.induction_on with
+    | empty => exact ⟨Bloom.tableEmbedding,by simp⟩
+    | @insert x s _ _ ih =>
+      obtain ⟨h,sub⟩ := insert_subset_iff.mp sub
+      obtain ⟨g,hg⟩ := ih sub
+      refine ⟨(reflection (perpBisector (g (p x)) x)).toAffineIsometry.comp g,?_⟩
+      rintro y (rfl|hy)
+      · exact reflection_perpBisector_left _ _
+      change reflection _ (g (p y)) = y
+      rw [hg _ hy,reflection_eq_self_iff]
+      exact bisect g h (sub hy) (hg _ hy)
+  obtain ⟨_,v,hv⟩ := solid
+  have he : IsExposed ℝ (convexHull ℝ (v : Set Spec.Space)) F.val := hv ▸ F.property.1
+  have fin := v.finite_toSet.subset
+    (he.isExtreme.extremePoints_subset_extremePoints.trans extremePoints_convexHull_subset)
+  obtain ⟨g,hg⟩ := fit _ fin extremePoints_subset
+  refine ⟨g,fun x hx => ?_⟩
+  have sub : F.val.extremePoints ℝ ⊆ perpBisector (g (p x)) x :=
+    fun y hy => bisect g hx (extremePoints_subset hy) (hg y hy)
+  have all := convexHull_min sub (perpBisector (g (p x)) x).convex
+  rw [face_hull v he] at all
+  have eq := mem_perpBisector_iff_dist_eq.mp (all hx)
+  rwa [dist_self,dist_eq_zero,eq_comm] at eq
+
+/-- Recover the continuous fold and its interior injectivity from the
+four fields of an edge unfolding, independently of the construction. -/
+theorem fold_of_development {P : Set Spec.Space} (solid : solidPolytope P)
+    (develop : (F : Faces P) → F.val → Plane)
+    (rigid : ∀ F, Isometry (develop F))
+    (nonoverlap : ∀ F G : Faces P, ∀ (x : F.val) (y : G.val),
+      develop F x = develop G y → x.val = y.val)
+    (connected : IsPathConnected (interior (⋃ F, Set.range (develop F)))) :
+    let U := ⋃ F, Set.range (develop F)
+    ∃ fold : Plane → Spec.Space, (∀ (F : Faces P) (x : F.val), fold (develop F x) = x.val) ∧
+      ContinuousOn fold U ∧ fold '' U = frontier P ∧ Set.InjOn fold (interior U) := by
+  classical
+  let p (F : Faces P) := Function.extend (Subtype.val : F.val → Spec.Space) (develop F) (fun _ => 0)
+  have ep (F : Faces P) (x : F.val) : p F x = develop F x :=
+    Subtype.val_injective.extend_apply _ _ _
+  have cover : netRegion p = ⋃ F, Set.range (develop F) := by
+    apply iUnion_congr
+    intro F
+    rw [image_eq_range]
+    exact congrArg Set.range (funext (ep F))
+  let r (z : Plane) (q : Spec.Space) := ∃ (F : Faces P) (x : F.val), develop F x = z ∧ x.val = q
+  let fold (z : Plane) := if h : ∃ q, r z q then h.choose else 0
+  have back (F : Faces P) (x : F.val) : fold (develop F x) = x.val := by
+    have h : ∃ q, r (develop F x) q := ⟨_,F,x,rfl,rfl⟩
+    simp only [fold,dite_eq_left h]
+    obtain ⟨G,y,eq,hy⟩ := h.choose_spec
+    exact hy.symm.trans (nonoverlap G F y x eq)
+  have inv (F : Faces P) (x : Spec.Space) (hx : x ∈ F.val) : fold (p F x) = x :=
+    (congrArg fold (ep F ⟨x,hx⟩)).trans (back F ⟨x,hx⟩)
+  have iso (F : Faces P) (x : Spec.Space) (hx : x ∈ F.val) (y : Spec.Space) (hy : y ∈ F.val) :
+      dist (p F x) (p F y) = dist x y := by
+    exact (congrArg₂ dist (ep F ⟨x,hx⟩) (ep F ⟨y,hy⟩)).trans
+      ((rigid F).dist_eq ⟨x,hx⟩ ⟨y,hy⟩)
+  let N : Net P := {
+    polytope := solid
+    place := p
+    fold := fold
+    connected := cover.symm ▸ connected
+    rigid := by
+      intro F
+      obtain ⟨g,hg⟩ := inverse_on_facet solid F (p F) (iso F)
+      refine ⟨inv F,g,?_⟩
+      rintro _ ⟨x,hx,rfl⟩
+      exact (inv F x hx).trans (hg x hx).symm
+  }
+  refine ⟨fold,back,?_⟩
+  rw [← cover]
+  exact ⟨N.continuous,N.surface,N.injective⟩
 
 def Net.hinges {K : Set Spec.Space} (N : Net K) : SimpleGraph (Faces K) :=
   SimpleGraph.fromRel fun F G =>
@@ -579,8 +847,8 @@ def Net.timed {K : Set Spec.Space} (N : Net K) (τ : Faces K → Faces K → ℝ
 theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfolding K)
     (h : D.Folds) (c : D.NoExtraContacts) :
     ∃ N : Net K, N.place = D.place ∧ N.hinges = D.hinges := by
-  obtain ⟨U,f,net,connected,_,cover,inverse,pieces⟩ := h
-  obtain ⟨N,_,place,_⟩ := net_of_placements D.place net connected solid cover inverse (fun i => (pieces i).2)
+  obtain ⟨U,f,_,connected,_,cover,inverse,pieces⟩ := h
+  obtain ⟨N,_,place,_⟩ := net_of_placements (f := f) D.place connected solid cover inverse (fun i => (pieces i).2)
   refine ⟨N,place,?_⟩
   ext F G
   symm
@@ -1034,9 +1302,6 @@ private theorem Net.transport {K : Set Spec.Space} (N : Net K)
     place := p
     fold := g ∘ N.fold
     connected := by rw [region]; exact N.connected
-    injective := by
-      rw [region]
-      exact fun _ hx _ hy he => N.injective hx hy (g.injective he)
     rigid := rigid }
   have same (i : Faces K) : range (M.facetPlacement (e i)) = range (N.facetPlacement i) := by
     change range (fun x : (e i).val => p (e i) x.val) =
@@ -1614,21 +1879,16 @@ theorem boundary_at_all_heights
   rw [cuts,← body,← base,← lid]
   have moved := move_tree g tree
   obtain ⟨N,hU,eq⟩ := net_of_whole (solid_prism b a |h| (inside hb ha pos))
-    net.net net.connected net.pieces
+    net.connected net.pieces
   obtain ⟨M,region,fold,_⟩ := N.transport g
   refine ⟨moved,?_,move_lid g net.lid,M,?_⟩
   · rintro _ ⟨E,hE,rfl⟩
     exact fun sub => net.base E hE ((image_subset_image_iff g.injective).mp sub)
-  rw [region,hU,fold]
-  refine ⟨?_,?_,?_,?_⟩
-  · intro x hx y hy he
-    let u : U := ⟨x,interior_subset hx⟩
-    let v : U := ⟨y,hy⟩
-    exact congrArg Subtype.val (net.unique u v hx
-      ((eq u).symm.trans ((g.injective he).trans (eq v))))
+  refine ⟨M.unique,?_,?_,?_⟩
   · rintro _ ⟨E,hE,rfl⟩
     exact (move_edge g).mpr (net.edges E hE)
-  · have closed : IsClosed U :=
+  · rw [region,hU,fold]
+    have closed : IsClosed U :=
       (isCompact_iff_compactSpace.mpr net.net.1.some.symm.compactSpace).isClosed
     rw [Set.image_comp,← image_sUnion,← net.boundary]
     apply congrArg (image g)
@@ -1639,7 +1899,8 @@ theorem boundary_at_all_heights
       exact ⟨u,hx,(eq u).symm⟩
     · rintro ⟨x,hx,rfl⟩
       exact ⟨x.val,hx,eq x⟩
-  · rintro _ ⟨E,hE,rfl⟩
+  · rw [region,hU,fold]
+    rintro _ ⟨E,hE,rfl⟩
     obtain ⟨p,q,hpq,rfl,split⟩ := net.split E hE
     refine ⟨g p,g q,g.injective.ne hpq,Geometry.shift_segment g p q,?_⟩
     have seg : g '' openSegment ℝ p q = openSegment ℝ (g p) (g q) :=
