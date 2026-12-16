@@ -1,8 +1,10 @@
 import PrismatoidHeight
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.Convex
+import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -510,7 +512,7 @@ private theorem Net.hinges_adj {K : Set Spec.Space} (N : Net K) (F G : Faces K) 
 
 def Net.motion {K : Set Spec.Space} (N : Net K) : Prop :=
   let R := ⋃ F, Set.range (N.facetPlacement F)
-  ∃ e : Plane →ᵃⁱ[ℝ] Spec.Space, ∃ f : Path N.fold e,
+  ∃ f : Path N.fold (level 0),
     (∀ t F, Isometry (f t ∘ N.facetPlacement F)) ∧
     (∀ F G, N.hinges.Adj F G → ∀ (x : F.val) (y : G.val),
       Monotone (fun t => dist (f t (N.facetPlacement F x)) (f t (N.facetPlacement G y)))) ∧
@@ -586,6 +588,91 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
     · exact (noHinge edge.1.symm).elim
     · rfl
 
+/-- Turn v onto a horizontal vector w by a continuous family of rotations.
+The final rotation also fixes any horizontal vector orthogonal to v - w.
+Use two reflections, initially identical, and move the first normal to v - w. -/
+private theorem turn_horizontal (v w : Spec.Space) (hn : ‖v‖ = ‖w‖) (hw : w 2 = 0) :
+    ∃ R : unitInterval → Spec.Space ≃ₗᵢ[ℝ] Spec.Space,
+      (∀ p : unitInterval → Spec.Space, Continuous p → Continuous fun t => R t (p t)) ∧
+      (∀ x, R 0 x = x) ∧ R 1 v = w ∧
+      ∀ x : Spec.Space, x 2 = 0 → inner ℝ x (v - w) = 0 → R 1 x = x := by
+  by_cases same : v = w
+  · exact ⟨fun _ => LinearIsometryEquiv.refl ℝ _,fun _ h => h,fun _ => rfl,same,
+      fun _ _ _ => rfl⟩
+  let z : Spec.Space := EuclideanSpace.single 2 1
+  have hz : z ≠ 0 := by simp [z]
+  have dim : 1 < Module.rank ℝ Spec.Space := by
+    rw [← Module.finrank_eq_rank,finrank_euclideanSpace_fin]
+    norm_num
+  obtain ⟨n,avoid⟩ := (isPathConnected_compl_singleton_of_one_lt_rank dim 0).joinedIn
+    z hz (v - w) (sub_ne_zero.mpr same)
+  let mirror (u : Spec.Space) := (Submodule.span ℝ {u})ᗮ.reflection
+  have flat (x : Spec.Space) (hx : x 2 = 0) : mirror z x = x := by
+    apply Submodule.reflection_mem_subspace_eq_self
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
+    simp [z,EuclideanSpace.inner_single_left,hx]
+  refine ⟨fun t => (mirror (n t)).trans (mirror z),?_,?_,?_,?_⟩
+  · intro p hp
+    apply (mirror z).continuous.comp
+    change Continuous (fun t => mirror (n t) (p t))
+    simp only [mirror,Submodule.reflection_orthogonal_apply,Submodule.reflection_singleton_apply,
+      RCLike.ofReal_real_eq_id,id_eq]
+    have nz (t : unitInterval) : ‖n t‖ ^ 2 ≠ 0 :=
+      pow_ne_zero _ (norm_ne_zero_iff.mpr (avoid t))
+    fun_prop (disch := exact nz _)
+  · intro x
+    simp [mirror]
+  · change mirror z (mirror (n 1) v) = w
+    rw [n.target,show mirror (v - w) v = w from Submodule.reflection_sub hn,flat w hw]
+  · intro x hx h
+    change mirror z (mirror (n 1) x) = x
+    have fix : mirror (v - w) x = x := Submodule.reflection_mem_subspace_eq_self
+      (Submodule.mem_orthogonal_singleton_iff_inner_left.mpr h)
+    rw [n.target,fix,flat x hx]
+
+/-- Move an embedded plane to height zero with its prescribed coordinates.
+Translate its origin to zero and align the two basis vectors in turn.
+Applying these rigid motions during the blooming preserves every distance. -/
+private theorem align_plane (e : Plane →ᵃⁱ[ℝ] Spec.Space) :
+    ∃ g : unitInterval → Spec.Space → Spec.Space,
+      (∀ p : unitInterval → Spec.Space, Continuous p → Continuous fun t => g t (p t)) ∧
+      (∀ t, Isometry (g t)) ∧ (∀ x, g 0 x = x) ∧ (∀ x, g 1 (e x) = level 0 x) := by
+  let a := e.linearIsometry
+  let b := Bloom.tableEmbedding.linearIsometry
+  have zero : level 0 0 = 0 := by ext i; fin_cases i <;> simp [level]
+  have linear (p : Plane) : a p = e p - e 0 := by
+    simpa only [vsub_eq_sub,sub_zero] using e.map_vsub p 0
+  have lift (p : Plane) : b p = level 0 p := by
+    have h := Bloom.tableEmbedding.map_vsub p 0
+    change b (p - 0) = level 0 p - level 0 0 at h
+    rwa [zero,sub_zero,sub_zero] at h
+  have flat (p : Plane) : b p 2 = 0 := by rw [lift]; rfl
+  let B := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+  obtain ⟨R,rc,r0,r1,_⟩ := turn_horizontal (a (B 0)) (b (B 0)) (by simp) (flat _)
+  obtain ⟨S,sc,s0,s1,fix⟩ := turn_horizontal (R 1 (a (B 1))) (b (B 1)) (by simp) (flat _)
+  have first : S 1 (b (B 0)) = b (B 0) := by
+    apply fix _ (flat _)
+    rw [inner_sub_right,← r1,LinearIsometryEquiv.inner_map_map,r1,
+      a.inner_map_map,b.inner_map_map,sub_self]
+  have align : (S 1).toLinearMap.comp ((R 1).toLinearMap.comp a.toLinearMap) = b.toLinearMap := by
+    apply B.ext
+    intro i
+    change S 1 (R 1 (a (B i))) = b (B i)
+    fin_cases i
+    · exact (congrArg (S 1) r1).trans first
+    · exact s1
+  refine ⟨fun t x => S t (R t (x - (t : ℝ) • e 0)),?_,?_,?_,?_⟩
+  · intro p hp
+    exact sc _ (rc _ (hp.sub (continuous_subtype_val.smul continuous_const)))
+  · intro t
+    refine Isometry.of_dist_eq fun x y => ?_
+    rw [(S t).isometry.dist_eq,(R t).isometry.dist_eq,dist_sub_right]
+  · intro x
+    simp [r0,s0]
+  · intro x
+    simp only [show ((1 : unitInterval) : ℝ) = 1 from rfl,one_smul,← linear,← lift]
+    exact DFunLike.congr_fun align x
+
 /-- Facet points that coincide in the final net coincided at all earlier
 times. Thus any facet containing a net point gives the same path for it. -/
 theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.BloomsMonotonically)
@@ -610,21 +697,27 @@ theorem bloom {K : Set Spec.Space} (D : EdgeUnfolding K) (h : D.BloomsMonotonica
       refine ⟨Path.segment _ _,fun F x hx eq => ?_⟩
       exact (hz (mem_iUnion.mpr ⟨F,x,hx,eq⟩)).elim
   choose p hp using trajectory
+  obtain ⟨g,gc,iso,g0,g1⟩ := align_plane e
+  let q (z : Plane) : Path (N.fold z) (level 0 z) :=
+    { toFun := fun t => g t (p z t)
+      continuous_toFun := gc _ (p z).continuous
+      source' := (g0 _).trans (p z).source
+      target' := (congrArg (g 1) (p z).target).trans (g1 z) }
   have onFacet (F : Faces K) (x : F.val) (t : unitInterval) :
-      p (N.facetPlacement F x) t = f t F x := hp _ F x x.property rfl t
-  refine ⟨e,Path.pi p,?_,?_,?_⟩
+      q (N.facetPlacement F x) t = g t (f t F x) := congrArg (g t) (hp _ F x x.property rfl t)
+  refine ⟨Path.pi q,?_,?_,?_⟩
   · intro t F
     refine Isometry.of_dist_eq fun x y => ?_
-    simp only [Function.comp_apply,Path.pi_coe,onFacet]
+    simp only [Function.comp_apply,Path.pi_coe,onFacet,(iso t).dist_eq]
     exact rigid t t.property F x x.property y y.property
   · intro F G edge x y s t hst
     rw [hinges] at edge
-    simp only [Path.pi_coe,onFacet]
+    simp only [Path.pi_coe,onFacet,(iso s).dist_eq,(iso t).dist_eq]
     exact mono F G edge x x.property y y.property s.property t.property hst
   · intro z hz w hw s t hst
     obtain ⟨F,x,rfl⟩ := mem_iUnion.mp hz
     obtain ⟨G,y,rfl⟩ := mem_iUnion.mp hw
-    simp only [Path.pi_coe,onFacet]
+    simp only [Path.pi_coe,onFacet,(iso s).injective.eq_iff,(iso t).injective.eq_iff]
     exact contacts s s.property t t.property hst F G x x.property y y.property
 
 /-- A rigid image of horizontal levels has a common unit normal. -/

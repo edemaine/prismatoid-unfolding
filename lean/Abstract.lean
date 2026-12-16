@@ -151,6 +151,7 @@ dual graph of P. The dual graph has one vertex per facet and joins facets
 that share a polyhedron edge. Two distinct facets are hinged exactly when their
 planar copies share at least two points. (Hinge graphs are necessarily
 trees, but we do not need that fact.)
+
 `U.hinges.Adj F G` means the hinge between F and G is retained (not cut).
 `S.Nontrivial` means S contains two distinct points (as on a shared edge).
 `SimpleGraph.fromRel` makes the relation symmetric (but it already is)
@@ -163,18 +164,22 @@ def EdgeUnfolding.hinges (U : EdgeUnfolding P) : SimpleGraph (Facet P) :=
 solid to the flat net. Hinges stay joined because each point of the net
 follows a single trajectory. In a *monotone* blooming, distances across
 each hinge never decrease, so neither does its interior dihedral angle.
+
 `f : Path a b` gives a continuous map on [0, 1] together with proofs
-that `f 0 = a` and `f 1 = b`. In `Path U.fold e`, the endpoints are
-themselves maps from the plane to space. The affine isometry
-`e : Plane →ᵃⁱ[ℝ] Space` embeds the final planar net in space.
+that `f 0 = a` and `f 1 = b`. In `Path U.fold (lift 0)`, both endpoints
+are maps from the plane to space. The map `lift 0` places each planar
+point at height zero.
 For a point x of facet F, let `z = U.place F x` be its position in the net.
-Then `f t z` moves continuously from `f 0 z = U.fold z = x` to `f 1 z = e z`.
+Then `f t z` moves continuously from `f 0 z = U.fold z = x` to `f 1 z = lift 0 z`.
 `Isometry (f t ∘ U.place F)` requires all distances within F to stay
 constant throughout the motion.
-`Monotone` means nondecreasing. `Antitone` on the contact condition
-means that points touching at time t already touched at every earlier time. -/
+`Monotone` means nondecreasing, here applied to pairwise distances
+between hinged facets over time.
+`Antitone` on the contact condition means that points touching at time t
+already touched at every earlier time (“sticky paper”), which prevents
+collisions. -/
 def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
-  ∃ e : Plane →ᵃⁱ[ℝ] Space, ∃ f : Path U.fold e,
+  ∃ f : Path U.fold (lift 0),
     (∀ t F, Isometry (f t ∘ U.place F)) ∧
     (∀ F G, U.hinges.Adj F G → ∀ (x : F) (y : G),
       Monotone (fun t => dist (f t (U.place F x)) (f t (U.place G y)))) ∧
