@@ -8,7 +8,6 @@ import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Geometry.Euclidean.Projection
 import Mathlib.Geometry.Manifold.Instances.Sphere
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -1223,40 +1222,12 @@ theorem inside {b a : Finset Spec.Plane} {h : ℝ}
   exact hi
 
 def Net.petals {K : Set Spec.Space} (N : Net K) (B A : Set Spec.Space) : Prop :=
-  ∃ b a : Faces K, b.val = B ∧ a.val = A ∧
-    (∀ i ≠ b, (B ∩ i.val).Nontrivial → N.hinges.Adj b i) ∧
-    (∃! i, N.hinges.Adj i a) ∧ N.hinges.edist b a ≤ 3
-
-private theorem Net.petals_of_choice {K B A : Set Spec.Space} {D : EdgeUnfolding K}
-    (N : Net K) (hinges : N.hinges = D.hinges) (t : D.PetalChoice B A) :
-    N.petals B A := by
-  unfold Net.petals
-  rw [hinges]
-  obtain ⟨base,lid,hb,ha,kept,unique,i,link,path⟩ := t
-  refine ⟨base,lid,hb,ha,?_,unique,?_⟩
-  · intro F hne points
-    apply (kept F).mpr
-    rw [← hb] at points ⊢
-    exact (N.facet_inter_iff base F).mpr ⟨hne,points⟩
-  rcases path with direct | ⟨j,first,second⟩
-  · exact (SimpleGraph.Walk.cons direct (.cons link .nil)).edist_le.trans (by simp +decide)
-  · exact (SimpleGraph.Walk.cons first (.cons second (.cons link .nil))).edist_le.trans
-      (by simp +decide)
-
-abbrev petal_bloom_result (b a : Finset Plane) (h : ℝ) : Prop :=
-    ∃ N : Net (convexHull ℝ (cap b 0 ∪ cap a h)), N.motion ∧ N.petals (cap b 0) (cap a h)
-
-theorem petal_bloom_witness
-    {b a : Finset Plane} {h : ℝ}
-    (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
-    (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
-    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
-    petal_bloom_result b a h := by
-  dsimp only [petal_bloom_result]
-  rw [hull_caps] at hi ⊢
-  obtain ⟨D,t,f,c,m⟩ := parallel_planes_bloom (positioned hb ha (height_ne_zero hi))
-  obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h hi) D f c
-  exact ⟨N,bloom D m N place hinges,N.petals_of_choice hinges t⟩
+  let hinged := N.hinges.Adj
+  ∃ b a F G : Faces K, b.val = B ∧ a.val = A ∧
+    (∀ J ≠ b, (B ∩ J.val).Nontrivial → hinged b J) ∧
+    (∀ J, hinged J a ↔ J = G) ∧
+    hinged b F ∧
+    (F = G ∨ hinged F G ∧ (A ∩ F.val).Subsingleton ∧ (B ∩ G.val).Subsingleton)
 
 /-- A rigid motion of the solid leaves the planar pieces in place.
 Reindex them by the moved facets and move only the values of the fold. -/
@@ -1559,23 +1530,96 @@ private theorem layout_cuts {I : Type} {valid : I → Prop} {V : I → Set Space
   · exact M.retained h (inter_comm _ _ ▸ cut)
   · exact M.retained h cut
 
+/-- The two ends of the bridge are either the same wall or adjacent
+walls, each meeting the opposite cap in at most one point. -/
+private def HasBridge {I : Type} (V : I → Set Space) (R : I → I → Prop) (r l : I) : Prop :=
+  ∃ i j, R r i ∧ R j l ∧
+    (i = j ∨ R i j ∧ (V l ∩ V i).Subsingleton ∧ (V r ∩ V j).Subsingleton)
+
+open Solid Real in
+/-- At a shared normal the root carries the lid directly. Otherwise the
+root has just one lid vertex and the next wall has just one base vertex. -/
+private theorem bridge_shape {c : Chart} (w : Plan c) {h : ℝ} (hh : 0 < h) :
+    HasBridge (c.source h) w.parent .base .lid := by
+  refine ⟨.bottom (ArcTest.normal 0),w.socket,⟨_,.bottom _ c.base.list.start⟩,⟨_,.cap⟩,?_⟩
+  unfold Plan.socket
+  split
+  · rename_i he
+    have next := w.unshared he
+    obtain ⟨u,hl⟩ := w.leading_wing he
+    have start := Plan.Retain.start u _ (u.leads_takes hl) (u.first_hinge hl)
+    have anchor : u.anchor = 0 := by simp [Wing.anchor,hl.2,hl.1.1]
+    rw [(u.leading_frame hl).2,id_eq,anchor] at start
+    refine Or.inr ⟨⟨_,start⟩,?_,?_⟩
+    · rw [c.source_bottom h c.base.list.start,← wall_end]
+      obtain ⟨b,hb⟩ := c.base_pt (2*π)
+      have top : exposed c.A (2*π) = {_} :=
+        Set.ext (c.upper_only ⟨two_pi_pos,le_rfl⟩ next.unshared)
+      change (layer c.A h ∩ wall c.B c.A h (2*π)).Subsingleton
+      rw [higher_edge hh hb,top,layer,image_singleton]
+      exact subsingleton_singleton
+    · obtain ⟨a,ha⟩ := c.upper_pt w.η
+      obtain ⟨b,hb⟩ := c.base_only ⟨he,next.lt.le⟩ (fun hx => (next.bottom _ hx he).false)
+      have bottom : exposed c.B w.η = {b} := Set.ext hb
+      change (layer c.B 0 ∩ wall c.B c.A h w.η).Subsingleton
+      rw [inter_comm,lower_edge hh ha,bottom,layer,image_singleton]
+      exact subsingleton_singleton
+  · exact Or.inl rfl
+
+open Solid Solid.Layout in
+/-- Transfer the two bridge labels and their incidences with the base and
+lid through the same isometry that identifies the spatial facets. -/
+private theorem labeled_bridge {I : Type} (P : PetalSurface I)
+    (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+    (path : HasBridge P.V P.R P.r P.l)
+    (N : Net (restore g '' P.K)) (hinges : N.hinges = (P.layout.graphNet g).hinges) :
+    N.petals (restore g '' P.V P.r) (restore g '' P.V P.l) := by
+  obtain ⟨b,a,hb,ha,kept,unique,_⟩ := P.layout.choice g P.net.tree P.net.base_hinges
+  obtain ⟨i,j,first,last,mid⟩ := path
+  let lower : Subtype P.valid := ⟨i,(P.net.tree.endpoints first).2⟩
+  let upper : Subtype P.valid := ⟨j,(P.net.tree.endpoints last).1⟩
+  have base : b = (P.layout.index g).symm ⟨P.r,P.vr⟩ := Subtype.ext hb
+  have lid : a = (P.layout.index g).symm ⟨P.l,P.vl⟩ := Subtype.ext ha
+  have link : (P.layout.graphNet g).hinges.Adj ((P.layout.index g).symm upper) a := by
+    rw [lid]
+    exact (P.layout.joined_vertices g _ _).mpr (Or.inl last)
+  unfold Net.petals
+  rw [hinges]
+  refine ⟨b,a,(P.layout.index g).symm lower,(P.layout.index g).symm upper,hb,ha,?_,?_,?_,?_⟩
+  · intro J ne points
+    apply (kept J).mpr
+    rw [← hb] at points ⊢
+    exact (N.facet_inter_iff b J).mpr ⟨ne,points⟩
+  · exact fun J => ⟨fun h => unique.unique h link,fun e => e.symm ▸ link⟩
+  · rw [base]
+    exact (P.layout.joined_vertices g _ _).mpr (Or.inl first)
+  rcases mid with eq | ⟨step,top,bot⟩
+  · exact Or.inl (congrArg (P.layout.index g).symm (Subtype.ext eq))
+  refine Or.inr ⟨(P.layout.joined_vertices g _ _).mpr (Or.inl step),?_,?_⟩
+  · rw [P.layout.index_inv,← image_inter (restore g).injective]
+    exact top.image _
+  · rw [P.layout.index_inv,← image_inter (restore g).injective]
+    exact bot.image _
+
 open Solid Solid.Layout in
 /-- Keep the same facet labels for the petal choice, the physical cut
 segments and the comparison between heights. -/
 private theorem labeled_petal {I : Type} (P : PetalSurface I)
     (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space)
+    (path : HasBridge P.V P.R P.r P.l)
     (τ : Subtype P.valid → Subtype P.valid → ℝ × ℝ)
     (run : Bloom.Scheduled (P.layout.graphNet g)
       (fun i j => τ (P.layout.index g i) (P.layout.index g j))) :
     ∃ D : EdgeUnfolding (restore g '' P.K),
-      D.PetalChoice (restore g '' P.V P.r) (restore g '' P.V P.l) ∧
+      (∀ N : Net (restore g '' P.K), N.hinges = D.hinges →
+        N.petals (restore g '' P.V P.r) (restore g '' P.V P.l)) ∧
       D.Folds ∧ D.NoExtraContacts ∧
       Caterpillar (restore g '' P.K) (restore g '' P.V P.r) (restore g '' P.V P.l)
         (graphCuts D.hinges) ∧
       ∃ e : P.net.tree.toTree.graph ≃g D.hinges,
         (∀ i, (e i).val = restore g '' P.V i.val) ∧
         Bloom.Scheduled D (fun i j => τ (e.symm i) (e.symm j)) := by
-  refine ⟨P.layout.graphNet g,P.layout.choice g P.net.tree P.net.base_hinges,
+  refine ⟨P.layout.graphNet g,labeled_bridge P g path,
     P.layout.folds g,P.layout.exact_contacts g,?_,⟨(P.layout.index g).symm,
       fun {i j} => P.layout.joined_vertices g i j⟩,P.layout.index_inv g,run⟩
   rw [layout_cuts,restore_image,restore_image,restore_image]
@@ -1632,7 +1676,7 @@ private theorem petal_family {b a : Finset Plane}
     rw [he,xyz_aff.convex_hull,image_union,xyz_layer,xyz_layer,hs,ht]
     rfl
   let g' := (Bloom.chartIso m).symm.trans g
-  have built := labeled_petal P g' τ (run pos g' P.layout)
+  have built := labeled_petal P g' (bridge_shape w pos) τ (run pos g' P.layout)
   dsimp only [P,PetalSurface.K,g'] at built
   rw [hn.lower,hn.upper,Bloom.normalized_body m eB eA g,Bloom.normalized_layer m eB 0 g,
     Bloom.normalized_layer m eA |h| g,restore_image g (hull _ _ _),hk,body] at built
@@ -1645,11 +1689,26 @@ private theorem petal_family {b a : Finset Plane}
     rw [← g.toHomeomorph.image_interior]
     exact (inside hb ha pos).image _
   obtain ⟨N,place,hinges⟩ := edge_net (solid_prism b a h hi) D folds contacts
-  refine ⟨N,N.petals_of_choice hinges choice,?_⟩
+  refine ⟨N,choice N hinges,?_⟩
   rw [hinges]
   refine ⟨cuts,e,fun i => ?_,timed_bloom D time N place hinges⟩
   rw [faces]
   simpa only [restore_image] using chart_labels m c h i.val g id scale
+
+abbrev petal_bloom_result (b a : Finset Plane) (h : ℝ) : Prop :=
+    ∃ N : Net (convexHull ℝ (cap b 0 ∪ cap a h)), N.motion ∧ N.petals (cap b 0) (cap a h)
+
+theorem petal_bloom_witness
+    {b a : Finset Plane} {h : ℝ}
+    (hb : (interior (convexHull ℝ (b : Set Plane))).Nonempty := by assumption)
+    (ha : (interior (convexHull ℝ (a : Set Plane))).Nonempty := by assumption)
+    (hi : (interior (convexHull ℝ (cap b 0 ∪ cap a h))).Nonempty := by assumption) :
+    petal_bloom_result b a h := by
+  unfold petal_bloom_result
+  rw [hull_caps] at hi ⊢
+  obtain ⟨_,_,_,_,_,all⟩ := petal_family hb ha
+  obtain ⟨N,petals,_,_,_,f,motion,_⟩ := all h (height_ne_zero hi)
+  exact ⟨N,⟨f,motion⟩,petals⟩
 
 private def Family (K : ℝ → Set Spec.Space) : Prop :=
   ∃ (I : Type) (H : SimpleGraph I) (S : I → Set Spec.Space) (τ : I → I → ℝ × ℝ),

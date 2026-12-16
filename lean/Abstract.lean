@@ -4,7 +4,6 @@ import Mathlib.Basic.SetLike.Basic
 import Mathlib.LinearAlgebra.AffineSpace.Dimension
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Set.Pairwise.Basic
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Topology.Connected.PathConnected
@@ -118,12 +117,6 @@ instance {P : Set Space} : SetLike (Facet P) Space :=
 ## Edge unfolding
 -/
 
-/-!
-Later declarations that use P take it as an implicit polyhedron parameter.
-Lean can infer P from an argument such as `F : Facet P`.
--/
-variable {P : Set Space}
-
 /-- An edge unfolding of a polyhedron P places one rigid copy of each
 of P's facets in the plane without overlap, forming an interior-connected
 polygonal region. -/
@@ -135,8 +128,8 @@ structure EdgeUnfolding (P : Set Space) where
   /-- Each facet's development preserves distances. -/
   rigid : ∀ F, Isometry (develop F)
   /-- Two points may coincide in the plane only if they were the same point
-  on P. This rules out both overlapping interiors and accidental boundary
-  contacts. A point on a cut may have several planar copies. -/
+  on P. This rules out overlapping interiors and boundary contacts between
+  distinct points of P. A point on a cut may have several planar copies. -/
   nonoverlap : ∀ F G : Facet P, ∀ (x : F) (y : G),
     develop F x = develop G y → (x : Space) = (y : Space)
   /-- The net is the union of the developed facets. Its interior must
@@ -155,6 +148,12 @@ theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
 ## Monotone blooming
 -/
 
+/-!
+Later declarations that use P take it as an implicit polyhedron parameter.
+Lean can infer P from an argument such as `F : Facet P`.
+-/
+variable {P : Set Space}
+
 /-- The hinge graph `U.hinges` of an edge unfolding U is a subgraph of the
 dual graph of P. The dual graph has one vertex per facet and joins facets
 that share a polyhedron edge. Two distinct facets are hinged exactly when their
@@ -162,7 +161,7 @@ planar copies share at least two points. (Hinge graphs are necessarily
 trees, but we do not need that fact.)
 
 `U.hinges.Adj F G` means the hinge between F and G is retained (not cut).
-`S.Nontrivial` means S contains two distinct points (as on a shared edge).
+`S.Nontrivial` means S contains at least two distinct points (as on a shared edge).
 `SimpleGraph.fromRel` makes the relation symmetric (but it already is)
 and excludes loops. -/
 def EdgeUnfolding.hinges (U : EdgeUnfolding P) : SimpleGraph (Facet P) :=
@@ -212,22 +211,25 @@ theorem prismatoids_bloom (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
 -/
 
 /-- A petal unfolding keeps every base edge and just one lid edge.
-We also require a bridge of at most two lateral facets.
-Two distinct facets share an edge exactly when they have at least two
-points in common.
+We require the bridge from base to lid to consist of one trapezoid
+(`F = G`) or two hinged triangles F and G. In the latter case F meets
+the lid at a single vertex and G meets the base at a single vertex.
 
 For a facet F, `↑F` denotes its underlying point set `(F : Set Space)`.
-`∃ b a : Facet 𝓟.body, ↑b = 𝓟.B ∧ ↑a = 𝓟.A ∧ …` pairs the base and lid
-with proofs that they are facets of `𝓟.body`, giving vertices b and a
-of the hinge graph.
-`∃! F, U.hinges.Adj F a` says exactly one facet F is hinged to the lid a.
-`U.hinges.edist b a` counts hinges on a shortest path from base b to
-lid a, or is ∞ if no path exists. Two intermediate facets give three hinges. -/
+`↑b = 𝓟.B ∧ ↑a = 𝓟.A` identifies b and a as the base and lid facets.
+Two distinct facets share an edge exactly when their intersection S
+contains at least two distinct points (`S.Nontrivial`).
+H ranges over all facets of `𝓟.body`, while F and G are the bridge facets.
+`∀ H, hinged H a ↔ H = G` says only G is hinged to the lid.
+`S.Subsingleton` means S contains at most one point. Every lateral
+facet meets both the base and the lid. -/
 def IsPetal (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
-  ∃ b a : Facet 𝓟.body, ↑b = 𝓟.B ∧ ↑a = 𝓟.A ∧
-    (∀ F ≠ b, (𝓟.B ∩ F).Nontrivial → U.hinges.Adj b F) ∧
-    (∃! F, U.hinges.Adj F a) ∧
-    U.hinges.edist b a ≤ 3
+  let hinged := U.hinges.Adj
+  ∃ b a F G : Facet 𝓟.body, ↑b = 𝓟.B ∧ ↑a = 𝓟.A ∧
+    (∀ H ≠ b, (𝓟.B ∩ H).Nontrivial → hinged b H) ∧
+    (∀ H, hinged H a ↔ H = G) ∧
+    hinged b F ∧
+    (F = G ∨ hinged F G ∧ (𝓟.A ∩ F).Subsingleton ∧ (𝓟.B ∩ G).Subsingleton)
 
 /-- A finite planar point set b spans a polygon if its convex hull has
 positive area. `(b : Set Plane)` views the finite set as a set of points. -/
