@@ -2,7 +2,8 @@
 
 Start with [Abstract.lean](Abstract.lean). Its definitions and five theorem
 statements suffice to assess the main claims of the
-[paper](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf).
+[paper](https://edemaine.github.io/prismatoid-unfolding/paper.pdf)
+and [technical overview](https://edemaine.github.io/prismatoid-unfolding/slop.pdf).
 Lean checks the proofs through [AbstractBridge.lean](AbstractBridge.lean).
 Use `import Abstract` for the namespace `Prismatoid.Abstract`.
 
@@ -234,7 +235,7 @@ with `Prismatoid` and end with the names in the table.
 
 The edge unfolding, blooming and all-height results cover every solid
 prismatoid. The prescribed-base and caterpillar conclusions assume two
-polygonal caps of positive area. The [paper](../edge-unfolding.tex)
+polygonal caps of positive area. The [technical overview](../slop.tex)
 gives the linear-time bound and the corrected height bound.
 The [Python tools](../python/) implement the selector and check examples.
 The modules Partition, Stopping and Strip support alternative arguments

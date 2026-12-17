@@ -33,4 +33,4 @@ directly in a browser. The last command requires Node.js and tests the
 animation and editor against the Python implementation.
 
 The separate [height example](height-example.html) opens directly
-and illustrates the overlap transition in Section 4 of the paper.
+and illustrates the overlap transition in Section 4 of the technical overview (`slop.pdf`).

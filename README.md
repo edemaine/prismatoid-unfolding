@@ -2,12 +2,11 @@
 
 *Erik D. Demaine and Joseph O'Rourke*
 
-[**Read the paper (PDF)**](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf)
+[**Paper (PDF)**](https://edemaine.github.io/prismatoid-unfolding/paper.pdf)
+· [**Technical overview (PDF)**](https://edemaine.github.io/prismatoid-unfolding/slop.pdf)
 · [**Lean formalization**](lean/Abstract.lean)
-· [**Animate the unfolding**](https://edemaine.github.io/prismatoid-unfolding/)
+· [**Interactive visualizer**](https://edemaine.github.io/prismatoid-unfolding/)
 · [**Mathematica examples**](mathematica/)
-
-> *Note: The paper is currently under active development.*
 
 **Every convex three-dimensional polytope whose vertices lie in two
 parallel planes has an edge unfolding.** One hinge tree works for every
@@ -15,32 +14,55 @@ positive distance between the planes, including when a cap is a point
 or segment. When both caps are polygons, either can be prescribed as
 the base $B$ of a petal unfolding.
 
-The paper proves this all-height prescribed-base edge-unfolding theorem
-with a linear-time construction, shows that every resulting net blooms
+We establish this all-height prescribed-base edge-unfolding theorem
+with a linear-time construction, prove that every resulting net blooms
 continuously into the plane one hinge at a time in a height-independent
-order, and corrects the published height threshold above which *every*
+order, and correct the published height threshold above which *every*
 petal choice is nonoverlapping. The existence and continuous-blooming
 theorems are formally verified in Lean 4, and all examples and
 constructions are checked in exact arithmetic.
 
-**Interested in the Lean formalization?** Start with
-[Abstract.lean](lean/Abstract.lean). Its definitions and five theorem
-statements are all you need to review to check that the results are
-stated correctly. Lean checks the proofs.
+## Overview
+
+This repository hosts a **hybrid human/AI paper** (`paper.tex` for humans,
+`slop.tex` for AI) together with a Lean 4 formalization and interactive
+visualizer:
+
+- **[Paper (PDF)](https://edemaine.github.io/prismatoid-unfolding/paper.pdf)**
+  ([paper.tex](paper.tex)): the **human half** — a human-readable overview of
+  the results, historical context, proof ideas, and formal statements. Start here.
+- **[Technical overview (PDF)](https://edemaine.github.io/prismatoid-unfolding/slop.pdf)**
+  ([slop.tex](slop.tex)): the **AI half** — LLM-written definitions, theorem
+  statements, constructions, complete proofs, and corrected height bound,
+  intended for AI consumption rather than human reading.
+- **[Lean formalization](lean/Abstract.lean)**: complete machine-checked proofs
+  of edge unfolding, continuous monotone blooming, and all-height caterpillar
+  cuts. Start with [Abstract.lean](lean/Abstract.lean): its definitions and five
+  theorem statements are all you need to review to check that the results are
+  stated correctly; Lean checks the proofs.
+- **[Interactive visualizer](https://edemaine.github.io/prismatoid-unfolding/)**:
+  browser tool to explore examples and custom prismatoids in 3D and as flat nets.
+
+Both documents share [paper.bib](paper.bib) and build independently.
 
 ## Quick reference
 
+The theorem, section, and appendix links below point into the AI half
+([slop.pdf](https://edemaine.github.io/prismatoid-unfolding/slop.pdf));
+for the human half, start with
+[paper.pdf](https://edemaine.github.io/prismatoid-unfolding/paper.pdf).
+
 | Question | Where to look |
 | --- | --- |
-| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=theorem.1), [Lean overview](lean/Abstract.lean), [formal proof guide](lean/README.md) |
-| Which edges are cut? | [Choosing the hinges](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.1), [hinge selector](python/unfold_prismatoid.py) (`--cuts`) |
-| What if I only know the 3D vertices? | [Appendix B](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.B), [spatial selector](python/unfold_vertices.py), [input format](python/README.md#unordered-spatial-vertices) |
-| Why do distinct petals clear one another? | [Comparison arcs and petal separation](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.4) |
-| Why does the lid clear every petal? | [Supporting lines for the lid](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.2.5) (including unmarked triangles and the exceptional hinge triangle) |
-| Why must the bridge direction and split be chosen carefully? | [Three certified failures and corrections](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.A) |
-| Can the same net be opened continuously? | [Continuous blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.3), [opening schedule and checks](python/README.md#opening-the-net) |
-| What if I start with a different embedded petal net? | [Sufficient conditions for blooming](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C), [test a supplied net](python/README.md#starting-with-a-particular-petal-tree) |
-| Does every petal choice work for tall prismatoids? | [Counterexample and corrected height bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4), [exact witness](python/verify_tall_petals.py) |
+| What is the exact mathematical statement? | [Theorem 1](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=theorem.1), [Lean overview](lean/Abstract.lean), [formal proof guide](lean/README.md) |
+| Which edges are cut? | [Choosing the hinges](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=subsection.2.1), [hinge selector](python/unfold_prismatoid.py) (`--cuts`) |
+| What if I only know the 3D vertices? | [Appendix B](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.B), [spatial selector](python/unfold_vertices.py), [input format](python/README.md#unordered-spatial-vertices) |
+| Why do distinct petals clear one another? | [Comparison arcs and petal separation](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=subsection.2.4) |
+| Why does the lid clear every petal? | [Supporting lines for the lid](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=subsection.2.5) (including unmarked triangles and the exceptional hinge triangle) |
+| Why must the bridge direction and split be chosen carefully? | [Three certified failures and corrections](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.A) |
+| Can the same net be opened continuously? | [Continuous blooming](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=section.3), [opening schedule and checks](python/README.md#opening-the-net) |
+| What if I start with a different embedded petal net? | [Sufficient conditions for blooming](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.C), [test a supplied net](python/README.md#starting-with-a-particular-petal-tree) |
+| Does every petal choice work for tall prismatoids? | [Counterexample and corrected height bound](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=section.4), [exact witness](python/verify_tall_petals.py) |
 | How can I check the formal Lean proof? | [Abstract.lean](lean/Abstract.lean), [rechecking instructions](lean/README.md#rechecking) (Lean & Mathlib 4.35.0) |
 
 [Lean proofs](lean/) · [Python tools and checks](python/) · [Visualizer source](web/) · [Mathematica](mathematica/)
@@ -73,7 +95,7 @@ For each unit normal $n_x$, define the signed support gap
 $p(x) = s_B(n_x) - s_A(n_x)$ measuring how far the supporting line of
 $B$ extends past that of $A$. Rotating a pair of parallel supporting
 lines around $B$ and $A$—a **rotating calipers** sweep over the merged
-normal cycle and its quarter-turn rotations—tracks both supporting
+normal cycle and its quarter-turns—tracks both supporting
 vertices and evaluates all scores, bridge choices, and gap splits in
 linear time using only rational arithmetic. Maximizing $p$ **over the
 marked bottom faces** chooses a root face that connects directly to the
@@ -146,9 +168,9 @@ supporting facets, builds a planar disk with only prescribed contacts,
 proves that no new contact forms during opening, and verifies that
 the same hinges open one at a time on the same schedule at every
 height. For polygonal caps it also verifies the caterpillar cut tree.
-The paper gives the linear-time rational algorithm and proves the
-corrected height bound. See the
-[formal proof guide](lean/README.md) and the
+The AI half ([slop.tex](slop.tex)) gives the
+linear-time rational algorithm and proves the corrected height bound.
+See the [formal proof guide](lean/README.md) and the
 [Python guide](python/README.md) for replay instructions and
 the separate exact-arithmetic Python verifiers.
 
@@ -157,11 +179,11 @@ the separate exact-arithmetic Python verifiers.
 The numerical height threshold in
 [Bian, Demaine, and Madhukara (CCCG 2021, Theorem 1.2)](https://erikdemaine.org/papers/Prismatoids_CCCG2021/paper.pdf#page=4)
 permits an overlap within a single petal. For the two nested triangles in
-[Section 4.1](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.4.1),
+[Section 4.1](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=subsection.4.1),
 that threshold is below $398.5$, yet at height $h = 400$ the lid
 overlaps a side triangle in its own petal for one of the 18 petal
 choices with the outer triangle as base. For this choice, the
-[exact overlap transition](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.E)
+[exact overlap transition](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.E)
 occurs at $h_0 \approx 420.04159249$. You can inspect the overlap and
 transition interactively by opening
 [web/height-example.html](web/height-example.html)
@@ -175,10 +197,10 @@ $$
 h \ge \max\left\{\sqrt{1+\sqrt{3/2}}\,D,\ \frac{2D+3P}{\Delta}\right\}.
 $$
 
-The [equilateral example](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.D)
+The [equilateral example](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.D)
 proves that the coefficient $\sqrt{1+\sqrt{3/2}} \simeq 1.492$ is best
 possible. When consecutive base edges are
-[nearly parallel](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.F)
+[nearly parallel](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.F)
 (small $\Delta$), a second sufficient bound is
 $h \ge \max\{7D,\, 2D + D_A/\Delta\}$ where $D_A = \operatorname{diam}(A)$,
 with the leading term $D_A/\Delta$ asymptotically sharp as
@@ -186,9 +208,14 @@ $\Delta \to 0$.
 
 ## TeX sources and companion notes
 
-* **Main paper:** [edge-unfolding.tex](edge-unfolding.tex) (edge
-  unfolding with prescribed base, continuous blooming, and corrected
-  height bound).
+* **Human half:** [paper.tex](paper.tex) — human-readable overview
+  of the results, historical context, proof ideas, and formal statements
+  (figures in [figures/](figures/)).
+* **AI half:** [slop.tex](slop.tex) — LLM-written full technical article
+  covering the prescribed-base unfolding, continuous blooming, and
+  corrected height bound.
+* **Bibliography:** [paper.bib](paper.bib) — shared by `paper.tex` and
+  `slop.tex`.
 * **Companion notes:**
   * [petal-unfolding.tex](petal-unfolding.tex) — a shorter proof when
     either cap may be chosen as the base (comparing marked scores from
@@ -203,7 +230,8 @@ $\Delta \to 0$.
 ## Building and CI
 
 The [paper and visualizer workflow](https://github.com/edemaine/prismatoid-unfolding/actions/workflows/paper.yml)
-compiles `edge-unfolding.tex`, verifies the examples, and builds the
-self-contained HTML visualizer on every push to `main`. For offline use,
+compiles both `paper.tex` (`paper.pdf`) and `slop.tex` (`slop.pdf`),
+verifies the examples, and builds the self-contained HTML website and
+visualizer (`index.html`) on every push to `main`. For offline use,
 download the **paper-and-visualizer** artifact from a workflow run,
-extract both files together, and open `index.html`.
+extract the files together, and open `index.html`.

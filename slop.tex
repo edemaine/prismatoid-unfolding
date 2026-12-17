@@ -1,11 +1,18 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
-\usepackage{booktabs,enumitem}
-\usepackage[letterpaper,margin=.92in]{geometry}
+\usepackage{libertine}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage[libertine]{newtxmath}
+\usepackage[scaled=0.96]{zi4}
+\usepackage{upquote}
+\usepackage{mathrsfs}
+\usepackage{microtype}
+\usepackage{booktabs,enumitem,tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
-\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Edge unfolding of convex prismatoids},
   pdfauthor={Erik D. Demaine and Joseph O'Rourke},
   pdfsubject={Petal unfoldings, continuous blooming, and a corrected height bound.}}
@@ -22,6 +29,7 @@
 \definecolor{guide}{HTML}{923D6E}
 \definecolor{ink}{HTML}{253444}
 \definecolor{hit}{HTML}{AC304D}
+\definecolor{figorange}{RGB}{217,107,38}
 
 \tikzset{
   poly/.style={draw=ink, line width=.55pt, line join=round},
@@ -48,16 +56,40 @@
 \newcommand{\dd}{\,d}
 \newcommand{\ve}{\varepsilon}
 
-\setlist{itemsep=2pt,topsep=4pt}
-\setlength{\emergencystretch}{1em}
-\raggedbottom
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\urlstyle{same}
+
+% Force \boldmath in \section etc. titles without upsetting hyperref.
+% Warning: Redefines all instances of \bfseries to turn on \boldmath too.
+\let\realbfseries=\bfseries
+\def\bfseries{\realbfseries\boldmath}
+
+% Put figures and text together
+\def\textfraction{0.01}
+\def\topfraction{0.99}
+\def\bottomfraction{0.99}
+\def\floatpagefraction{0.8}
+\def\dblfloatpagefraction{0.8}
+\setcounter{topnumber}{10}
+\setcounter{bottomnumber}{10}
+\setcounter{totalnumber}{20}
 
 \title{Edge Unfolding of Convex Prismatoids}
 \author{Erik D. Demaine \and Joseph O'Rourke}
-\date{Working draft (under development)}
+\date{}
 
 \begin{document}
 \maketitle
+
+\begin{tcolorbox}[colback=figorange!6!white,colframe=figorange!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+\textbf{Warning:} This technical article (\texttt{slop.tex}) is the \emph{AI half} of a
+\emph{hybrid human/AI paper}: it was written by large language models (LLMs) and is intended
+for AI consumption rather than human reading.
+See \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo}
+for the human half (\href{https://edemaine.github.io/prismatoid-unfolding/paper.pdf}{\texttt{paper.pdf}}),
+the interactive visualizer, and the complete Lean~4 code that verifies the proof.
+\end{tcolorbox}
 
 \begin{abstract}
 We prove that every convex prismatoid---that is, every three-dimensional
@@ -3565,7 +3597,12 @@ proves the asymptotic sharpness of $D_A/\Delta$.
 \end{proof}
 
 \begingroup\small
+\AddToHook{cmd/thebibliography/after}{%
+  \setlength\itemsep{0pt}%
+  \setlength\parskip{0pt}%
+}
+
 \bibliographystyle{alpha}
-\bibliography{edge-unfolding}
+\bibliography{paper}
 \endgroup
 \end{document}

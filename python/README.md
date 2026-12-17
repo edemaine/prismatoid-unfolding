@@ -4,8 +4,9 @@ Run these commands from this directory with Python 3. The selectors
 and exact checks use the standard library. The optional viewer test
 also uses Node.js.
 
-The [paper](../edge-unfolding.tex) gives the construction in Section 2
-and the opening schedule in Section 3. For the general proofs, see
+The [technical overview](../slop.tex) gives the construction in Section 2
+and the opening schedule in Section 3 (see [paper.tex](../paper.tex) for
+the human-readable overview). For the general proofs, see
 the [Lean guide](../lean/). See also the [Mathematica notebook](../mathematica/).
 
 ## Selecting the hinges
@@ -135,7 +136,7 @@ The lid is on the second forward triangle. The last four steps roll
 onto `B0`, then `A0`, then `A1`, and swing down the lid. The
 [checker](open_petal.py) first verifies the final net exactly at
 the specified height, including all boundary contacts. It then
-applies the conditions in [Appendix C](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.C).
+applies the conditions in [Appendix C](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.C).
 
 * `normal spans` means all inward fans span at most a quarter-turn.
   This includes every embedded petal net whose base angles are all
@@ -274,12 +275,12 @@ footprints and pass `--base B --height 400 --cuts --order`.
 The [interactive close-up](../web/height-example.html) shows the
 change in signed distance at the critical height. The verifier checks
 opposite signs at 420.0415924923 and 420.0415924924 with exact arithmetic.
-[Appendix E](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.E) proves uniqueness
+[Appendix E](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.E) proves uniqueness
 and treats all 18 choices above height 375.
 
-A second example verifies the [negative projection term](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=subsection.4.5)
+A second example verifies the [negative projection term](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=subsection.4.5)
 for a pentagonal lid and the strictly positive sum over the whole chain.
-Six [small-turn examples](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=appendix.F) certify
+Six [small-turn examples](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.F) certify
 overlaps with \(h\Delta/D_A>0.998\), three with strictly nested triangles
 and no trapezoids. The same trees pass all 147 face-pair tests above
 the second sufficient bound. The general bounds and their sharpness
@@ -375,7 +376,7 @@ two-triangle bridge forces a cut on each cap. The same bridge works
 for every positive height after two triangles are reattached for the
 range through height 16. Every footprint coordinate may vary independently
 by up to \(2^{-19}\). The verifier tests 45 face pairs in each height
-interval and applies the [corrected bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4)
+interval and applies the [corrected bound](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=section.4)
 above height 1,024. The new threshold is below 680 on this box.
 
 Run the [decagon verifier](verify_decagon.py) with `python verify_decagon.py`
@@ -440,7 +441,7 @@ Flipping the solid vertically preserves the same cut tree.
   applies to the same petal tree. The calculation verifies that the
   attached cap's perimeter is below 7, the combined projected diameter
   is below 3, and the sine of every positive base exterior turn exceeds \(1/3\).
-  Hence the [corrected bound](https://edemaine.github.io/prismatoid-unfolding/edge-unfolding.pdf#nameddest=section.4) is below
+  Hence the [corrected bound](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=section.4) is below
   \(\max\{3\sqrt{1+\sqrt{3/2}},3(2\cdot3+3\cdot7)\}=81\).
 
 ## A nonnested hexagon pair without a band unfolding at height 15

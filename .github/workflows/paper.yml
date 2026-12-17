@@ -22,15 +22,16 @@ jobs:
       - name: Install LaTeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-extra texlive-pictures lmodern
-      - name: Build manuscript
+          sudo apt-get install -y --no-install-recommends latexmk texlive-latex-extra texlive-pictures texlive-fonts-recommended texlive-fonts-extra
+      - name: Build manuscripts
         run: |
           mkdir -p build _site
-          latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir=build edge-unfolding.tex
-          cp build/edge-unfolding.pdf _site/
+          latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir=build paper.tex
+          latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir=build slop.tex
+          cp build/paper.pdf build/slop.pdf _site/
       - name: Verify examples and build animation
         run: |
-          python3 python/draw_prismatoid.py --check --paper edge-unfolding.pdf --out _site/index.html
+          python3 python/draw_prismatoid.py --check --paper paper.pdf --slop slop.pdf --out _site/index.html
           python3 python/verify_prismatoid_opening.py --viewer
       - uses: actions/upload-artifact@v7
         with:

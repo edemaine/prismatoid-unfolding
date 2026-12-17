@@ -41,7 +41,13 @@
 * { box-sizing: border-box }
 body { color: var(--ink); margin: 0 auto; font: 14px/1.45 var(--font); max-width: 920px }
 main { margin: 24px 14px }
-.title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 18px }
+.title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px }
+.authors { margin: -4px 0 12px; color: var(--sub); font-size: 14px }
+.intro { margin: 0 0 16px; padding: 12px 14px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius, 10px); line-height: 1.5 }
+.intro p { margin: 0 0 8px }
+.intro ul { margin: 0; padding-left: 18px }
+.intro li { margin: 4px 0 }
+.intro code { font: 12.5px var(--mono) }
 h1 { font: 600 clamp(24px,4vw,34px)/1.15 Georgia,serif; margin: 0; letter-spacing: -.025em }
 a { color: var(--ink); text-underline-offset: 4px }
 #speed { flex: none; font-size: 13px }
@@ -141,7 +147,8 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
 </head>
 <body>
 <main>
-<div class="title"><h1>Edge unfolding of convex prismatoids</h1><!--PAPER--></div>
+<div class="title"><h1>Edge unfolding of convex prismatoids</h1></div>
+<!--PAPER-->
 <header>
   <select id="sample" aria-label="Example"></select>
   <button id="custom" aria-pressed="false">Draw your own</button>

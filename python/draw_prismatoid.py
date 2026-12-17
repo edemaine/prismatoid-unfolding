@@ -77,14 +77,43 @@ def record(name, bottom, top, height, squared=None, check=False):
     return dict(name=name, height=float(height), xy=xy, views=views)
 
 
-def page(cases, paper=None):
+def page(cases, paper=None, slop=None):
     from html import escape
     web = Path(__file__).resolve().parents[1] / "web"
     template = (web / "prismatoid_view.html").read_text(encoding="utf-8")
     selector = (web / "custom_prismatoid.js").read_text(encoding="utf-8")
     template = template.replace("/*CUSTOM*/", selector)
-    if paper:
-        template = template.replace("<!--PAPER-->", f'<a href="{escape(paper)}">Read the paper (PDF)</a>')
+    if paper or slop:
+        items = []
+        if paper:
+            items.append(
+                f'<li><strong><a href="{escape(paper)}">Paper (PDF)</a></strong> — '
+                'The <em>human half</em>: a human-readable overview of the results, proof ideas, and formal statements.</li>'
+            )
+        if slop:
+            items.append(
+                f'<li><strong><a href="{escape(slop)}">Technical overview (PDF)</a></strong> — '
+                'The <em>AI half</em>: LLM-written definitions, constructions, and proofs, intended for AI rather than human reading.</li>'
+            )
+        items.append(
+            '<li><strong><a href="https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean">Lean 4 formalization</a></strong> — '
+            'Complete machine-checked proofs in the '
+            '<a href="https://github.com/edemaine/prismatoid-unfolding">GitHub repository</a>; '
+            'review <code>Abstract.lean</code> for the definitions and theorem statements.</li>'
+        )
+        intro = (
+            '<p class="authors">'
+            '<a href="https://erikdemaine.org/">Erik D. Demaine</a> · '
+            '<a href="https://www.smith.edu/people/joseph-orourke">Joseph O\'Rourke</a></p>\n'
+            '<section class="intro">\n'
+            '  <p><strong>Every convex prismatoid has an edge unfolding that blooms continuously</strong> '
+            'using one height-independent hinge tree. This project is a <em>hybrid human/AI paper</em> '
+            '(<code>paper.tex</code> for humans, <code>slop.tex</code> for AI), '
+            'accompanied by a Lean 4 formalization and the interactive visualizer below:</p>\n'
+            '  <ul>\n    ' + '\n    '.join(items) + '\n  </ul>\n'
+            '</section>'
+        )
+        template = template.replace("<!--PAPER-->", intro)
     payload = json.dumps(cases, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
     return template.replace("/*CASES*/[]", payload)
 
@@ -93,12 +122,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, nargs="*")
     parser.add_argument("--out", type=Path, required=True, help="new file for the standalone HTML")
-    parser.add_argument("--paper", help="relative path to the companion PDF")
+    parser.add_argument("--paper", help="relative path to the human-half paper PDF")
+    parser.add_argument("--slop", help="relative path to the AI-half technical overview PDF")
     parser.add_argument("--check", action="store_true",
                         help="also verify the initial examples at the displayed heights")
     args = parser.parse_args()
     inputs = map(read_case, args.input) if args.input else examples()
-    result = page([record(*case, check=args.check) for case in inputs], args.paper)
+    result = page([record(*case, check=args.check) for case in inputs], args.paper, args.slop)
     with args.out.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(result)
 

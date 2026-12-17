@@ -1,0 +1,406 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[libertine]{newtxmath}
+\usepackage[scaled=0.96]{zi4}
+\usepackage{upquote}
+\usepackage{mathrsfs}
+\usepackage{microtype}
+\usepackage[shortlabels]{enumitem}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{figblue}{RGB}{41,110,166}
+
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\urlstyle{same}
+
+% Force \boldmath in \section etc. titles without upsetting hyperref.
+% Warning: Redefines all instances of \bfseries to turn on \boldmath too.
+\let\realbfseries=\bfseries
+\def\bfseries{\realbfseries\boldmath}
+
+% Put figures and text together
+\def\textfraction{0.01}
+\def\topfraction{0.99}
+\def\bottomfraction{0.99}
+\def\floatpagefraction{0.8}
+\def\dblfloatpagefraction{0.8}
+\setcounter{topnumber}{10}
+\setcounter{bottomnumber}{10}
+\setcounter{totalnumber}{20}
+
+\newcommand{\hide}[1]{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{cor}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{conj}[theorem]{Conjecture}
+\newtheorem{op}{Open Problem}
+\newtheorem{claim}[lemma]{Claim}
+
+
+%For labels of items.
+\newcommand{\lemlab}[1]{\label{lemma:#1}}
+\newcommand{\thmlab}[1]{\label{therom:#1}}
+%\newcommand{\exlab}[1]{\label{ex:#1}}
+%\newcommand{\proplab}[1]{\label{prop:#1}}
+\newcommand{\corlab}[1]{\label{cor:#1}}
+%\newcommand{\deflab}[1]{\label{def:#1}}
+\newcommand{\tablab}[1]{\label{tabl:#1}} %something wrong, not sure what
+\newcommand{\figlab}[1]{\label{fig:#1}}
+\newcommand{\seclab}[1]{\label{sec:#1}}
+\newcommand{\rmklab}[1]{\label{rmk:#1}}
+
+\newcommand{\lemref}[1]{\ref{lemma:#1}}
+\newcommand{\thmref}[1]{\ref{therom:#1}}
+\newcommand{\corref}[1]{\ref{cor:#1}}
+%\newcommand{\propref}[1]{\ref{prop:#1}}
+%\newcommand{\exref}[1]{\ref{ex:#1}}
+%\newcommand{\defref}[1]{\ref{def:#1}}
+%\newcommand{\chapref}[1]{\ref{chap:#1}}
+\newcommand{\secref}[1]{\ref{sec:#1}}
+%\newcommand{\eqref}[1]{\ref{eq:#1}}
+\newcommand{\figref}[1]{\ref{fig:#1}}
+\newcommand{\tabref}[1]{\ref{tabl:#1}}
+\newcommand{\rmkref}[1]{\ref{rmk:#1}}
+
+
+\def\a{{\alpha}}
+\def\b{{\beta}}
+\def\q{{\theta}}
+% Blackboard R for real numbers, S for sphere (\S taken someplace, so \Sph).
+\def\P{{\mathcal P}}
+\def\r{{\rho}}
+%\def\s{{\sigma}}
+%\def\S{{\Sigma}}
+% \def\Q{{\mathcal Q}}
+\def\C{{\mathcal C}}
+% \def\X{{\mathcal X}}
+\def\G{{\Gamma}}
+\def\g{{\gamma}}
+%\def\l{{\lambda}}
+% \def\L{{\Lambda}}
+%\def\k{{\kappa}}
+%\def\o{{\omega}}
+%\def\O{{\Omega}}
+\def\d{{\delta}}
+\def\e{{\varepsilon}}
+\def\t{{\tau}}
+\def\f{{\phi}}
+%\def\hull{\mathop{\rm hull}\nolimits}
+%\def\sp{\mathop{\rm sp}\nolimits}
+%Special, problematical symbols:
+%\def\Q{{\mathcal Q}}
+%\def\p{{P}}
+%\def\p*{{P^*}}%\def\p1{{P_1}}
+%\def\p2{{P_2}}
+\def\bP{{\partial P}}
+\def\bA{{\partial A}}
+\def\bB{{\partial B}}
+
+\def\R{{\mathbb{R}}}
+\def\Sph{{\mathbb{S}}}
+%\def\Sk{{\operatorname{Sk}}}
+\def\int{{\operatorname{int}}}
+
+\newcommand{\squeezelist}{\setlength{\itemsep}{0pt}}
+%\newcounter{abc}
+
+\def\defn#1{\textit{\textbf{\boldmath #1}}}
+
+%Paragraph-like, but not a \paragraph{}, which is a 4th-level section and often spaces too much
+%Includes period.
+\newcommand{\mypara}[1]{
+\medskip%
+\noindent\textbf{#1}.}%title
+
+% Commenting; suggested text
+% Use {red} for comments, other colors for suggested text.
+\newcommand{\JOR}[1]{{\color{red} JOR: [#1]}}
+\newcommand{\jor}[1]{{\color{cyan} #1}}
+
+
+
+
+\title{%
+Prismatoids Edge-Unfold to Nets, and Bloom
+}%title
+
+\author{
+Erik D. Demaine\thanks{
+MIT, \texttt{edemaine@mit.edu}}
+\and
+Joseph O'Rourke\thanks{
+Smith College, \texttt{jorourke@smith.edu}}
+}%author
+
+
+\date{}
+
+\begin{document}
+\maketitle
+
+
+
+\begin{abstract}
+We report on an AI-assisted proof that
+%in a sense completes earlier work and
+establishes that every prismatoid has an edge unfolding to a net.
+Moreover, the unfolding can be ``bloomed,''
+opened on a schedule that avoids self-crossing of the rigid faces
+as they unfold from 3D to the 2D net.
+Our exposition is in two parts.
+The first sketches the historical context and the high-level proof structure,
+referring to a public repository for details~\cite{ErikPrismatoidRepo}.
+The second part annotates the Lean proofs
+detailed in the repository.
+\JOR{Feel free to rewrite.}
+\end{abstract}
+
+\begin{tcolorbox}[colback=figblue!6!white,colframe=figblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+This paper (\texttt{paper.tex}) is the \emph{human half} of a \emph{hybrid human/AI paper}:
+it gives a human-readable overview of the results, proof ideas, and formal theorem statements.
+The proof is verified in Lean~4. See Section~\secref{AI} for details of our approach, and
+\href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo}
+for the complete Lean code, interactive visualizer, and the companion AI half
+(\href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{\texttt{slop.pdf}}).
+\end{tcolorbox}
+
+
+\section{Introduction}
+Despite the recent breakthrough by Barish showing that there are convex polyhedra
+with no edge unfolding to a net, settling ``D{\"u}rer's problem'' in the negative~\cite{BarishDurerRepo}~\cite{ErikDurerRepo},
+it remained unknown whether every prismatoid has a net.
+We report on an AI-assisted proof (verified in Lean 4) that
+in a sense completes earlier work and shows
+that indeed every prismatoid has an edge unfolding to a net.
+Moreover, the unfolding can be continuously ``bloomed'' without self-crossing as
+explained in Section~\secref{Blooming}.
+
+The research on D{\"u}rer's problem seeks to understand when a convex polyhedron
+has a \defn{net}, a nonoverlapping edge unfolding.
+We use \defn{edge unfolding} to mean nonoverlapping, and \defn{overlap} to mean strict overlap, sharing interior points.
+
+Among the various special classes of polyhedra investigated
+in this regard are prismoids and prismatoids.
+A \defn{prismoid} is the convex hull of two convex polygons in parallel planes,
+$B$ the base below and $A$ the top above, where $A$ is
+angularly similar to $B$ and aligned so the edges of $A$ are parallel to the edges of $B$.
+The lateral faces of a prismoid are trapezoids.
+All prismoids are known to have a net via an easy proof~\cite{o-upwo-01}.
+
+%See Fig.~\figref{Example1_3D}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/Example1_3D}
+\caption{A prismatoid, unfolded in Fig.~\figref{h2000_labels}.}
+\figlab{Example1_3D}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
+A \defn{prismatoid} is the convex hull of two convex polygons $B$ and $A$ in parallel planes
+with no restrictions on the shapes of $B$ and $A$.
+See Fig.~\figref{Example1_3D}.
+This is a considerably wider class of polyhedra, and despite
+effort it remained open whether
+every prismatoid has an edge unfolding to a net.
+%
+Effort included several papers and two Ph.D. theses,
+spanning more than twenty years:
+\cite{a-rps-05},
+\cite{orourke-band},
+\cite{band},
+\cite{o-ufncp-13},
+\cite{radons},
+\cite{radons2022discrete}.
+Instead of summarizing these results, we focus on~\cite{o-ufncp-13},
+because the new proof follows the incomplete proof in this paper.
+
+\section{Notation}
+The bottom and top convex polygons are $B$ below and $A$ above,
+separated by height $h$.
+Vertices of $B$ are $b_i$; vertices of $A$ are $a_j$.
+Each $B$-triangle $B_i$ shares an edge with $B$;
+each $A$-triangle $A_j$ shares an edge with $A$.
+Lateral edges $a_i b_j$ are called \defn{ribs}.
+See Fig.~\figref{h2000_labels}.
+To edge-unfold, edges are either cut or remain hinges.
+The cut edges form a spanning tree of the vertices.
+
+A \defn{petal unfolding} of a prismatoid retains all base $B$ edges
+as hinges, and cuts all but one $A$ edge, the \defn{bridge}.
+The $A$-triangles incident to one $B$-vertex $b_i$ form
+an \defn{$A$-fan}.
+If a fan is non-empty, its $A$-triangles need to be split by a cut rib
+with one portion rotating counterclockwise (ccw) about $b_i$ and
+the remaining portion rotating clockwise (cw).
+(Just by happenstance, in Fig.~\figref{h2000_labels}, all fans
+turn as a unit without being split into ccw/cw portions.)
+
+\section{Old \& New Algorithms}
+Three results on petal unfoldings from~\cite{o-ufncp-13} are:
+\begin{enumerate}[(a)]
+\item For a given height $h$, not every $A$-fan splitting avoids overlap.
+\item But there is a splitting that avoids overlap except possibly with $A$.
+\item The cut tree implied by the fan-splitting can be chosen
+so that (b) holds for all $h>0$.
+\end{enumerate}
+Together (b) and (c) provide an algorithm to edge-unfold lid-less (or ``top-less'') prismatoids.
+
+%See Fig.~\figref{h2000_labels}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/h2000_labels}
+\caption{Prismatoid from Fig.~\figref{Example1_3D} unfolded into
+the plane of $B$.
+$B_i$ triangles (light blue) share an edge with $B$.
+$A$-fan triangles (orange) share an edge with $A$.}
+\figlab{h2000_labels}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
+\bigskip
+To follow the lid-less algorithm but to go beyond, a new algorithm needs to achieve
+three goals:
+\begin{enumerate}[(1)]
+\item Choose a ``safe'' bridge edge that connects $A$ to an $A$-triangle.
+\item Choose to split each $A$-fan to avoid overlap with $A$ and with any other faces of the unfolded prismatoid.
+\item Prove that these choices work for all $h>0$ so that same cut tree suffices
+independent of $h$.
+\end{enumerate}
+
+
+The first step---the choice of a bridge $A$-triangle---is accomplished by \defn{rotating calipers}, a standard computational geometry tool, e.g., \cite{ht-cws-88}.
+As illustrated in Fig.~\figref{RotCalipers}, the choice is determined by
+the ``maximum support gap,'' identified by parallel rotating calipers, one
+supporting $B$ and the other supporting $A$,
+when $A$ is projected to the $B$-plane.
+There are details we skip here when adjacent $B$- and $A$-triangles are coplanar forming a trapezoid.
+
+%See Fig.~\figref{RotCalipers}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/RotCalipers}
+\caption{Rotating calipers in three supporting positions. Maximum separation indicated.}
+\figlab{RotCalipers}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
+Step~(2) considers the exterior angle $\beta_i$ at $b_i$ and splits the fan
+at a rib that is in some sense in the middle of $\beta_i$.
+We refer to the repository for the technical details.
+
+Step~(3)---proving these choices work for all $h>0$---requires using
+``bent'' arcs separating all $B$-triangles,
+ and carefully chosen tilted support lines to separate $A$ from all
+ other faces.
+ The need for care here is because there appears to be no natural
+ partitioning of the unfolding, so ad hoc separating arcs seem necessary.
+%For example, it is clear that $A$ cannot be attached to the convex hull
+See Fig.~\figref{h1_1000_5000} for multiple heights $h$.
+
+%See Fig.~\figref{h1_1000_5000}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/h1_1000_5000}
+\caption{$h = \e, 1, 5$ respectively, $\e \approx 0$.}
+\figlab{h1_1000_5000}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
+%\clearpage
+
+\section{Blooming}
+\seclab{Blooming}
+An edge unfolding of a convex polyhedron has a
+\defn{continuous blooming} if, treating its faces as rigid plates
+and its uncut edges as hinges,
+there is a continuous
+motion from the original 3D polyhedron
+to a flat 2D net,
+while avoiding intersection between the faces throughout the motion.
+As reported in~\cite{mp08},
+Robert Connelly conjectured that every convex polyhedron
+can be continuously bloomed, and moreover with dihedral angles opening monotonically.
+We now know that this cannot hold for convex polyhedra
+that have no net, but it remains interesting to identify polyhedra
+that can be bloomed, for those polyhedra can be manufactured
+by reversing the blooming to fold their nets to 3D.
+
+One of the few results in this area
+established two algorithms for blooming any convex polyhedron,
+but allowing general cut edges, not necessarily following polyhedron edges~\cite{bloom}.
+The only edge-unfolding blooming of which we are aware
+applies only to
+a somewhat artificial class of polyhedra~\cite{SkCL-CCCG}~\cite{ov-sklcp-2024}.
+Thus prismatoids are the first natural class of polyhedra
+known to have an edge-unfolding blooming.
+
+Here we proved that every prismatoid has a continuous, monotonic blooming.
+The edge-unfolding cut tree is identical to the one leading to a net, and the result holds for
+all $h>0$.
+The algorithm employs ideas in~\cite{bloom}.
+We sketch it below.
+
+Let $B_*$, the \defn{root} triangle, be the $B$-triangle that supports the bridge to $A$.
+\medskip
+%
+\begin{enumerate}[(1)]
+%
+\item Choose any $B$-triangle $B_i$ that is not the root $B_*$.
+$B_i$ may support an $A$-fan to either or both sides.
+%
+\item Let $\Pi_i$ be the plane containing $B_i$.
+Flatten $B_i$'s $A$-fans one rib-hinge at a time,
+starting from the outer $A$-triangle and working toward $B_i$.
+The result is that $B_i$ and its $A$-fans now lie in $\Pi_i$.
+Call this collection the \defn{petal} $p_i$.
+%
+\item Now rotate petal $p_i$ around $B_i$'s base edge down to the plane of $B$.
+%
+\item The root $B_*$ is handled a bit differently in several ways.
+One is that the root petal $p_*$
+is rotated to the plane of $B$ while $A$ remains rigidly attached at the
+bridge edge. Then lastly $A$ is rotated about that bridge edge to the plane of $B$.
+%
+\end{enumerate}
+
+One geometric difficulty is that in step~(2), portions of the $A$-fan for a petal
+may temporarily dip below $z=0$, the plane of $B$, while flattening to $\Pi_i$.
+The proof shows this can be handled by the same separating ``bent'' arcs used
+in the net argument.
+
+\section{Use of AI}
+\seclab{AI}
+\JOR{Erik.}
+
+\paragraph{Acknowledgements.}
+We benefitted from discussions with our MIT CompGeom colleagues.
+
+\AddToHook{cmd/thebibliography/after}{%
+  \setlength\itemsep{0pt}%
+  \setlength\parskip{0pt}%
+}
+
+\bibliographystyle{alpha}
+\bibliography{paper}
+
+
+\end{document}
