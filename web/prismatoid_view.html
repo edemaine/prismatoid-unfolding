@@ -194,7 +194,7 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
     <svg id="plan" role="img" aria-label="Two convex hulls in plan view"></svg>
   </figure>
   <figure>
-    <figcaption><b id="mode">Unfolding</b> <span id="path"></span></figcaption>
+    <figcaption><b id="mode">Net</b> <span id="path"></span></figcaption>
     <svg id="net" role="img" aria-label="Planar edge unfolding"></svg>
   </figure>
 </div>
@@ -211,7 +211,7 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
     <button id="play">Play</button>
     <button id="restart" aria-label="Return to the folded prismatoid">Restart</button>
     <button id="prev" aria-label="Previous hinge">‹</button>
-    <input id="time" type="range" min="0" step="0.001" value="0" aria-label="Opening progress">
+    <input id="time" type="range" min="0" step="0.001" value="0" aria-label="Blooming progress">
     <button id="next" aria-label="Next hinge">›</button>
     <select id="speed" aria-label="Playback speed">
       <option value="0.25">¼×</option><option value="0.5">½×</option>
@@ -359,7 +359,7 @@ function project(svg,box,pad=14) {
   return ([x,y,z=0])=>[w/2+sc*(x-box.cx),h/2-sc*(y-box.cy),z*sc];
 }
 let example, view, mech, end, radius3, camCenter, height, cut=null;
-let in3D=true, time=0, yaw=-0.29, pitch=0.83, playing=false, previous=0, animation=0;
+let in3D=true, time=0, showHinge=false, yaw=-0.29, pitch=0.83, playing=false, previous=0, animation=0;
 const color = c=>"var(--"+c+")";
 function faceColor(id) {
   if (id===view.base) return "base";
@@ -472,7 +472,7 @@ function drawNet() {
   net.replaceChildren();
   if (!mech) return;
   const parts=in3D ? mech.pose(time) : end;
-  const here=in3D && time<mech.steps.length ? mech.steps[Math.floor(time)] : null;
+  const here=in3D && (showHinge || time>0) && time<mech.steps.length ? mech.steps[Math.floor(time)] : null;
   const selected=cut && pairKey(...cut);
   const keys=new Map(mech.steps.map(s=>[pairKey(...s.axis),s]));
   const c3=in3D ? fitCenter(parts) : null;
@@ -536,12 +536,13 @@ function drawNet() {
     }
     const verb={fan:"Flatten",petal:"Lower",roll:"Roll onto",lid:"Swing down"};
     const n=mech.steps.length;
-    $("caption").textContent=here ? "Hinge "+(here.i+1)+" of "+n+" · "+verb[here.action]+" "+
+    $("caption").textContent=!here && time<=0 ? "Folded prismatoid ("+n+" hinges to open)." :
+      here ? "Hinge "+(here.i+1)+" of "+n+" · "+verb[here.action]+" "+
       here.moving+" around "+here.axis.join("–")+" · "+((time-here.i)*here.angle*180/Math.PI).toFixed(1)+
       "° / "+(here.angle*180/Math.PI).toFixed(1)+"°" :
       "All "+n+" hinges open. The planar net is complete.";
     $("time").value=time;
-    $("prev").disabled=time<=0;
+    $("prev").disabled=time<=0 && !showHinge;
     $("next").disabled=time>=n;
   }
 }
@@ -592,7 +593,7 @@ function explain() {
   $("motion").hidden=!in3D;
   $("flat").setAttribute("aria-pressed",!in3D);
   $("opening").setAttribute("aria-pressed",in3D);
-  $("mode").textContent=in3D?"Opening":"Unfolding";
+  $("mode").textContent=in3D?"Blooming":"Net";
   net.classList.toggle("tilt",in3D);
   document.querySelectorAll(".with-lid").forEach(el=>el.hidden=!view.lid_face);
 }
@@ -624,6 +625,7 @@ function setHeight(h) {
 function chooseBase(i,progress=0) {
   view=example.views[i];
   time=progress*view.opening.length;
+  showHinge=time>0;
   if (editing || $("sample").value==="") customBase=i;
   cut=null;
   $("bases").replaceChildren(...example.views.map((v,j)=>{
@@ -660,15 +662,24 @@ function scrub(t) {
 $("play").onclick=()=>{
   if (!mech || playing) { pause(); return }
   if (time>=mech.steps.length) time=0;
+  showHinge=true;
   playing=true;
   $("play").textContent="Pause";
   previous=performance.now();
   animation=requestAnimationFrame(clockTick);
 };
-$("time").oninput=e=>scrub(Number(e.target.value));
-$("restart").onclick=()=>{ camCenter=null; scrub(0) };
-$("prev").onclick=()=>scrub(Math.ceil(time)-1);
-$("next").onclick=()=>scrub(Math.floor(time)+1);
+$("time").oninput=e=>{ const t=Number(e.target.value); showHinge=t>0; scrub(t) };
+$("restart").onclick=()=>{ showHinge=false; camCenter=null; scrub(0) };
+$("prev").onclick=()=>{
+  if (time<=0) { pause(); showHinge=false; drawNet(); return }
+  showHinge=true;
+  scrub(Math.ceil(time)-1);
+};
+$("next").onclick=()=>{
+  if (time<=0 && !showHinge) { pause(); showHinge=true; drawNet(); return }
+  showHinge=true;
+  scrub(Math.floor(time)+1);
+};
 $("flat").onclick=()=>{ in3D=false; refresh() };
 $("opening").onclick=()=>{ in3D=true; refresh() };
 $("slider").oninput=e=>setHeight(Number((example.height*2**Number(e.target.value)).toPrecision(6)));
