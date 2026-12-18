@@ -24,9 +24,8 @@ constructions are checked in exact arithmetic.
 
 ## Overview
 
-This repository hosts a **hybrid human/AI paper** (`paper.tex` for humans,
-`slop.tex` for AI) together with a Lean 4 formalization and interactive
-visualizer:
+This repository hosts a **hybrid human/AI paper** together with a Lean 4
+formalization and interactive visualizer:
 
 - **[Paper (PDF)](https://edemaine.github.io/prismatoid-unfolding/paper.pdf)**
   ([paper.tex](paper.tex)): the **human half** — a human-readable overview of
@@ -189,12 +188,12 @@ transition interactively by opening
 [web/height-example.html](web/height-example.html)
 locally in a browser.
 
-Writing $D = \operatorname{diam}(A \cup B)$, $P = \operatorname{perimeter}(A)$,
+Writing $D = \mathrm{diam}(A \cup B)$, $P = \mathrm{perimeter}(A)$,
 and $\Delta$ for the minimum exterior angle of $B$ in radians, every
 petal choice embeds and blooms continuously whenever
 
 $$
-h \ge \max\left\{\sqrt{1+\sqrt{3/2}}\,D,\ \frac{2D+3P}{\Delta}\right\}.
+h \ge \max\left\lbrace \sqrt{1+\sqrt{3/2}} D, \frac{2D+3P}{\Delta} \right\rbrace.
 $$
 
 The [equilateral example](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.D)
@@ -202,7 +201,7 @@ proves that the coefficient $\sqrt{1+\sqrt{3/2}} \simeq 1.492$ is best
 possible. When consecutive base edges are
 [nearly parallel](https://edemaine.github.io/prismatoid-unfolding/slop.pdf#nameddest=appendix.F)
 (small $\Delta$), a second sufficient bound is
-$h \ge \max\{7D,\, 2D + D_A/\Delta\}$ where $D_A = \operatorname{diam}(A)$,
+$h \ge \max\lbrace 7D, 2D + D_A/\Delta \rbrace$ where $D_A = \mathrm{diam}(A)$,
 with the leading term $D_A/\Delta$ asymptotically sharp as
 $\Delta \to 0$.
 

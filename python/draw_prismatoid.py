@@ -96,19 +96,19 @@ def page(cases, paper=None, slop=None):
                 'The <em>AI half</em>: LLM-written definitions, constructions, and proofs, intended for AI rather than human reading.</li>'
             )
         items.append(
-            '<li><strong><a href="https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean">Lean 4 formalization</a></strong> — '
+            '<li><strong><a href="https://github.com/edemaine/prismatoid-unfolding/tree/main/lean">Lean 4 formalization</a></strong> — '
             'Complete machine-checked proofs in the '
             '<a href="https://github.com/edemaine/prismatoid-unfolding">GitHub repository</a>; '
-            'review <code>Abstract.lean</code> for the definitions and theorem statements.</li>'
+            'review <a href="https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean"><code>Abstract.lean</code></a> '
+            'for the definitions and theorem statements.</li>'
         )
         intro = (
             '<p class="authors">'
             '<a href="https://erikdemaine.org/">Erik D. Demaine</a> · '
-            '<a href="https://www.smith.edu/people/joseph-orourke">Joseph O\'Rourke</a></p>\n'
+            '<a href="https://www.science.smith.edu/~jorourke/">Joseph O\'Rourke</a></p>\n'
             '<section class="intro">\n'
             '  <p><strong>Every convex prismatoid has an edge unfolding that blooms continuously</strong> '
-            'using one height-independent hinge tree. This project is a <em>hybrid human/AI paper</em> '
-            '(<code>paper.tex</code> for humans, <code>slop.tex</code> for AI), '
+            'using one height-independent hinge tree. This project is a <em>hybrid human/AI paper</em>, '
             'accompanied by a Lean 4 formalization and the interactive visualizer below:</p>\n'
             '  <ul>\n    ' + '\n    '.join(items) + '\n  </ul>\n'
             '</section>'

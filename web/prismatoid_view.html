@@ -48,7 +48,7 @@ main { margin: 24px 14px }
 .intro ul { margin: 0; padding-left: 18px }
 .intro li { margin: 4px 0 }
 .intro code { font: 12.5px var(--mono) }
-h1 { font: 600 clamp(24px,4vw,34px)/1.15 Georgia,serif; margin: 0; letter-spacing: -.025em }
+h1 { font: 600 clamp(20px,2.95vw,27px)/1.15 Georgia,serif; margin: 0; letter-spacing: -.025em; text-wrap: balance }
 a { color: var(--ink); text-underline-offset: 4px }
 #speed { flex: none; font-size: 13px }
 header, .controls, .key, .edge-list, .figures, footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
@@ -110,7 +110,7 @@ pre { overflow-x: auto; padding: 8px; font: 12px/1.6 var(--mono); background: va
 #play { min-width: 64px; background: var(--ink); color: var(--sheet); font-weight: 600 }
 #time { flex: 1 1 100px; min-width: 55px; accent-color: var(--pick) }
 #caption { margin: 0 0 7px; font-size: 13px; font-variant-numeric: tabular-nums }
-#net.tilt { cursor: grab; touch-action: none }
+#net.tilt { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none }
 #net.tilt:active { cursor: grabbing }
 #status { font-size: 13px; color: var(--pick) }
 svg .active { stroke: var(--pick); stroke-width: 3 }
@@ -150,9 +150,9 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
 <div class="title"><h1>Edge Unfolding and Continuous Blooming of Convex Prismatoids</h1></div>
 <!--PAPER-->
 <header>
-  <select id="sample" aria-label="Example"></select>
-  <button id="custom" aria-pressed="false">Draw your own</button>
   <button id="random">Random example</button>
+  <select id="sample" aria-label="Examples"></select>
+  <button id="custom" aria-pressed="false">Draw your own</button>
   <div class="controls" style="margin:0"><span>Base</span><div id="bases" role="group" aria-label="Prescribed base"></div></div>
 </header>
 <section id="editor" hidden>
@@ -554,7 +554,7 @@ function setHeight(h) {
 function chooseBase(i,progress=0) {
   view=example.views[i];
   time=progress*view.opening.length;
-  if (editing) customBase=i;
+  if (editing || $("sample").value==="") customBase=i;
   cut=null;
   $("bases").replaceChildren(...example.views.map((v,j)=>{
     const b=document.createElement("button");
@@ -609,18 +609,23 @@ $("height").onchange=e=>{
 $("reset").onclick=()=>setHeight(example.height);
 $("viewzero").onclick=()=>{ yaw=-.29; pitch=.83; refresh() };
 let drag=null;
+net.ondragstart=e=>e.preventDefault();
 net.onpointerdown=e=>{
-  if (!in3D || !mech) return;
-  net.setPointerCapture(e.pointerId);
-  drag=[e.clientX,e.clientY,yaw,pitch];
+  if (!in3D || !mech || e.button!==0) return;
+  e.preventDefault();
+  try { net.setPointerCapture(e.pointerId); } catch {}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};
 };
-net.onpointermove=e=>{
-  if (!drag) return;
-  yaw=drag[2]+(e.clientX-drag[0])*.012;
-  pitch=clamp(drag[3]+(e.clientY-drag[1])*.012,-1.57,1.57);
+window.addEventListener("pointermove",e=>{
+  if (!drag || e.pointerId!==drag.id) return;
+  if (e.pointerType==="mouse" && !(e.buttons&1)) { drag=null; return }
+  yaw=drag.yaw+(e.clientX-drag.x)*.012;
+  pitch=clamp(drag.pitch+(e.clientY-drag.y)*.012,-1.57,1.57);
   measure(); drawNet();
-};
-net.onlostpointercapture=net.onpointercancel=net.onpointerup=()=>{ drag=null };
+});
+const endDrag=e=>{ if (drag && e.pointerId===drag.id) drag=null };
+window.addEventListener("pointerup",endDrag);
+window.addEventListener("pointercancel",endDrag);
 // Keep the editing frame fixed even as the hull or the chosen tree changes.
 const main=document.querySelector("main");
 let editing=false, activeCap=0, customBase=0, customHeight=6, points=[[],[]];
@@ -633,8 +638,6 @@ function setEditing(on) {
   main.classList.toggle("editing",on);
   $("editor").hidden=!on;
   $("custom").setAttribute("aria-pressed",on);
-  $("custom").textContent=on ? "Back to examples" : "Draw your own";
-  $("sample").disabled=on;
   if (!on) pending(false);
 }
 function pending(value) {
@@ -707,9 +710,26 @@ function updateShape() {
   example=customExample(caps);
   chooseBase(customBase,progress);
 }
+function showRandom() {
+  if (editing) remember([points,activeCap]);
+  else undoStack=[];
+  points=randomFootprints();
+  activeCap=customBase;
+  height=customHeight;
+  $("sample").value="";
+  mech=null;
+  updateShape();
+}
 $("custom").onclick=()=>{
-  if (editing) return chooseExample(Number($("sample").value));
+  if (editing) {
+    setEditing(false);
+    if (shape().some(ps=>ps.length<3)) showRandom();
+    else drawPlan();
+    return;
+  }
+  if ($("sample").value==="") customHeight=height;
   setEditing(true);
+  $("sample").value="";
   height=customHeight;
   in3D=false;
   mech=null;
@@ -720,17 +740,7 @@ function remember(before) {
   undoStack.push(before);
   if (undoStack.length>100) undoStack.shift();
 }
-$("random").onclick=()=>{
-  if (!editing) {
-    setEditing(true);
-    height=customHeight;
-  }
-  remember([points,activeCap]);
-  points=randomFootprints();
-  activeCap=customBase;
-  mech=null;
-  updateShape();
-};
+$("random").onclick=showRandom;
 $("undo").onclick=()=>{
   if (!undoStack.length) return;
   [points,activeCap]=undoStack.pop();
@@ -748,6 +758,7 @@ function gridPoint(e) {
 function samePoint(a,b) { return a[0]===b[0] && a[1]===b[1] }
 plan.onpointerdown=e=>{
   if (!editing || gesture || e.button!==0) return;
+  e.preventDefault();
   const {screen}=grid(), box=plan.getBoundingClientRect();
   const x=e.clientX-box.left, y=e.clientY-box.top;
   let index=-1, best=e.pointerType==="touch"?11:6;
@@ -787,10 +798,12 @@ plan.onlostpointercapture=plan.onpointercancel=e=>{
   updateShape();
 };
 
-$("sample").replaceChildren(...examples.map((item,i)=>new Option(item.name,i)));
-$("sample").onchange=e=>chooseExample(Number(e.target.value));
-if (examples.length) chooseExample(0);
-else $("description").textContent="Run draw_prismatoid.py to insert the examples.";
+const placeholder=new Option("Examples","",true,true);
+placeholder.disabled=true;
+placeholder.hidden=true;
+$("sample").replaceChildren(placeholder,...examples.map((item,i)=>new Option(item.name,i)));
+$("sample").onchange=e=>{ if (e.target.value!=="") chooseExample(Number(e.target.value)) };
+showRandom();
 window.addEventListener("resize",()=>{if (mech) drawNet(); if (editing || mech) drawPlan()});
 </script>
 </body>
