@@ -55,6 +55,7 @@
 \newcommand{\rot}{\operatorname{Rot}}
 \newcommand{\dd}{\,d}
 \newcommand{\ve}{\varepsilon}
+\newcommand{\defn}[1]{\textit{\textbf{\boldmath #1}}}
 
 \setlength{\emergencystretch}{2em}
 \setlist{itemsep=3pt,topsep=5pt}
@@ -83,8 +84,8 @@
 \maketitle
 
 \begin{tcolorbox}[colback=figorange!6!white,colframe=figorange!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
-\textbf{Warning:} This technical article (\texttt{slop.tex}) is the \emph{AI half} of a
-\emph{hybrid human/AI paper}: it was written by large language models (LLMs) and is intended
+\textbf{Warning:} This technical article (\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/slop.tex}{\texttt{slop.tex}}) is the \emph{AI half} of a
+\defn{hybrid human/AI paper}: it was written by large language models (LLMs) and is intended
 for AI consumption rather than human reading.
 See \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo}
 for the human half (\href{https://edemaine.github.io/prismatoid-unfolding/paper.pdf}{\texttt{paper.pdf}}),
@@ -121,20 +122,20 @@ Whether every convex three-dimensional polyhedron can be cut along its
 edges and unfolded flat into the plane without overlap---often called
 D\"urer's or Shephard's conjecture~\cite{durer,shephard,do07}---remains
 one of the central open problems in discrete geometry. In this paper we
-resolve the problem completely for \emph{convex prismatoids}:
+resolve the problem completely for \defn{convex prismatoids}:
 three-dimensional convex polytopes whose vertices lie in the union of
 two parallel planes. We call the intersections of a prismatoid with
-these two planes its \emph{caps}. When both caps are polygons with
-nonempty interiors, either cap may be designated as the \emph{base} $B$,
-with the other serving as the \emph{lid} $A$.
+these two planes its \defn{caps}. When both caps are polygons with
+nonempty interiors, either cap may be designated as the \defn{base} $B$,
+with the other serving as the \defn{lid} $A$.
 
 Although the lateral band of any nested prismatoid (without its caps)
 always admits a nonoverlapping band unfolding~\cite{band},
 O'Rourke~\cite{orourke-band} showed that band unfoldings cannot unfold
-all prismatoids once the caps are included. This motivated \emph{petal
+all prismatoids once the caps are included. This motivated \defn{petal
 unfoldings}, in which every edge of the base $B$ and exactly one edge of
 the lid $A$ remain uncut (hinged). The uncut edges of the lateral band
-partition the lateral faces into \emph{petals}, one hinged to each base
+partition the lateral faces into \defn{petals}, one hinged to each base
 edge, with the lid attached to one of these petals. O'Rourke~\cite{orourke}
 proved that every topless prismatoid (with the lid removed) admits a
 petal unfolding, while showing that an arbitrary petal unfolding of a
@@ -351,16 +352,16 @@ $A$---the planar normal-fan or slope-diagram merge~\cite{grs83}---therefore
 accounts for all lateral facets and lateral edges of $P_h$, in a cyclic
 order independent of $h$:
 \begin{itemize}
-\item Each distinct edge normal in the merged list is an \emph{event},
+\item Each distinct edge normal in the merged list is an \defn{event},
   corresponding to one lateral facet: a normal belonging to $B$ alone
-  gives a \emph{bottom triangle}, a normal belonging to $A$ alone gives
-  an \emph{upper triangle}, and a shared normal gives a
-  \emph{trapezoid}, which we regard as both a bottom face and an upper
+  gives a \defn{bottom triangle}, a normal belonging to $A$ alone gives
+  an \defn{upper triangle}, and a shared normal gives a
+  \defn{trapezoid}, which we regard as both a bottom face and an upper
   face. The lateral facets incident to edges of $B$ (bottom triangles
-  and trapezoids) are called \emph{bottom faces}.
+  and trapezoids) are called \defn{bottom faces}.
 \item Normals lying in the open angular gaps between consecutive events
   expose the lateral edges connecting a vertex of $B$ to a vertex of
-  $A$; we call these lateral edges \emph{ribs}.
+  $A$; we call these lateral edges \defn{ribs}.
 \end{itemize}
 
 \begin{figure}[!ht]
@@ -438,16 +439,16 @@ triangles adjacent to an upper triangle.}
 \end{figure}
 
 \paragraph{Choosing the bridge to the lid.}
-We \emph{mark} every trapezoid and every bottom triangle that is
+We \defn{mark} every trapezoid and every bottom triangle that is
 immediately adjacent to an upper triangle in the merged cyclic list of
 events (Figure~\ref{fig:normals}b). At least one marked face always
 exists: if there are no trapezoids, then the cyclic list contains both
 bottom and upper triangles, so the two types must alternate somewhere.
-For any direction $x\in\R$, define the \emph{signed support gap}
+For any direction $x\in\R$, define the \defn{signed support gap}
 \[
   p(x)=s_B(n_x)-s_A(n_x).
 \]
-Choose any marked event maximizing $p$ and call it the \emph{root}.
+Choose any marked event maximizing $p$ and call it the \defn{root}.
 After rotating coordinates so that the root has normal angle $0$, set
 $p_0=p(0)$. We retain every edge of $B$ as a hinge and attach the lid
 $A$ as follows:
@@ -489,8 +490,8 @@ their shared ribs to the bottom face at $L$, and attach the suffix
 after $c$ sequentially backward to the bottom face at $R$. If an upper
 triangle has normal angle equal to $c$, assign it to the prefix when
 $c\le\pi$ and to the suffix when $c>\pi$. Each attached chain of upper
-triangles is called a \emph{fan}, and a bottom face together with its
-attached fans forms a \emph{petal}; we also include the lid $A$ in the
+triangles is called a \defn{fan}, and a bottom face together with its
+attached fans forms a \defn{petal}; we also include the lid $A$ in the
 petal that carries it.
 
 For an unshared root, we override the ordinary rule~\eqref{eq:ordinary}
@@ -524,7 +525,7 @@ Gluing the faces of $P_h$ one at a time along the retained hinges
 yields an abstract topological disk whose planar development is
 completely determined once $B$ is placed in its original plane. To
 prove that this development is an embedded disk, we must verify that
-every contact between two face copies in the plane is \emph{prescribed}---that is, the two touching points are identified along a chain of
+every contact between two face copies in the plane is \defn{prescribed}---that is, the two touching points are identified along a chain of
 retained hinges (possibly passing through a common vertex).
 
 \subsection{Existence of the bridge direction}\label{sec:exist}
@@ -653,7 +654,7 @@ Note that $H(v)>|v|$, so $U$ is strictly positive and strictly
 increasing on $\R$, with $U(v)>v$ everywhere. We also write
 $H_x=H(p(x))$ when convenient.
 
-Keep the base $B$ fixed in its original plane $z=0$. The \emph{native}
+Keep the base $B$ fixed in its original plane $z=0$. The \defn{native}
 placement of a bottom face at normal angle $x$ is its rigid development
 into $z=0$ across its own base edge. Because a point $(a,h)$ on the lid
 has horizontal signed distance $p(x)=(b-a)\cdot n_x$ behind the base
@@ -695,7 +696,7 @@ $t_{\psi_T(x)}$ for the developed direction of the counterclockwise
 tangent $t_x$ (so $n_{\psi_T(x)}$ is the developed outward normal of
 that face). Identifying horizontal vectors with their lifts to $z=0$,
 consider two consecutive events $x,y$ sharing the upward rib
-$r=(a-b,h)$ with unit vector $\widehat r=r/|r|$. Define its \emph{rib
+$r=(a-b,h)$ with unit vector $\widehat r=r/|r|$. Define its \defn{rib
 tilt} relative to direction $x$ by
 \[
   \tau_r(x)=\arcsin(\widehat r\cdot t_x)\in(-\pi/2,\pi/2).
@@ -727,7 +728,7 @@ prismatoids~\cite{orourke}, we foliate the exterior of $B$ by bent rays
 indexed by normal directions, allowing us to separate distinct petals
 without constructing an explicit global subdivision of $\R^2\setminus B$.
 For any angle $x$ and supporting pair $b\in B$, $a\in A$ at $n_x$,
-define the \emph{comparison arc}
+define the \defn{comparison arc}
 \begin{equation}\label{eq:arc}
   \mathcal C(x;b,a)=[b,e]\;\cup\;(e+\R_{\ge 0}n_x),\qquad
   e=a+U(p(x))n_x.
@@ -786,8 +787,8 @@ contradicting $f-d<(s-t)p(y)$.
 
 Consider now a bottom gap $[L,R]$ of width $0<R-L<\pi$, in which all
 intervening upper triangles share a single pivot vertex $b\in B$. A
-\emph{left fan} develops forward from the bottom face at $L$ across
-successive ribs, while a \emph{right fan} develops backward from $R$.
+\defn{left fan} develops forward from the bottom face at $L$ across
+successive ribs, while a \defn{right fan} develops backward from $R$.
 In the containment lemmas below, either endpoint $L$ or $R$ may also be
 an artificial comparison direction in the gap.
 
@@ -887,7 +888,7 @@ the path visits only $a_L$ at $x=L$, and visits only $a_R$ at $x=R$
 unless the fan includes the upper edge at $R$.
 \end{proof}
 
-We say that a left fan \emph{fits} between its bounding arcs when every
+We say that a left fan \defn{fits} between its bounding arcs when every
 point of the fan off its attached rib lies on a comparison arc in the
 range specified by Lemma~\ref{lem:locate} (and symmetrically with
 order reversed for a right fan).
@@ -1016,7 +1017,7 @@ $e_c$ separates the left and right fans and is used only in the proof.}
 \paragraph{The hinge turn and embedding of all lateral faces.}
 For a shared root (trapezoid), set $\beta=0$ and let $a_0$ be the
 outgoing upper endpoint of the root. For an unshared root, define the
-\emph{hinge turn} $\beta=\psi_0(\eta)$ in the forward walk frame. In
+\defn{hinge turn} $\beta=\psi_0(\eta)$ in the forward walk frame. In
 both cases put $\sigma=\eta+\beta$.
 
 \begin{lemma}[Sign and range of the hinge turn]\label{lem:turn}
@@ -1102,7 +1103,7 @@ all $\xi$. For a shared root ($\eta=\beta=0$), either endpoint of the
 hinge yields the same isometry.
 
 \paragraph{The reference supporting line.}
-Define the \emph{reference direction angle} and \emph{reference level} by
+Define the \defn{reference direction angle} and \defn{reference level} by
 \[
   d_0=\max(0,\beta)\in[0,\pi/2),\qquad K=e_0\cdot n_{d_0}.
 \]
@@ -1194,7 +1195,7 @@ using~\eqref{eq:height} in the last equality.
 
 \paragraph{Tilting the reference line.}
 To separate faces that may cross the reference line $z\cdot n_{d_0}=K$,
-we work in one of two \emph{travel frames}: either the forward frame
+we work in one of two \defn{travel frames}: either the forward frame
 (as originally oriented) or the reverse frame obtained by reflecting
 across the horizontal axis. In these two frames, the reference angle
 $d$ and the conjugate reflection angle $r$ are given by
@@ -1770,7 +1771,7 @@ tree of hinges works for all $h>0$.
 \emph{Linear time and rational arithmetic.}
 Given the cyclic vertex lists of $B$ and $A$, we obtain their cyclic
 lists of unnormalized outward edge normals in linear time. We apply the
-\emph{rotating calipers} technique~\cite{toussaint}: merge these normal
+\defn{rotating calipers} technique~\cite{toussaint}: merge these normal
 lists together with their three quarter-turn rotations using only
 half-plane and $2\times 2$ determinant comparisons, and sweep a pair of
 parallel supporting lines around $B$ and $A$ by advancing their
@@ -1834,7 +1835,7 @@ certify that its interior dihedral angle is nondecreasing. The paper
 also proves the linear-time bound and the corrected height bound.
 
 \section{Continuous blooming}\label{sec:bloom}
-An edge unfolding \emph{blooms continuously} if the cut polyhedron can
+An edge unfolding \defn{blooms continuously} if the cut polyhedron can
 be opened rigidly into its flat planar net without any face passing
 through another. The question of whether every unfolding of a convex
 polyhedron blooms continuously was posed by Robert Connelly (see Miller
@@ -1865,12 +1866,12 @@ in Theorem~\ref{thm:all} describes the tree of \emph{cut edges}, whereas
 the dual tree of retained \emph{face adjacencies} can have many
 multiface fan branches. The central geometric difficulty is that while
 a fan is being flattened onto the plane of its bottom face, part of the
-fan can dip temporarily below the plane of the base (the \emph{table});
+fan can dip temporarily below the plane of the base (the \defn{table});
 see Example~\ref{ex:dip}. We control every such table crossing using
 the same comparison arcs as in Section~\ref{sec:fans}.
 
 \paragraph{The height-independent opening schedule.}
-Place the prescribed base $B$ in the horizontal \emph{table plane}
+Place the prescribed base $B$ in the horizontal \defn{table plane}
 $z=0$, with the lid $A$ at height $h>0$. Each bottom face carries at
 most two fans, one at each endpoint of its base edge. The lid $A$ is
 hinged either directly to the root trapezoid or to the first triangle
@@ -1897,7 +1898,7 @@ of the root's forward fan. We open the net in three phases
   onto the table one by one.
 \end{enumerate}
 
-Here a \emph{roll} rotates all remaining folded faces together as a
+Here a \defn{roll} rotates all remaining folded faces together as a
 single rigid copy of the original convex solid, pivoting from one
 supporting face to the next. Phase~3 also covers a trapezoid root, in
 which case no extra roll is needed before swinging the lid down.
@@ -2236,7 +2237,7 @@ complementary problem: how large must $h$ be to guarantee that
 \emph{every} petal choice is embedded?
 
 Let $B$ and $A$ be the convex polygonal footprints of the base and lid
-of a prismatoid of height $h>0$. A \emph{petal choice} is any spanning
+of a prismatoid of height $h>0$. A \defn{petal choice} is any spanning
 tree of face adjacencies (using the actual facets, without subdivision)
 that retains all edges of $B$ and exactly one edge of $A$.
 (In particular, we allow arbitrarily long bridges between the base and lid.)

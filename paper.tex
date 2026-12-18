@@ -154,7 +154,7 @@ Edge Unfolding and Continuous Blooming of Convex Prismatoids
 
 \author{
 Erik D. Demaine\thanks{
-MIT, \texttt{edemaine@mit.edu}}
+Massachusetts Institute of Technology, \texttt{edemaine@mit.edu}}
 \and
 Joseph O'Rourke\thanks{
 Smith College, \texttt{jorourke@smith.edu}}
@@ -169,22 +169,21 @@ Smith College, \texttt{jorourke@smith.edu}}
 
 
 \begin{abstract}
-We report on an AI-assisted proof that
-%in a sense completes earlier work and
-establishes that every prismatoid has an edge unfolding to a net.
-Moreover, the unfolding can be ``bloomed,''
-opened on a schedule that avoids self-crossing of the rigid faces
-as they unfold from 3D to the 2D net.
-Our exposition is in two parts.
-The first sketches the historical context and the high-level proof structure,
-referring to a public repository for details~\cite{ErikPrismatoidRepo}.
-The second part annotates the Lean proofs
-detailed in the repository.
-\JOR{Feel free to rewrite.}
+We prove that every convex prismatoid
+(the convex hull of two possibly degenerate convex polygons in parallel planes)
+has an edge unfolding: we can cut along edges and unfold the prismatoid to a
+nonoverlapping planar polygon (net).
+Moreover, the unfolding can be ``bloomed'':
+opened continuously from the 3D polyhedron to the 2D net
+while avoiding collisions between the rigid faces.
+Furthermore, the blooming is monotone, opening one hinge at a time,
+and uses the same cut tree and hinge-opening schedule for all heights.
+When both polygons are nondegenerate, it forms a petal unfolding
+relative to either polygon as base, with a caterpillar cut tree.
 \end{abstract}
 
 \begin{tcolorbox}[colback=figblue!6!white,colframe=figblue!65!black,boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
-This paper (\texttt{paper.tex}) is the \emph{human half} of a \emph{hybrid human/AI paper}:
+This paper (\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/paper.tex}{\texttt{paper.tex}}) is the \emph{human half} of a \defn{hybrid human/AI paper}:
 it gives a human-readable overview of the results, proof ideas, and formal theorem statements.
 The proof is verified in Lean~4. See Section~\secref{AI} for details of our approach, and
 \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo}
@@ -194,10 +193,11 @@ for the complete Lean code, interactive visualizer, and the companion AI half
 
 
 \section{Introduction}
+\seclab{Intro}
 Despite the recent breakthrough by Barish showing that there are convex polyhedra
-with no edge unfolding to a net, settling ``D{\"u}rer's problem'' in the negative~\cite{BarishDurerRepo}~\cite{ErikDurerRepo},
+with no edge unfolding to a net, settling ``D{\"u}rer's problem'' in the negative~\cite{BarishDurerRepo,ErikDurerRepo},
 it remained unknown whether every prismatoid has a net.
-We report on an AI-assisted proof (verified in Lean 4) that
+We report on an AI-assisted proof (verified in Lean~4) that
 in a sense completes earlier work and shows
 that indeed every prismatoid has an edge unfolding to a net.
 Moreover, the unfolding can be continuously ``bloomed'' without self-crossing as
@@ -215,31 +215,26 @@ angularly similar to $B$ and aligned so the edges of $A$ are parallel to the edg
 The lateral faces of a prismoid are trapezoids.
 All prismoids are known to have a net via an easy proof~\cite{o-upwo-01}.
 
-%See Fig.~\figref{Example1_3D}.
+%See Figure~\figref{Example1_3D}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{figures/Example1_3D}
-\caption{A prismatoid, unfolded in Fig.~\figref{h2000_labels}.}
+\caption{A prismatoid, unfolded in Figure~\figref{h2000_labels}.}
 \figlab{Example1_3D}
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
 
 A \defn{prismatoid} is the convex hull of two convex polygons $B$ and $A$ in parallel planes
 with no restrictions on the shapes of $B$ and $A$.
-See Fig.~\figref{Example1_3D}.
+See Figure~\figref{Example1_3D}.
 This is a considerably wider class of polyhedra, and despite
 effort it remained open whether
 every prismatoid has an edge unfolding to a net.
 %
 Effort included several papers and two Ph.D. theses,
 spanning more than twenty years:
-\cite{a-rps-05},
-\cite{orourke-band},
-\cite{band},
-\cite{o-ufncp-13},
-\cite{radons},
-\cite{radons2022discrete}.
+\cite{a-rps-05,orourke-band,band,o-ufncp-13,radons,radons2022discrete}.
 Instead of summarizing these results, we focus on~\cite{o-ufncp-13},
 because the new proof follows the incomplete proof in this paper.
 
@@ -249,8 +244,8 @@ separated by height $h$.
 Vertices of $B$ are $b_i$; vertices of $A$ are $a_j$.
 Each $B$-triangle $B_i$ shares an edge with $B$;
 each $A$-triangle $A_j$ shares an edge with $A$.
-Lateral edges $a_i b_j$ are called \defn{ribs}.
-See Fig.~\figref{h2000_labels}.
+Lateral edges $b_i a_j$ are called \defn{ribs}.
+See Figure~\figref{h2000_labels}.
 To edge-unfold, edges are either cut or remain hinges.
 The cut edges form a spanning tree of the vertices.
 
@@ -261,10 +256,11 @@ an \defn{$A$-fan}.
 If a fan is non-empty, its $A$-triangles need to be split by a cut rib
 with one portion rotating counterclockwise (ccw) about $b_i$ and
 the remaining portion rotating clockwise (cw).
-(Just by happenstance, in Fig.~\figref{h2000_labels}, all fans
+(Just by happenstance, in Figure~\figref{h2000_labels}, all fans
 turn as a unit without being split into ccw/cw portions.)
 
 \section{Old \& New Algorithms}
+\seclab{Algorithms}
 Three results on petal unfoldings from~\cite{o-ufncp-13} are:
 \begin{enumerate}[(a)]
 \item For a given height $h$, not every $A$-fan splitting avoids overlap.
@@ -274,12 +270,12 @@ so that (b) holds for all $h>0$.
 \end{enumerate}
 Together (b) and (c) provide an algorithm to edge-unfold lid-less (or ``top-less'') prismatoids.
 
-%See Fig.~\figref{h2000_labels}.
+%See Figure~\figref{h2000_labels}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.75\textwidth]{figures/h2000_labels}
-\caption{Prismatoid from Fig.~\figref{Example1_3D} unfolded into
+\caption{Prismatoid from Figure~\figref{Example1_3D} unfolded into
 the plane of $B$.
 $B_i$ triangles (light blue) share an edge with $B$.
 $A$-fan triangles (orange) share an edge with $A$.}
@@ -293,19 +289,19 @@ three goals:
 \begin{enumerate}[(1)]
 \item Choose a ``safe'' bridge edge that connects $A$ to an $A$-triangle.
 \item Choose to split each $A$-fan to avoid overlap with $A$ and with any other faces of the unfolded prismatoid.
-\item Prove that these choices work for all $h>0$ so that same cut tree suffices
+\item Prove that these choices work for all $h>0$ so that the same cut tree suffices
 independent of $h$.
 \end{enumerate}
 
 
 The first step---the choice of a bridge $A$-triangle---is accomplished by \defn{rotating calipers}, a standard computational geometry tool, e.g., \cite{ht-cws-88}.
-As illustrated in Fig.~\figref{RotCalipers}, the choice is determined by
+As illustrated in Figure~\figref{RotCalipers}, the choice is determined by
 the ``maximum support gap,'' identified by parallel rotating calipers, one
 supporting $B$ and the other supporting $A$,
 when $A$ is projected to the $B$-plane.
 There are details we skip here when adjacent $B$- and $A$-triangles are coplanar forming a trapezoid.
 
-%See Fig.~\figref{RotCalipers}.
+%See Figure~\figref{RotCalipers}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
@@ -317,7 +313,7 @@ There are details we skip here when adjacent $B$- and $A$-triangles are coplanar
 
 Step~(2) considers the exterior angle $\beta_i$ at $b_i$ and splits the fan
 at a rib that is in some sense in the middle of $\beta_i$.
-We refer to the repository for the technical details.
+We refer to \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo} for the technical details.
 
 Step~(3)---proving these choices work for all $h>0$---requires using
 ``bent'' arcs separating all $B$-triangles,
@@ -326,9 +322,9 @@ Step~(3)---proving these choices work for all $h>0$---requires using
  The need for care here is because there appears to be no natural
  partitioning of the unfolding, so ad hoc separating arcs seem necessary.
 %For example, it is clear that $A$ cannot be attached to the convex hull
-See Fig.~\figref{h1_1000_5000} for multiple heights $h$.
+See Figure~\figref{h1_1000_5000} for multiple heights $h$.
 
-%See Fig.~\figref{h1_1000_5000}.
+%See Figure~\figref{h1_1000_5000}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
@@ -362,11 +358,11 @@ established two algorithms for blooming any convex polyhedron,
 but allowing general cut edges, not necessarily following polyhedron edges~\cite{bloom}.
 The only edge-unfolding blooming of which we are aware
 applies only to
-a somewhat artificial class of polyhedra~\cite{SkCL-CCCG}~\cite{ov-sklcp-2024}.
+a somewhat artificial class of polyhedra~\cite{SkCL-CCCG,ov-sklcp-2024}.
 Thus prismatoids are the first natural class of polyhedra
 known to have an edge-unfolding blooming.
 
-Here we proved that every prismatoid has a continuous, monotonic blooming.
+Here we prove that every prismatoid has a continuous, monotone blooming.
 The edge-unfolding cut tree is identical to the one leading to a net, and the result holds for
 all $h>0$.
 The algorithm employs ideas in~\cite{bloom}.
@@ -403,25 +399,36 @@ in the net argument.
 \section{Formal Verification in Lean}
 \seclab{Lean}
 
-The full proof of our unfolding and blooming theorems is long and technical.
-To make the results checkable without reading the entire proof, we formalized them in
-the Lean~4 proof assistant using Mathlib.
-The complete Lean development is available in
-\href{https://github.com/edemaine/prismatoid-unfolding/tree/main/lean}{the repository}~\cite{ErikPrismatoidRepo}.
-To trust the results, a reader need only review the definitions and five theorem
-statements in a single file,
-\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean}{\texttt{lean/Abstract.lean}},
-which remains the authoritative specification.
-Lean checks all proofs through
-\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/AbstractBridge.lean}{\texttt{AbstractBridge.lean}}
-using only Lean's three standard axioms
-(\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+Instead of describing a traditional proof in prose here,
+we give a computer-checkable proof.
+Specifically, the \href{https://github.com/edemaine/prismatoid-unfolding/tree/main/lean}{\texttt{lean/}} directory of our repository~\cite{ErikPrismatoidRepo}
+contains a formalization of the results using the Lean~4 proof assistant.
+Lean checks that all proofs are correct: the Python script
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/check_prismatoid_lean.py}{\texttt{check\_prismatoid\_lean.py}}
+runs Lean's \texttt{\#print axioms} check on every theorem (with warnings as errors)
+to confirm that no \texttt{sorry} or nonstandard axioms are used beyond Lean's three standard
+axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+The script can also recheck the proof with six Lean kernel checkers
+(\texttt{leanchecker}, \texttt{leanchecker-paranoid}, \texttt{lean4lean},
+\texttt{nanoda\_bin}, \texttt{con-leche}, and \texttt{con-ron}).
 
-In the remainder of this section, we walk through the definitions and theorem statements
-quoted directly from \texttt{lean/Abstract.lean}.
-Aside from \texttt{AbstractBridge} (used only to supply the proofs below),
-the specification imports only standard Mathlib definitions of convexity,
-Euclidean space, affine dimension, simple graphs, and topology.
+To trust the results, however, we need to establish that the Lean formalization
+correctly represents the mathematical claims made in this paper.
+To ease this verification, we provide a single Lean file,
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean}{\texttt{Abstract.lean}},
+that contains all needed definitions and theorem statements
+(beyond standard Mathlib definitions).
+In the remainder of this section, we walk through the definitions and theorem
+statements quoted directly from that file,
+so the reader can verify our formal statements.
+Aside from
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/AbstractBridge.lean}{\texttt{AbstractBridge}},
+which connects these concise statements to the full Lean proof by supplying the
+omitted proofs below,
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean}{\texttt{Abstract.lean}}
+imports only standard Mathlib modules
+covering convexity, Euclidean space, affine dimension, simple graphs, unordered
+pairs, and topology:
 
 \leanquote[imports]{}
 
@@ -510,14 +517,17 @@ Every solid prismatoid has an edge unfolding, even when the base, the lid, or bo
 degenerate to points or segments.
 Here \texttt{\_} stands for an unnamed unfolding, and \texttt{True} supplies the trivial
 condition required by \texttt{$\exists$}.
-The ellipsis ``\texttt{...}'' represents the proof (from \texttt{AbstractBridge}),
+The ellipsis ``\texttt{...}'' represents the proof (from
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/AbstractBridge.lean}{\texttt{AbstractBridge}}),
 omitted here and in the remaining theorems to focus on the statements.
 
 \leanquote{prismatoids_edge_unfold}
 
 \subsection{(Monotone) Blooming}
 
-In the definitions that follow, \texttt{Abstract.lean} declares an implicit polyhedron
+In the definitions that follow,
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean}{\texttt{Abstract.lean}}
+declares an implicit polyhedron
 parameter $P$ so later definitions can omit the parameter \texttt{(P : Set Space)} and
 Lean infers which polyhedron $P$ is from arguments such as \texttt{U : EdgeUnfolding P}
 or \texttt{F : Facet P}.
@@ -677,12 +687,44 @@ blooming schedule work at every nonzero height.
 
 \leanquote{prismatoids_same_caterpillar_cuts_at_all_heights}
 
-\section{Use of AI}
+\section{Hybrid Human/AI Paper}
 \seclab{AI}
-\JOR{Erik.}
 
-\paragraph{Acknowledgements.}
-We benefitted from discussions with our MIT CompGeom colleagues.
+We made heavy use of AI to find, write, and formalize the proof,
+and we do not claim that this paper is a complete human-readable account of it.
+Instead, this paper
+(\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/paper.tex}{\texttt{paper.tex}})
+is the \emph{human half} of a hybrid human/AI paper, containing only the part intended for humans:
+an explanation of the problem and its history (Section~\secref{Intro}),
+the main intuition behind the edge-unfolding algorithm and blooming motion
+(Sections~\secref{Algorithms}--\secref{Blooming}),
+and the precise formalization of the theorem statements (Section~\secref{Lean}).
+The rigor of the proof comes from the Lean~4 formalization rather than from the text.
+
+The companion \emph{AI half} is a much longer LLM-generated technical overview
+(\href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{\texttt{slop.pdf}}),
+%source \href{https://github.com/edemaine/prismatoid-unfolding/blob/main/slop.tex}{\texttt{slop.tex}}),
+not meant for human consumption,
+which gives the full details of the construction and proofs.
+It also gives a linear-time algorithm analysis, and a correction to a bug in~\cite{bdm}.
+%concerning the height bound above which every petal choice is nonoverlapping.
+Both halves are available in
+\href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo},
+together with the complete Lean code
+(\href{https://github.com/edemaine/prismatoid-unfolding/tree/main/lean}{\texttt{lean/}}),
+exact-arithmetic Python verification tools
+(\href{https://github.com/edemaine/prismatoid-unfolding/tree/main/python}{\texttt{python/}}),
+Mathematica examples
+(\href{https://github.com/edemaine/prismatoid-unfolding/tree/main/mathematica}{\texttt{mathematica/}}),
+and an \href{https://edemaine.github.io/prismatoid-unfolding/}{interactive visualizer}
+(\href{https://github.com/edemaine/prismatoid-unfolding/tree/main/web}{\texttt{web/}}).
+
+\section*{Acknowledgments}
+
+We thank the MIT CompGeom Group for helpful discussions
+and for providing an inspiring atmosphere.
+We used the following LLM models:
+GPT 6.2 Astra, GPT 6.3 Astra, and Gemini 4 Neon.
 \leanquotetrademark
 
 \AddToHook{cmd/thebibliography/after}{%
