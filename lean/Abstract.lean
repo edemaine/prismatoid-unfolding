@@ -15,7 +15,7 @@ import Mathlib.Topology.UnitInterval
 import AbstractBridge
 
 /-!
-# Edge unfolding of convex prismatoids
+# Edge unfolding and continuous blooming of convex prismatoids
 
 We prove that every convex 3D polytope with vertices on two parallel planes
 can be cut along edges and unfolded continuously (bloomed) without

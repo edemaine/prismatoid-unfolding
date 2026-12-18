@@ -1,4 +1,4 @@
-# Edge Unfolding of Convex Prismatoids
+# Edge Unfolding and Continuous Blooming of Convex Prismatoids
 
 *Erik D. Demaine and Joseph O'Rourke*
 
