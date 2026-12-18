@@ -89,7 +89,8 @@
 for AI consumption rather than human reading.
 See \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo}
 for the human half (\href{https://edemaine.github.io/prismatoid-unfolding/paper.pdf}{\texttt{paper.pdf}}),
-the interactive visualizer, and the complete Lean~4 code that verifies the proof.
+the interactive visualizer, and the Lean~4 code that formally verifies the
+edge-unfolding and continuous-blooming existence theorems.
 \end{tcolorbox}
 
 \begin{abstract}
@@ -120,11 +121,14 @@ $\sqrt{1+\sqrt{3/2}}$ is best possible.
 \section{Introduction}
 Whether every convex three-dimensional polyhedron can be cut along its
 edges and unfolded flat into the plane without overlap---often called
-D\"urer's or Shephard's conjecture~\cite{durer,shephard,do07}---remains
-one of the central open problems in discrete geometry. In this paper we
-resolve the problem completely for \defn{convex prismatoids}:
-three-dimensional convex polytopes whose vertices lie in the union of
-two parallel planes. We call the intersections of a prismatoid with
+D\"urer's or Shephard's conjecture~\cite{durer,shephard,do07}---was long
+one of the central open problems in discrete geometry. Even after
+Barish's recent negative resolution of the general
+conjecture~\cite{BarishDurerRepo,ErikDurerRepo}, it remained open
+whether every \defn{convex prismatoid}---a three-dimensional convex
+polytope whose vertices lie in the union of two parallel planes---admits
+an edge unfolding. In this paper we resolve the problem completely for
+convex prismatoids. We call the intersections of a prismatoid with
 these two planes its \defn{caps}. When both caps are polygons with
 nonempty interiors, either cap may be designated as the \defn{base} $B$,
 with the other serving as the \defn{lid} $A$.
@@ -137,12 +141,13 @@ unfoldings}, in which every edge of the base $B$ and exactly one edge of
 the lid $A$ remain uncut (hinged). The uncut edges of the lateral band
 partition the lateral faces into \defn{petals}, one hinged to each base
 edge, with the lid attached to one of these petals. O'Rourke~\cite{orourke}
-proved that every topless prismatoid (with the lid removed) admits a
-petal unfolding, while showing that an arbitrary petal unfolding of a
-complete prismatoid can overlap. Bian, Demaine, and Madhukara~\cite{bdm}
-established sufficient height and angle conditions ensuring that
-\emph{every} petal unfolding is nonoverlapping (and gave unfoldings for
-rectangular bases). Radons~\cite{radons} constructed edge unfoldings for
+proved that every triangulated topless prismatoid (with the lid removed)
+admits a petal unfolding, while showing that an arbitrary petal unfolding
+of a complete prismatoid can overlap. Bian, Demaine, and
+Madhukara~\cite{bdm} proved unfoldings for prismatoids with rectangular
+bases and nonobtuse remaining faces, and proposed a height threshold
+intended to guarantee that \emph{every} petal unfolding is nonoverlapping
+(which we correct in Section~\ref{sec:height}). Radons~\cite{radons} constructed edge unfoldings for
 nested prismatoids, in which the projection of one cap lies inside the
 other.
 
@@ -309,8 +314,8 @@ and we prove a corrected height bound (Theorem~\ref{tall:thm:bound})
 whose diameter coefficient $c_*=\sqrt{1+\sqrt{3/2}}\simeq 1.492$ is best
 possible.
 
-The appendices provide certified examples demonstrating why our
-direction and split rules are necessary (Appendix~\ref{app:variants}),
+The appendices provide certified examples illustrating the failure of
+three alternative direction and split rules (Appendix~\ref{app:variants}),
 an $O(N\log N)$ algorithm for starting from unordered spatial vertices
 without knowing the two parallel planes (Appendix~\ref{app:vertices}),
 sufficient conditions for blooming arbitrary embedded petal nets
@@ -656,7 +661,7 @@ $H_x=H(p(x))$ when convenient.
 
 Keep the base $B$ fixed in its original plane $z=0$. The \defn{native}
 placement of a bottom face at normal angle $x$ is its rigid development
-into $z=0$ across its own base edge. Because a point $(a,h)$ on the lid
+into $z=0$ across its own base edge. Because a point $(a,h)$ on the supporting face of $A$ at $n_x$
 has horizontal signed distance $p(x)=(b-a)\cdot n_x$ behind the base
 edge line $v\cdot n_x=s_B(n_x)$, its three-dimensional distance to that
 line is $H(p(x))$. Unfolding flat preserves the tangential coordinate
@@ -724,9 +729,10 @@ comparison direction is inserted in a gap.
 
 \subsection{Comparison arcs and petal separation}\label{sec:fans}
 Motivated by O'Rourke's altitude partition for topless
-prismatoids~\cite{orourke}, we foliate the exterior of $B$ by bent rays
-indexed by normal directions, allowing us to separate distinct petals
-without constructing an explicit global subdivision of $\R^2\setminus B$.
+prismatoids~\cite{orourke}, we construct a family of bent rays in the
+exterior of $B$, indexed by normal directions, allowing us to separate
+distinct petals without constructing an explicit global subdivision of
+$\R^2\setminus B$.
 For any angle $x$ and supporting pair $b\in B$, $a\in A$ at $n_x$,
 define the \defn{comparison arc}
 \begin{equation}\label{eq:arc}
@@ -845,7 +851,9 @@ some $s$ between $T$ and $\alpha$, with $s\ne\alpha$ when $\alpha\ne T$.
 \end{proof}
 
 \begin{lemma}[Locating a point on a comparison arc]\label{lem:locate}
-Consider a left fan in $[L,R]$, with starting upper vertex $a_L$
+Consider a left fan occupying all upper events strictly inside $[L,R]$
+(truncated at its split angle $R$, including or excluding an upper event
+at $R$ as specified), with starting upper vertex $a_L$
 (outgoing at $L$) and final upper vertex $a_R$ (incoming at $R$, unless
 the fan includes an upper edge at $R$, in which case $a_R$ is outgoing
 at $R$). If a point $w$ has lifted direction from $b$ strictly between
@@ -1087,9 +1095,10 @@ $\beta\le-\pi/2$) are prescribed.
 
 \subsection{Reference and tilted supporting lines for the lid}\label{sec:lid}
 We now turn to proving that the developed lid $L_A$ has only prescribed
-contacts with $B$ and the lateral faces. In the forward frame, the
-developed lid is the image of $A$ under the reflection $T$ across the
-bisector of the lid hinge:
+contacts with $B$ and the lateral faces. In the forward frame, the developed lid is the image of $A$ under the
+linear reflection $T$ across the line of angle $(\pi+\sigma)/2$
+(bisecting the original hinge tangent direction $t_\eta$ and its
+developed direction $t_\beta$):
 \begin{equation}\label{eq:lid}
   L_A=e_0+T(A-a_0),\qquad
   e_0=a_0+U(p_0)n_0,\qquad
@@ -1162,9 +1171,10 @@ $\cos x\le 0$, we have $U(p(x))\cos x<U(p_0)$ (strict since $x\ne 0$
 and $U>0$), so $e\cdot n_0<s_A(n_0)+U(p_0)=K$.
 
 Now suppose $d_0=\beta>0$. By Lemmas~\ref{lem:marks}, \ref{lem:walk},
-and~\ref{lem:turn}, we have $p(x)\le p_0<0$ at every bottom event $x$.
-If the angular distance $|x-\beta|$ exceeds $\beta$, then
-$U(p(x))\cos(x-\beta)<U(p_0)\cos\beta$, so
+and~\ref{lem:turn}, we have $p(x)\le p_0<0$ at every bottom event
+$x\in(0,2\pi)$. Whenever $2\beta<x<2\pi$, we have
+$\cos(x-\beta)<\cos\beta$, so
+$U(p(x))\cos(x-\beta)<U(p_0)\cos\beta$ and
 $e\cdot n_\beta\le s_A(n_\beta)+U(p(x))\cos(x-\beta)<K$ by~\eqref{eq:K}.
 Only bottom events with $0<x\le 2\beta$ remain. Since the hinge
 triangle at $\eta$ is immediately adjacent to the root and
@@ -1184,13 +1194,14 @@ We claim that $a\cdot n_\beta<c$: otherwise, sine interpolation of
 $n_\eta$ between $n_\beta$ and $n_x$ (using $0<\eta-\beta$, $x-\eta$,
 and $x-\beta\le\beta<\pi/2$) would yield
 $a\cdot n_\eta>c\frac{\sin(\eta-\beta)+\sin(x-\eta)}{\sin(x-\beta)}\ge c$,
-a contradiction since $c\ge 0$. Because $p(x)\le p_0<-c$ and
-$0<x-\beta\le\beta<\pi/2$, the monotonicity of $U$ gives
+a contradiction since $c\ge 0$. Because $p(x)\le p_0<-c$, $U(-c)>0$, and
+$0<x-\beta\le\beta<\pi/2$ (so $0<\cos(x-\beta)<1$), the monotonicity of
+$U$ gives
 \[
   e\cdot n_\beta = a\cdot n_\beta + U(p(x))\cos(x-\beta)
                  < c + U(-c) = H(c) \le H(p(\eta)) = K,
 \]
-using~\eqref{eq:height} in the last equality.
+using~\eqref{eq:height} with $b=0$ in the last equality.
 \end{proof}
 
 \paragraph{Tilting the reference line.}
@@ -1254,7 +1265,8 @@ triangle at $\theta$ from the lid $L_A$.
 \end{lemma}
 \begin{proof}
 We first lower-bound $m\cdot(z-a)$ for every $z\in L_A$. Notice that
-$r\le\theta$: in the reverse frame $r=-\sigma\le 0<\theta$, and in the
+$r\le\theta$: in the reverse frame $r=-\sigma\le 0<\theta$ (since
+$\sigma=\eta+\beta\ge 0$ by Lemma~\ref{lem:turn}), and in the
 forward frame $r=\sigma\le\eta<\theta$ because no bottom event lies
 between $0$ and $\eta$. Hence $\rho=r+\lambda\le\theta+\lambda\le R$.
 Since no upper event lies in $(L,R)$ by Lemma~\ref{lem:marks}, every
@@ -1448,13 +1460,17 @@ $L\ge d_0$:
 \begin{itemize}
 \item If $L<d_0+\pi/2$, then $R<L+\pi<d_0+3\pi/2$, and
   $c\ge\min(R,d_0+\pi/2)$ by~\eqref{eq:ordinary} (since $L+\pi/2$ and
-  $\pi$ are both at least $d_0+\pi/2$). Hence the suffix lies in
+  $\pi$ are both at least $d_0+\pi/2$). Hence either $R\le d_0+\pi/2$
+  (so $c=R$ and the suffix is empty) or the suffix lies in
   $[d_0+\pi/2,\,d_0+3\pi/2]$ (Type~1 after reflection to the reverse
   frame), while the prefix has $L-d_0<\pi/2$ and span at most $\pi/2$
   (Type~2).
 \item If $R>d_0+3\pi/2$, then $L>R-\pi>d_0+\pi/2$ and
-  $c\le\max(L,d_0+3\pi/2)$, so the prefix is of Type~1 and the suffix
-  is of Type~2 (in the reverse frame).
+  $c=\max(L,R-\pi/2)\le\max(L,d_0+3\pi/2)$ (since $R-\pi/2\le 3\pi/2$).
+  Hence either $L\ge d_0+3\pi/2$ (so $c=L$ and the prefix is empty) or
+  the prefix lies in $[d_0+\pi/2,\,d_0+3\pi/2]$ (Type~1), while the
+  suffix has $(2\pi-R)-(-d_0)<\pi/2$ and span at most $\pi/2$ (Type~2
+  in the reverse frame).
 \item Otherwise $[L,R]\subset[d_0+\pi/2,\,d_0+3\pi/2]$, so both fans
   are of Type~1. \qedhere
 \end{itemize}
@@ -1487,7 +1503,7 @@ $\gamma_1=\beta=d$, noting that $\theta=0$ and $\gamma_i-\gamma_1<\pi/2$
 give $\gamma_i<\pi/2+\beta<\pi$). To verify~\eqref{eq:compare}: in an
 initial forward fan at an unshared root, $\alpha_1+\gamma_1=\eta+\beta=\sigma'$,
 and $\alpha_i+\gamma_i$ increases strictly with $i$ by~\eqref{eq:turn}
-because $|\gamma_i-\gamma_1|<\alpha_i-\alpha_1$; in all other Type~2
+because $|\gamma_i-\gamma_j|<\alpha_i-\alpha_j$ for all $i>j$; in all other Type~2
 fans we have $\sigma'\le 2\theta$ (in the reverse frame $\sigma'\le 0\le 2\theta$,
 and in the forward frame either the root is shared with $\sigma'=0$ or
 $\theta>\eta>\sigma'/2$), so strict contraction from $\theta$ gives
@@ -1569,27 +1585,37 @@ fan, and~\eqref{eq:compare} gives
 \[
   0 < \rho-\alpha_k = \sigma'-\gamma_i-\alpha_k \le \gamma_k-\gamma_i < \pi/2,
 \]
-so $\sin(\rho-\alpha_k)\le\sin(\gamma_k-\gamma_i)$. Summing from $e_0$
-to $e$ and along edges $1,\dots,j$ shows that both upper endpoints of
-triangle $j$ project onto $m$ at or below $\min_{z\in L_A}m\cdot z$
-(strictly below if $\theta>0$). The same holds for the upper endpoints
-of triangle $i$, and since $m=n_{\gamma_i}$ is the outward normal of
-triangle $i$, the common pivot $b$ projects strictly below edge $i$ by
-the positive altitude $H(p(\alpha_i))$. This separates triangle $j$
-from $L_A$, strictly whenever $\theta>0$.
+so $\sin(\rho-\alpha_k)\le\sin(\gamma_k-\gamma_i)$. Since $i\le j$,
+every edge $k<i$ precedes both triangle $i$ and triangle $j$, while
+edges $i,\dots,j$ only decrease the projection onto $m$ further
+(as $\sin(\gamma_k-\gamma_i)\ge 0$). Summing from $e_0$
+to $e$ and along edges $1,\dots,j-1$ (and through edge $j$) therefore
+shows that both upper endpoints of triangle $j$ project onto $m$ at or
+below $\min_{z\in L_A}m\cdot z$ (strictly below if $\theta>0$). The
+same holds for the upper endpoints of triangle $i$, and since
+$m=n_{\gamma_i}$ is the outward normal of triangle $i$, the common
+pivot $b$ projects strictly below edge $i$ by the positive altitude
+$H(p(\alpha_i))$. This separates triangle $j$ from $L_A$, strictly
+whenever $\theta>0$.
 
 \paragraph{Checking equality and prescribed contacts.}
 It remains to check possible boundary contacts when $\theta=0$. In
 Case~2 ($\lambda>0$), if $\rho>0$ and some upper normal
-$0<\alpha_k\le\rho$ is not the lid hinge normal, then~\eqref{eq:compare}
-is strict at $\alpha_k$, forcing $k<i$ and
+$0<\alpha_k\le\rho$ is not the lid hinge normal, then
+$\alpha_k\le\rho\le\alpha_i$ and~\eqref{eq:compare} is strict at
+$\alpha_k$ (ruling out $k=i$, which would give
+$\alpha_i+\gamma_i=\sigma'$), forcing $k<i$ and
 $0\le\rho-\alpha_k<\gamma_k-\gamma_i<\pi/2$; hence edge $k$ contributes
 a strict surplus before triangle $i$ (even when $\alpha_k=\rho$), so
 triangle $j$ is strictly separated from $L_A$. Otherwise, every upper
 edge with normal in $(0,\rho]$ is the lid hinge itself, so the
 minimizing face of $L_A$ in direction $m$ lies on the lid hinge. The
-same holds when $\rho\le 0$, because $a_0$ supports $A$ throughout
-$[r,0]$.
+same holds when $\rho\le 0$: since $\lambda>0$ gives $\rho>r$, we must
+have $r<0$ (so the root is unshared in the reverse frame, with $a_0$
+supporting $A$ throughout $[r,0]$), placing $\rho$ in the interior of
+the normal cone of $a_0$ (or at its endpoint $0$ when $\rho=0$, which
+still minimizes at $e_0$ since $0$ is not an upper event at an unshared
+root).
 
 Thus any contact between a fan triangle and $L_A$ is confined to the
 lid hinge. Moreover, in the reverse frame at an unshared root with
@@ -1626,8 +1652,9 @@ $[b,e_0]$.
 \item If the half-open segment $(b,w]$ avoids the open initial ray
   $e_0+\R_{>0}n_0$, then it clears both bounding comparison arcs of
   $[0,\eta]$, so Lemma~\ref{lem:locate} locates $w$ on a comparison arc
-  with normal angle in $(0,\eta]$. By Lemma~\ref{lem:partition}, no
-  other petal can contain $w$.
+  with normal angle in $(0,\eta]$. By Lemma~\ref{lem:partition}, neither
+  any other petal nor the backward fan attached to the root (whose
+  assigned normals lie outside $(0,\eta]$) can contain $w$.
 \item Otherwise, $(b,w]$ intersects the open ray $e_0+\R_{>0}n_0$ at
   some point $q=e_0+\delta n_0$ with $\delta>0$. Extending the segment
   from $b$ through $w$ to the opposite side $[e_0,z]$ meets the lid
@@ -1640,9 +1667,11 @@ $[b,e_0]$.
   Thus $w$ lies either on the lid hinge $[e_0,z]$ itself or on a
   strictly rightward translate of it in $L_A+\R_{>0}n_0$. By
   Remark~\ref{rem:sweep} and Sections~\ref{sec:lid}--\ref{sec:fanslid},
-  every other petal avoids all strictly rightward translates of $L_A$,
-  and its only possible contact with the hinge $[e_0,z]$ itself is at
-  $e_0$, which is already prescribed through the root.
+  every other petal---as well as the backward fan attached to the root
+  (which lies in the reverse frame at $\theta=0$)---avoids all strictly
+  rightward translates of $L_A$, and its only possible contact with the
+  hinge $[e_0,z]$ itself is at $e_0$, which is already prescribed
+  through the root.
 \end{itemize}
 
 \begin{figure}[tbp]
@@ -1782,36 +1811,42 @@ $w=s_B(v)-s_A(v)$ and compare the signed squared ratios
   \frac{w|w|}{v\cdot v},
 \]
 which is a strictly increasing function of the unit-normal score
-$p(v/|v|)=w/|v|$. Comparing $p_0$ with $-p(\eta)$ uses the same signed
-square test, and testing $q\le 0$ uses a single dot product. If the
-merged list of normals and quarter-turns contains $4k$ distinct
-directions, rotating by $\pi/2$ simply adds $k$ to the cyclic rank;
-thus all angle comparisons in~\eqref{eq:ordinary} and~\eqref{eq:first}
-reduce to integer rank comparisons together with the already-computed
-signs. Every step takes $O(|B|+|A|)$ time and uses only rational
-arithmetic on rational inputs.
+$p(\ang v)=w/|v|$. Comparing $p_0$ with $-p(\eta)$ uses the same signed
+square test, and testing $q\le 0$ uses a single dot product. After
+identifying equal ray directions and lifting cyclic ranks relative to
+the chosen root and orientation, if the merged list of normals and
+quarter-turns contains $4k$ distinct directions, rotating by $\pi/2$
+simply adds $k$ to the cyclic rank; thus all angle comparisons
+in~\eqref{eq:ordinary} and~\eqref{eq:first} reduce to integer rank
+comparisons together with the already-computed signs. Every step takes
+$O(|B|+|A|)$ unit-cost arithmetic operations and comparisons, using
+only rational arithmetic on rational inputs.
 
 \emph{Degenerate caps.}
 For the general assertion of Theorem~\ref{thm:all}, take the planar
 convex hull of the vertices in each of the two planes. Vertical scaling
 by a positive factor is an invertible affine map, so it preserves the
-face incidences and dimension of the polytope. We choose the hinges
-once for the entire family.
+face incidences and dimension of the polytope. Since $P_h$ is
+three-dimensional, up to swapping $B$ and $A$ there are four cases; we
+choose the hinges once for the entire family.
 \begin{itemize}
 \item If both hulls have nonempty interiors, the construction above
   applies.
 \item If one hull is a polygon $B$ and the other is a single apex (a
   pyramid), keep every base edge and cut every edge incident to the
-  apex. The native placement of the lateral triangles gives an embedded
-  unfolding at every height.
+  apex. By Lemma~\ref{lem:partition} (which requires only that $A$ be
+  compact and convex), the native placement of the lateral triangles
+  gives an embedded unfolding at every height.
 \item If one hull is a polygon $B$ and the other is a line segment $A$,
-  cut along the segment $A$ itself and unfold using the native bottom
-  faces together with the ordinary splits~\eqref{eq:ordinary} of
-  Lemma~\ref{lem:shortfans}. The two normals perpendicular to $A$
-  expose its two incident faces (possibly trapezoids), and the
-  comparison-arc and fan proofs require only convexity of $A$ and
-  bottom gaps of width less than $\pi$. The splits depend only on the
-  planar normals, and there is no lid to attach.
+  fix any bottom event as angle $0$ (with either orientation), treat the
+  segment $A$ as two oppositely directed upper edges, cut along $A$
+  itself, and unfold using the native bottom faces together with the
+  ordinary splits~\eqref{eq:ordinary} of Lemma~\ref{lem:shortfans}. The
+  two normals perpendicular to $A$ expose its two incident faces
+  (possibly trapezoids), and the comparison-arc and fan proofs require
+  only convexity of $A$ and bottom gaps of width less than $\pi$. The
+  splits depend only on the planar normals, and there is no lid to
+  attach.
 \item If both hulls are line segments, the polytope is a
   tetrahedron. Fix three of the four endpoints as the vertices of a
   triangular base and cut the three edges incident to the fourth.
@@ -1821,30 +1856,40 @@ once for the entire family.
 \end{proof}
 
 \paragraph{Formal verification.}
-The Lean statements in \texttt{Abstract.lean} certify edge unfoldings
+The Lean~4 statements in
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean}{\texttt{Abstract.lean}}
+certify edge unfoldings
 and monotone continuous bloomings for all prismatoids, including point and
 segment caps, and with either cap prescribed as the base when both are
 polygons. They certify a single choice of cuts and a single opening schedule
-for all positive heights, with caterpillar cuts in the polygonal case.
+for all nonzero heights, with caterpillar cuts in the polygonal case.
 Each hinge opens within its assigned time interval, and distinct hinges'
 intervals have disjoint interiors. The blooming certificates
 check hinge agreement throughout, the exact planar endpoint, and that
-contacts between closed facet copies only disappear. Nondecreasing
-distances between points on opposite sides of each retained hinge
-certify that its interior dihedral angle is nondecreasing. The paper
-also proves the linear-time bound and the corrected height bound.
+contacts between closed facet copies only disappear. Nondecreasing distances between points on the two facets incident to
+each retained hinge certify that its interior dihedral angle is
+nondecreasing. The script
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/check_prismatoid_lean.py}{\texttt{check\_prismatoid\_lean.py}}
+verifies that all theorems depend only on Lean's three standard axioms
+(and can recheck the proof with six Lean kernel checkers). The
+complexity analysis, the corrected height bound of
+Section~\ref{sec:height}, and the appendices are established in prose
+(with exact-arithmetic Python checks for the concrete examples) rather
+than formalized in Lean.
 
 \section{Continuous blooming}\label{sec:bloom}
 An edge unfolding \defn{blooms continuously} if the cut polyhedron can
 be opened rigidly into its flat planar net without any face passing
-through another. The question of whether every unfolding of a convex
-polyhedron blooms continuously was posed by Robert Connelly (see Miller
+through another. Robert Connelly conjectured that every convex
+polyhedron admits a continuous (in fact, monotone) blooming (see Miller
 and Pak~\cite{mp08}, who studied continuous blooming for source
-unfoldings), and Demaine et al.~\cite{bloom} proved that every unfolding
-can be refined with additional cuts to bloom continuously. We now show
-that every prescribed-base net constructed in Theorem~\ref{thm:all}
-blooms continuously without any extra cuts, by opening a single hinge at
-a time.
+unfoldings). Demaine et al.~\cite{bloom} proved that every convex
+polyhedron can be continuously bloomed when general cuts across faces
+are allowed, and O'Rourke and V\^ilcu~\cite{SkCL-CCCG,ov-sklcp-2024}
+established edge-unfolding bloomings for a special class of polyhedra.
+We now show that every prescribed-base net constructed in
+Theorem~\ref{thm:all} blooms continuously without any extra cuts, by
+opening a single hinge at a time.
 
 \begin{theorem}[Continuous blooming]\label{thm:bloom}
 Every convex prismatoid has an edge unfolding that blooms continuously.
@@ -2040,8 +2085,9 @@ During the step that opens the rib hinge before triangle $i$
 The hinge is the original rib from $b$ to $(a,h)$, where $a\in A$
 supports $A$ throughout $[\alpha_{i-1},\alpha_i]$. As this hinge opens,
 the flat patch rotates exteriorly from $\Pi_{\alpha_i}$ to
-$\Pi_{\alpha_{i-1}}$. On this interval, $p(x)=-a\cdot n_x$, so the
-outward normal $N_x=(n_x,p(x)/h)$ is perpendicular to the hinge and is
+$\Pi_{\alpha_{i-1}}$. On this interval, since $b=0$ supports $B$
+throughout $[0,C]$, we have $p(x)=-a\cdot n_x$, so the outward normal
+$N_x=(n_x,p(x)/h)$ is perpendicular to the hinge $(a,h)$ and is
 the image of $n_x$ under the linear map $n\mapsto(n,-a\cdot n/h)$.
 For any three angles in increasing order in the interval, the middle
 $n_x$ is a positive linear combination of the other two because the
@@ -2083,18 +2129,24 @@ Throughout the inward rotation of a fan with $C\le\pi/2$:
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-Since $C-x\le\pi/2$, Lemmas~\ref{lem:envelope} and~\ref{lem:shortfans}
-apply directly to the planar image of the moving patch in $[x,C]$
-(including the last upper edge at $C$). This immediately gives
-assertion~(1), and shows that every image point $w'$ off the rotating
-hinge lies on a comparison arc with normal angle in $(x,C]$ when
-$x<\alpha_i$ (at $x=\alpha_i$, apply this to the subfan after triangle
-$i$, since triangle $i$ itself meets $z=0$ only at $b$).
+At the start $x=\alpha_i$ of step~$i$, triangle~$i$ itself lies in its
+initial position on the prismatoid (meeting $z=0$ only at $b$), and its
+planar image under~\eqref{eq:dev} is its native placement in the
+interval $[\alpha_i,\alpha_i]$; thus assertion~(1) holds on triangle~$i$
+directly, and if $i=k$ (so $\alpha_i=C$) there is no remaining subfan
+and no nonpivot table crossing. Otherwise ($x<\alpha_i$, or on the
+nonempty subfan strictly after triangle~$i$ when $x=\alpha_i<C$), the
+interval $[x,C]$ has width $0<C-x\le\pi/2$, so Lemmas~\ref{lem:envelope}
+and~\ref{lem:shortfans} apply directly to the planar image of the moving
+patch (or remaining subfan) in $[x,C]$ (including the last upper edge at
+$C$). This gives assertion~(1) throughout, and shows that every image
+point $w'$ off the rotating hinge (and off triangle~$i$ when
+$x=\alpha_i$) lies on a comparison arc with normal angle in $(x,C]$.
 
 Now suppose a point $(w,0)$ of the moving patch with $w\ne 0$ lies on
 the table $z=0$. Then $u=0$, so $w=w'$ is fixed by~\eqref{eq:dev}, and
-$(w,0)$ cannot lie on the rotating hinge (nor on the rib after triangle
-$i$ at $x=\alpha_i$, which has $z>0$ off $b$). Therefore $w$ lies on a
+$(w,0)$ cannot lie on the rotating hinge (nor on triangle~$i$ at
+$x=\alpha_i$, which has $z>0$ off $b$). Therefore $w$ lies on a
 comparison arc with normal angle in $(0,C]$---one of the normal angles
 allocated exclusively to this fan. By Lemma~\ref{lem:partition}, $w$
 lies outside $B$ and cannot belong to any petal already laid flat on
@@ -2169,9 +2221,16 @@ We first observe two general facts about the embedded final net
 disk whose faces are joined along a tree of hinges, any contact in the
 final net between two faces on opposite sides of a tree hinge must lie
 on that hinge (the chain of hinges identifying the touching points must
-traverse it). Second, any connected subset of faces that is already
-coplanar during the motion is rigidly congruent to its placement in the
-final net.
+traverse it). Second, any subtree of faces whose intervening hinges have already
+opened to $\pi$ is rigidly congruent to its placement in the final net.
+Third, at the endpoint of a roll, every point of the remaining solid on
+the table belongs to the arriving supporting face, so any contact with a
+stationary table face involving another still-folded moving face can be
+tested using the coincident point of that arriving face; the tree
+observation places this point on the rotation axis, where the original
+moving point has remained fixed throughout the step. The same argument
+applies to the stationary supporting face at the endpoint of a swing
+against the remaining solid.
 
 Each step changes only the angle of the hinge it rotates about. At the
 start of that step, its two facets still make their original interior
@@ -2430,7 +2489,8 @@ is affine in each square root separately, bracketing each radical
 between consecutive multiples of $10^{-8}$ and evaluating all corner
 pairs of the resulting boxes certifies a minimum determinant lower
 bound of $0.0164931723$. The companion script
-\texttt{verify\_tall\_petals.py} checks this independently and
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/python/verify_tall_petals.py}{\texttt{verify\_tall\_petals.py}}
+checks this independently and
 enumerates all $18$ petal choices with base $B$: this is the unique
 overlapping choice at $h=400$, and at $h=537$ all $18$ choices embed.
 Appendix~\ref{tall:sec:transition} determines the exact critical height
@@ -2485,8 +2545,9 @@ at every height $h>0$ since $|\gamma'(x)|<1$.
 \begin{lemma}[Angular spread in one petal]\label{tall:lem:spread}
 Under~\eqref{tall:eq:new}, $|\gamma'(x)|<4/7$ everywhere in a petal.
 Moreover, any two values of $\gamma$ in the petal differ by less than
-$1.9$, and every value of $\gamma$ differs from every developed rib
-angle $\rho_r$ in the petal by less than $1.3$.
+$1.9$, every value of $\gamma$ differs from every developed rib angle
+$\rho_r$ in the petal by less than $1.3$, and $|\gamma_i|<\pi/2$ for
+every face $i$ in the petal.
 \end{lemma}
 \begin{proof}
 Set $d=D/h\le 1/c_*<0.672$. Then $|p(x)|\le D$ implies
@@ -2500,11 +2561,28 @@ increment is at most $\ell_i/h$. Across the bottom face (index $0$),
 the two boundary rib angles are $\arctan(q_\pm/H_0)$ where
 $q_\pm=(a_\pm-b_\pm)\cdot t_0$. Because $q_+-q_-=\ell_0-|b_+b_-|$, the
 angle across the bottom face increases by at most $\ell_0/h$ and
-decreases by at most $|b_+b_-|/h\le d$. Hence the total spread of all
+decreases by at most $|b_+b_-|/h\le d$. A sequence that increases
+across the fans and decreases at most once across the bottom face has
+total spread bounded by the maximum of its total increase ($\le P/h$)
+and its single decrease ($\le d$). Hence the total spread of all
 rib angles $\rho_r$ in the petal is at most $\max\{P/h,d\}<0.7$, since
 $P/h\le\Delta/3\le 2\pi/9<0.7$ by~\eqref{tall:eq:new}. Adding
 $|\tau_r|<0.6$ once or twice via~\eqref{tall:eq:tilt} gives the bounds
 $1.3$ and $1.9$.
+
+Finally, for any upper face $i$ in either fan, the fan's initial rib
+attached to the bottom face has absolute angle
+$|\arctan(q_\pm/H_0)|\le\arctan d$, and the rib angles within that fan
+rotate by at most $P/h$; since~\eqref{tall:eq:new} gives
+$2d+3P/h\le\Delta\le 2\pi/3$ and $\arctan d<\min\{0.6,d\}$,
+equation~\eqref{tall:eq:tilt} yields
+\[
+  |\gamma_i| \le 2\arctan d + \frac{P}{h}
+  < 0.6 + d + \frac{\Delta-2d}{3}
+  = 0.6 + \frac{d+\Delta}{3}
+  \le 0.6 + \frac{0.672+2\pi/3}{3} < \frac{\pi}{2},
+\]
+while $\gamma_0=0$ for the bottom face.
 \end{proof}
 
 \subsection{A sharp turn estimate over a half-turn}\label{tall:sec:halft}
@@ -2599,9 +2677,9 @@ Indeed, otherwise the open arc $\{u:v_+\cdot n_u>1/2\}$ and the
 reflected open arc $\{u:(-v_-)\cdot n_u>1/2\}$ would overlap, yielding
 a unit vector $n_u$ with $(v_+-v_-)\cdot n_u>1$, contradicting
 $|v_+-v_-|\le 1$. Differentiating shows that
-$\frac{d}{dt}\arccos(t/|v|)=-1/\sqrt{|v|^2-t^2}\le -1/\sqrt{1-t^2}=\frac{d}{dt}\arccos t$,
-so each $\alpha_\pm(t)$ shrinks at least as fast as $\arccos t$ on
-$[1/2,1)$. Because $\arccos(1/2)=\pi/3$, it follows that
+$\frac{d}{ds}\arccos(s/|v|)=-1/\sqrt{|v|^2-s^2}\le -1/\sqrt{1-s^2}=\frac{d}{ds}\arccos s$
+for all $s\in[1/2,t]$ (where $t<|v_\pm|$ since both arcs are nonempty),
+so each $\alpha_\pm$ shrinks at least as fast as $\arccos$ on $[1/2,t]$. Because $\arccos(1/2)=\pi/3$, it follows that
 \[
   \delta+\alpha_-(t)+\alpha_+(t)
   \le \big(\delta+\alpha_-(1/2)+\alpha_+(1/2)\big) - 2\big(\pi/3-\alpha\big)
@@ -2664,8 +2742,9 @@ on its own base edge and is prescribed by the hinges.
 \paragraph{2. Lateral faces within one petal.}
 Use Cartesian coordinates $(X,Y)$ along $(n_0,t_0)$ with the base edge
 on $X=0$. By Lemma~\ref{tall:lem:spread}, every developed upward rib
-has angle within $1.3<\pi/2$ of $0$ (hence strictly increases $X$), and
-every developed upper edge has normal angle $\gamma_i$ within $1.3<\pi/2$ of $0$ (so $t_{\gamma_i}\cdot t_0=\cos\gamma_i>0$, hence strictly increases $Y$). Each fan embeds individually because its
+has angle within $1.3<\pi/2$ of $\gamma_0=0$ (hence strictly increases
+$X$), and every developed upper edge has $|\gamma_i|<\pi/2$ (so
+$t_{\gamma_i}\cdot t_0=\cos\gamma_i>0$, hence strictly increases $Y$). Each fan embeds individually because its
 rays from the pivot are strictly ordered in angle. Moreover, the
 forward fan lies above the line through $b_+$ and $e_+$, and the
 backward fan lies below the line through $b_-$ and $e_-$, touching
@@ -2706,14 +2785,14 @@ $T<Y_*$). Meanwhile, along the developed upper chain from face $k$ to
 face $j$, each upper edge $i$ drops in projection onto $n_\phi$ by
 $\ell_i\sin G(x_i)$. Defining the per-unit-length margin function
 \begin{equation}\label{tall:eq:cost}
-  C(x)=
+  W(x)=
   \begin{cases}
     \sin G(x)-\sin(T-x), & 0\le x\le T,\\
     \sin G(x),           & T<x\le Y_*,
   \end{cases}
 \end{equation}
 the lid minimum minus the projection of the first upper endpoint of
-face $j$ onto $n_\phi$ equals $\sum_{k<i<j}\ell_i C(x_i)$. Since
+face $j$ onto $n_\phi$ equals $\sum_{k<i<j}\ell_i W(x_i)$. Since
 $0\le G(Y_*)<1.9<\pi$, the other upper endpoint of face $j$ projects no
 higher, and both lower endpoints of face $j$ project strictly below
 their upper endpoints because every rib differs in angle from $\phi$ by
@@ -2721,11 +2800,13 @@ less than $1.3<\pi/2$ (Lemma~\ref{tall:lem:spread}).
 
 If $T\le\pi/2$, then every summand is nonnegative: for $0<x\le T$,
 strict contraction gives $T-x<G(x)<\pi-(T-x)$ (since
-$G(x)+T-x<2T\le\pi$), so $\sin G(x)>\sin(T-x)$. Hence the sum is
-strictly positive whenever any upper edge of positive length lies in
-$(k,j)$. If no such edge occurs, then the minimizing set of $L_A$ in
-direction $n_\phi$ is either $z_k$ alone (for $T>0$) or the lid hinge
-(for $T=0$), and any contact there is already prescribed by the lateral
+$G(x)+T-x<2T\le\pi$), so $\sin G(x)>\sin(T-x)$ and $W(x)>0$, while
+$W(x)=\sin G(x)\ge 0$ for $T<x\le Y_*$. Hence the sum is strictly
+positive whenever an intermediate upper edge of positive length has
+$0<x_i\le T$. Otherwise, no upper edge of $A$ lies in
+$(\alpha_k,\alpha_k+T]$, so the minimizing set of $L_A$ in direction
+$n_\phi$ is $z_k$ alone (when $T>0$) or the lid hinge itself (when
+$T=0$), and any contact there is already prescribed by the lateral
 embedding. The carrier face $k$ itself meets $L_A$ solely along the lid
 hinge. When $T>\pi/2$, individual terms in~\eqref{tall:eq:cost} can be
 negative (Example~\ref{ex:neg-summand}), so we complete the proof in
@@ -2734,7 +2815,7 @@ the next subsection using closure of the lid boundary.
 \subsection{Completing the proof when the tilt exceeds a quarter-turn}\label{tall:sec:comp}
 \begin{lemma}[Strict separation for large tilt $T>\pi/2$]\label{tall:lem:comp}
 Under~\eqref{tall:eq:new}, if $T>\pi/2$ then
-$\sum_{k<i<j}\ell_i C(x_i)>0$.
+$\sum_{k<i<j}\ell_i W(x_i)>0$.
 \end{lemma}
 \begin{proof}
 Consider the function $x\mapsto G(x)+T-x$ on $[0,T]$. Since
@@ -2747,14 +2828,15 @@ write
   \qquad 0<b<1.9-\frac{\pi}{2}<\frac{1}{3}.
 \]
 By definition of $\phi$, $G$ attains $0$ at some point $x_0\in[0,Y_*]$;
-strict contraction forces $x_0>T$, and Lemma~\ref{tall:lem:half}
-guarantees that $G(a)-G(u)\le\pi/2$ for all $u\le a+\pi$, so $x_0>a+\pi$
-and in particular $Y_*>a+\pi$.
+strict contraction forces $x_0>T>a$, and Lemma~\ref{tall:lem:half}
+guarantees that $G(a)-G(u)\le\pi/2$ for all
+$a\le u\le\min(a+\pi,Y_*)$, so $x_0>a+\pi$ and in particular
+$Y_*>a+\pi$.
 
 We claim that for all $x\in[0,Y_*]$,
 \begin{equation}\label{tall:eq:comp}
-  C(x)\ge\lambda\sin(x-a),\qquad
-  \lambda=C'(a)=\big(1-G'(a)\big)\sin b\in\big(0,\tfrac{8}{5}\sin b\big),
+  W(x)\ge\lambda\sin(x-a),\qquad
+  \lambda=W'(a)=\big(1-G'(a)\big)\sin b\in\big(0,\tfrac{8}{5}\sin b\big),
 \end{equation}
 where the upper bound on $\lambda$ uses $|G'(a)|<4/7<3/5$ from
 Lemma~\ref{tall:lem:spread}. Once~\eqref{tall:eq:comp} is proved, the
@@ -2764,8 +2846,8 @@ $[0,2\pi)$, the vector sum of all edge vectors vanishes, so
 $\sum_{\text{all }A}\ell\sin(x-a)=0$. Every omitted lid edge lies either
 at $x=0$ (the hinge itself, with $\sin(-a)<0$) or in $[Y_*,2\pi)\subset(a+\pi,2\pi)$
 (where $\sin(x-a)<0$), so the retained sum $\sum_{k<i<j}\ell_i\sin(x_i-a)$
-is strictly positive (a zero-length bottom triangle at $i=0$ does not
-affect the sum).
+is strictly positive (the zero-length upper edge of a bottom triangle
+at $i=0$ does not affect the sum).
 
 We verify~\eqref{tall:eq:comp} on three subintervals of $[0,Y_*]$.
 
@@ -2774,16 +2856,16 @@ Here $G(x)\ge(1-4/7)T>3\pi/14>0.6$. Between events,
 differentiating~\eqref{tall:eq:cost} using~\eqref{tall:eq:contract}
 (with $p,H$ evaluated at $\alpha_k+x$) gives
 \[
-  C''(x)+C(x)
+  W''(x)+W(x)
   = \frac{h^2}{H^2}\left(\sin G(x)-\frac{p'}{H}\cos G(x)\right) > 0,
 \]
 because $|p'/H|\le D/h$, $|\arctan(p'/H)|<0.6$ as in
-Lemma~\ref{tall:lem:spread}, and $0.6<G(x)<1.9<\pi-0.6$. Since $C$ is
-$C^1$ on $[0,T]$ with $C(a)=0$ and $C'(a)=\lambda$, integrating by
+Lemma~\ref{tall:lem:spread}, and $0.6<G(x)<1.9<\pi-0.6$. Since $W$ is
+$C^1$ on $[0,T]$ with $W(a)=0$ and $W'(a)=\lambda$, integrating by
 parts twice gives
 \[
-  C(x)-\lambda\sin(x-a)
-  = \int_a^x \sin(x-v)\big(C''(v)+C(v)\big)\dd v \ge 0.
+  W(x)-\lambda\sin(x-a)
+  = \int_a^x \sin(x-v)\big(W''(v)+W(v)\big)\dd v \ge 0.
 \]
 This inequality holds for both $x\ge a$ and $x\le a$ because
 $|x-a|<T<\pi$ ensures $\sin(x-v)$ has the same sign as $x-a$ on the
@@ -2816,7 +2898,7 @@ Otherwise $G(x)<\pi/2$, where $\sin$ is increasing:
 \end{itemize}
 
 \emph{3. On $[a+\pi,Y_*]$.}
-Here $\sin(x-a)\le 0$ while $C(x)=\sin G(x)\ge 0$.
+Here $\sin(x-a)\le 0$ while $W(x)=\sin G(x)\ge 0$.
 \end{proof}
 
 \begin{proof}[Completion of the proof of Theorem~\ref{tall:thm:bound}]
@@ -2838,7 +2920,7 @@ and the strictly nested pentagonal lid
 Attaching all five upper triangles to $B_0$ in the cyclic order
 $A_0,A_1,A_2,B_0,A_3,A_4$, placing the lid on $A_0$, and comparing
 against $A_4$ yields a strictly decreasing angle function $\gamma$ with
-$T\simeq 1.681>\pi/2$. The three nonzero summands $\ell_i C(x_i)$ are
+$T\simeq 1.681>\pi/2$. The three nonzero summands $\ell_i W(x_i)$ are
 approximately $-0.0272$, $2.7098$, and $2.3728$; the exact verifier
 certifies the first below $-0.027$ and their sum above $5.055$. Thus a
 term-by-term proof cannot succeed when $T>\pi/2$.
@@ -2890,7 +2972,8 @@ III & $(2,16),\,(17,0),\,(14,10)$ & $(1,14),\,(2,13),\,(13,4),\,(15,16)$ & $(10,
 In each modified net, the listed witness $w$ lies strictly inside both
 overlapping faces: across all $19$ counterclockwise directed edges $pq$
 of the six overlapping faces, $\det(q-p,w-p)>1/2$. The companion script
-\texttt{verify\_prescribed\_base.py} certifies these strict inequalities
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/python/verify_prescribed_base.py}{\texttt{verify\_prescribed\_base.py}}
+certifies these strict inequalities
 in exact arithmetic and verifies that all $92$ face pairs in the three
 nets produced by Section~\ref{sec:choose} embed without overlap.
 
@@ -3085,9 +3168,10 @@ nets produced by Section~\ref{sec:choose} embed without overlap.
     (1.40398,-1.60683)--(-1.38663,0.79691);
  \end{scope}
 \end{tikzpicture}
-\caption{Necessity of the walk-direction and first-gap split rules of
-Section~\ref{sec:choose}. Top row: the three modified rules produce
-interior overlaps (purple dots mark the certified witnesses $w$).
+\caption{Failure of three modified walk-direction and first-gap split
+rules compared with Section~\ref{sec:choose}. Top row: the three
+modified rules produce interior overlaps (purple dots mark the certified
+witnesses $w$).
 Bottom row: the nets produced by Section~\ref{sec:choose} embed
 cleanly. In each column, the base $B$ (blue) is fixed, the lid $A$ is
 green, and the upper triangle involved in the overlap is orange.}
@@ -3126,15 +3210,17 @@ vertex $p$ into $\R^2$ via
 \[
   (x,y)=\big(p\cdot u,\,(p\cdot v)/\nu\big).
 \]
-On either parallel plane, the quadratic form $x^2+\nu y^2$ equals the
+On either parallel plane, the quadratic form
+$(\Delta x)^2+\nu(\Delta y)^2$ on coordinate differences equals the
 original Euclidean squared distance multiplied by the positive rational
 constant $u\cdot u$. Both planes share the same coordinate chart with
 points on common normal lines identified, and the positive quarter-turn
 on planar rays is $(x,y)\mapsto(-\nu y,x)$ up to positive scale. Using
 the inner product $x_1x_2+\nu y_1y_2$ throughout preserves all
 determinant signs, so the entire hinge selection of
-Section~\ref{sec:choose} runs in exact rational arithmetic, with
-squared height $(d-c)^2/\nu$.
+Section~\ref{sec:choose} runs in exact rational arithmetic; the
+physical squared height is $(d-c)^2/\nu$ (corresponding to
+$(u\cdot u)(d-c)^2/\nu$ in chart units).
 
 For instance, the six vertices
 \[
@@ -3142,7 +3228,8 @@ For instance, the six vertices
 \]
 yield the unique parallel-plane normal $n=(3,2,1)$ at levels $c=6$ and
 $d=18$, with squared height $72/7$. The companion program
-\texttt{unfold\_vertices.py} implements this procedure and outputs the
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/python/unfold_vertices.py}{\texttt{unfold\_vertices.py}}
+implements this procedure and outputs the
 cut edges directly as pairs of input vertex indices.
 
 \paragraph{Maximum number of parallel-plane pairs.}
@@ -3247,10 +3334,13 @@ subinterval of $[0,C]$. Because $F'(x)$ has the same sign as $p(x)$,
 $F$ attains its maximum on $[0,C]$ either at $x=0$ or at the right
 endpoint of the subinterval $\{x\in[0,C]:p(x)>0\}$ (if nonempty). At
 $x=C$ the condition $F(C)<\pi/2$ holds automatically; at an interior
-endpoint, a supporting line of $A$ passes through $b$. At either test
-position, verifying $F(x)<\pi/2$ reduces to checking $u>0$ at the last
-rib tip, requiring only sums of square roots for rational inputs and
-rational $h^2$.
+endpoint, a supporting line of $A$ passes through $b$ and a vertex of
+$A$, so its normal direction is rational up to scale for rational
+inputs. At either test position, verifying $F(x)<\pi/2$ reduces to
+checking $u>0$ at the last rib tip: expanding the products of the
+successive hinge-rotation coefficients expresses the test as a sign
+check on a rational linear combination of square roots when the inputs
+and $h^2$ are rational.
 
 \begin{example}[Why the interior test position is necessary]
 At height $h=2$, take
@@ -3313,7 +3403,9 @@ and put $\delta=2\arctan s$. Developing the lid across $A_0$ yields
     =2\ell\sin\!\left(\frac{\gamma_{A_1}-\gamma_{A_0}+\delta}{2}\right)
       n_{(\gamma_{A_1}+\gamma_{A_0}-\delta)/2}.
 \end{align*}
-By strict contraction~\eqref{tall:eq:contract},
+Because strict nesting gives $p>0$ (hence $\gamma'<0$
+by~\eqref{tall:eq:contract}), and strict contraction gives
+$\gamma_{A_0}-\gamma_{A_1}<\delta$, we have
 $0<\gamma_{A_0}-\gamma_{A_1}<\delta$, so the scalar coefficient is
 strictly positive and of order $o(s)$. Consequently, the direction of
 $z$ tends to $g$, which lies strictly between the limiting direction
@@ -3326,8 +3418,8 @@ inside the lateral triangle $(e,v,q)$ for all sufficiently small $s>0$.
 \end{proof}
 
 As $s\to 0$, the perimeter $P$ tends to $0$ and the published
-threshold~\eqref{tall:eq:old} tends to $3/\pi\simeq 0.955$. Thus every
-height $h\in(3/\pi,c_*)$ violates~\eqref{tall:eq:old} for small $s$,
+threshold~\eqref{tall:eq:old} tends to $3/\pi\simeq 0.955$. Thus every height $h\in(3/\pi,c_*)$ satisfies~\eqref{tall:eq:old} yet
+gives a counterexample to its published guarantee for small $s$,
 and any valid bound of the form~\eqref{tall:eq:new} must have diameter
 coefficient at least $c_*\simeq 1.492$.
 
@@ -3386,23 +3478,25 @@ on the petal of $B_0$ with all three upper triangles attached. Because
 $A$ is strictly nested inside $B$, we have $p(x)>0$ everywhere.
 By~\eqref{tall:eq:contract}, $\gamma(x)$ decreases strictly in $x$, and
 each nonzero value moves strictly toward $0$ as $h$ increases. Setting
-$\beta=\arctan(1/4)$, the original upper normals have angles
-$-\pi/2-\beta$, $-\pi/2+\beta$, and $\pi/2$. Exactly as in
+$\beta_*=\arctan(1/4)$, the original upper normals have angles
+$-\pi/2-\beta_*$, $-\pi/2+\beta_*$, and $\pi/2$. Exactly as in
 Proposition~\ref{tall:prop:sharp}, with $e=0$ we obtain
 \[
-  \psi=\ang z=\tfrac{1}{2}(\gamma_{A_0}+\gamma_{A_1})-\beta,
+  \psi=\ang z=\tfrac{1}{2}(\gamma_{A_0}+\gamma_{A_1})-\beta_*,
   \qquad
   \nu=\ang v=\frac{\pi}{2}+\gamma_{A_2},
 \]
-with $0<|z|<2\sqrt{17}\sin\beta=2$ by strict contraction. Since
+with $0<|z|<2\sqrt{17}\sin\beta_*=2$ by strict contraction. Since
 $p/H_x\to 1$ as $h\to 0^+$ and $p/H_x\to 0$ as $h\to\infty$, the angle
-$\psi$ decreases strictly from $\pi/2-\beta$ to $-\beta$, while $\nu$
+$\psi$ decreases strictly from $\pi/2-\beta_*$ to $-\beta_*$, while $\nu$
 increases strictly from $0$ to $\pi/2$.
 
 Hence $\psi=\nu$ has a unique solution $h_0>0$. At the displayed lower
-and upper bounds, \texttt{verify\_tall\_petals.py} certifies via exact
-radical arithmetic that $\det(v,z)$ is respectively positive and
-negative; monotonicity confirms that $h_0$ lies between them. Whenever
+and upper bounds, the companion script
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/python/verify_tall_petals.py}{\texttt{verify\_tall\_petals.py}}
+certifies via exact radical arithmetic that $\det(v,z)$ is respectively
+positive and negative; monotonicity confirms that $h_0$ lies between
+them. Whenever
 $\psi>\nu$ (i.e., $0<h<h_0$), we have $\nu<\psi<\pi/2<\ang q$ (where
 $q$ is the developed copy of $b_1$), and the perpendicular distance
 from $e$ to the opposite edge line $vq$ is
@@ -3415,12 +3509,14 @@ so $z$ lies strictly inside triangle $(e,v,q)$.
 When $h\ge 375$, we have $\Delta>2.06$ (since
 $\cos(2.06)\ge\cos 2-0.06>-0.49$) and $2D+3P<769<375\cdot 2.06$, so the
 distinct-petal argument of Section~\ref{tall:sec:sep} already separates
-distinct petals. Within any single petal, the rib angles have total
-spread less than $\pi/4$: the increases total at most $P/h$, the drop
-across $B_0$ is at most $2\arctan(180/\sqrt{375^2+300^2})$, and the
-drop across $B_1$ or $B_2$ is at most
-$\arctan(360/375)+\arctan(2/375)$ (as one rib connects $b_2$ to $a_0$),
-all strictly below $\pi/4$.
+distinct petals. Within any single petal, the rib angles rise across the fans by at most
+$P/h$ in total and drop once across the bottom face, so their total
+spread is at most the maximum of these two quantities, which is strictly
+less than $\pi/4$: indeed, $P/375<0.05$, the drop across $B_0$ is at
+most $2\arctan(180/\sqrt{375^2+300^2})$, and the drop across $B_1$ or
+$B_2$ is at most $\arctan(360/375)+\arctan(2/375)$ (since one rib
+connects $b_2$ to $a_0$ at horizontal distance $2$ and the other has
+horizontal length less than $360$), all strictly below $\pi/4$.
 
 Since $|\tau_r|<\pi/4$ as well, every rib-to-normal angle difference
 within a petal is strictly below $\pi/2$ and every developed normal
@@ -3436,7 +3532,7 @@ normal.
 Only $B_0$ can carry upper triangles on opposite sides. Comparing from
 $A_2$ toward $A_0$ or $A_1$, or from $A_1$ toward $A_2$, the first
 actual upper edge after the lid hinge lies at angular distance at least
-$\pi-\beta>3\pi/4$, so the support-correction sum is empty and the lid
+$\pi-\beta_*>3\pi/4$, so the support-correction sum is empty and the lid
 minimum is attained at the hinge endpoint. This leaves solely comparing
 a lid on $A_0$ against $A_2$, which requires all three upper triangles on
 $B_0$---precisely the configuration of Figure~\ref{tall:fig:overlap}.
@@ -3499,13 +3595,15 @@ normal intervals exposing the first and last cut ribs between the two
 bottom faces (taking $c=c'$ if the two faces are adjacent across a
 single cut). Let $z_0$ and $z_\delta$ be the developed upper endpoints
 of these two cut ribs on the first and second petals, respectively. We
-join $z_0$ to $z_\delta$ by a piecewise-smooth path $Z(s)$ indexed by
-$s\in[0,\delta]$:
+join $z_0$ to $z_\delta$ by a piecewise-smooth curve $Z$ formed from
+smooth pieces parameterized by $s\in[0,\delta]$ together with inserted
+straight segments along upper edges at upper events:
 \begin{itemize}
 \item On $[c,c']$, follow the native tips $E(s)=a+(H_s+p(s))n_s$ for
-  $a\in A$ supporting at $n_s$, traversing each supporting upper edge
-  along $t_s$ at upper events. Between events, differentiating directly
-  gives $E'(s)=(1+p(s)/H_s)J(E(s)-b)$, where $b\in B$ supports at $n_s$.
+  $a\in A$ supporting at $n_s$, inserting the straight segment along
+  each supporting upper edge (in direction $t_s$) at its upper event.
+  Between events, differentiating directly gives
+  $E'(s)=(1+p(s)/H_s)J(E(s)-b)$, where $b\in B$ supports at $n_s$.
 \item On $[0,c]$, join $z_0$ to $E(c)$ along a circular arc centered at
   the first fan's pivot $b$, rotating with angular speed
   $1+p(s)/H_s$: indeed, on each intervening rib the native angle of
@@ -3521,10 +3619,11 @@ pieces by~\eqref{tall:eq:tilt}, and holds on the two circular arcs
 because the fan jumps are positive.
 
 Let $\theta\in[-d,\delta+d]$ be the direction of the final cut rib at
-$z_\delta$. Every jump in $Z$ has nonnegative projection onto
-$t_\theta$, and the smooth velocity along $t_\theta$ is at least
-$h(1-d)\cos(\delta+2d)=(h-D)\cos(\delta+2d)$ since $1+p/H_s\ge 1-d$.
-Integrating over $[0,\delta]$ gives
+$z_\delta$. Every inserted upper-edge segment has nonnegative
+projection onto $t_\theta$, and the smooth velocity along $t_\theta$ is
+at least $h(1-d)\cos(\delta+2d)=(h-D)\cos(\delta+2d)$ since
+$1+p/H_s\ge 1-d$. Integrating the smooth portions over $[0,\delta]$ and
+summing the inserted displacements gives
 \begin{equation}\label{tall:eq:proj}
   (z_\delta-z_0)\cdot t_\theta
   \ge (h-D)\delta\cos(\delta+2d) > D_A.
@@ -3550,10 +3649,11 @@ upper vertices of the second petal (projecting identically to its own
 pivot). Since the base edges from $0$ to $\delta$ also advance strictly
 along $t_\theta$, the line through $z_\delta$ parallel to $n_\theta$
 separates the lateral faces of the two petals, with the first petal
-strictly on its negative side off $B$. By~\eqref{tall:eq:proj}, the
-entire lid $L_A$ (every point of which lies within $D_A$ of a hinge
-endpoint in the first petal) remains strictly on the negative side of
-this line as well. This proves the upper bound.
+strictly on its negative side off $B$. If either of the two petals
+carries the lid, then by~\eqref{tall:eq:proj} the entire lid $L_A$
+(every point of which lies within $D_A$ of a hinge endpoint in the
+first petal) remains strictly on the negative side of this line as
+well. This proves the upper bound.
 
 \paragraph{Part 2: The matching asymptotic obstruction.}
 Fix $0<\kappa<L<r\le 1$ and put $q=1+L-r$. For small $s>0$, define
@@ -3583,18 +3683,25 @@ fixed triangle $\big((0,-1),\,(0,-q),\,(L,r-1)\big)$. Choose $\mu$ with
 \[
   \kappa < \mu < \frac{L(1-q+\kappa)}{r},
 \]
-which exists because $(1-q)(L-\kappa)=(r-L)(L-\kappa)>0$. The free rib
-$[0,z]$ crosses $X=h+\mu s^2$ at a point converging in rescaled
-coordinates to $(\mu,-q+\kappa)$, which lies strictly inside the lid
-triangle, giving an interior overlap for all small $s>0$.
+which exists because $(1-q)(L-\kappa)=(r-L)(L-\kappa)>0$, and satisfies
+$\mu<L$ since $1-q+\kappa=r-L+\kappa<r$. Moreover, $q=1+L-r\ge L>\kappa$
+gives $q-\kappa/2>0$, so the first coordinate of $z$ exceeds $h+\mu s^2$
+for all small $s>0$. Hence the free rib $[0,z]$ crosses $X=h+\mu s^2$ at
+a point converging in rescaled coordinates to $(\mu,-q+\kappa)$, which
+lies strictly between the two oblique edges of $L_A$ (the lower edge
+$Y=-1+(r/L)X'$ and upper edge $Y=-q+X'$), giving an interior overlap for
+all small $s>0$.
 
 Strict nesting with all triangular lateral faces is also achievable:
-for each fixed $s$, perturb $a_0$ and $a_1$ slightly into $\intr(B)$
-with $a_0$ farther left than $a_1$, splitting the trapezoid along
-$b_0a_1$, and keep that hinge together with the lid on $A_0$. Since the
-developments converge to the limit above, the strict interior overlap
-persists. Letting the perturbation tend to $0$ and taking $\kappa\to r$
-proves the asymptotic sharpness of $D_A/\Delta$.
+for each fixed $\kappa<r$, choose $L\in(\kappa,r)$, then sufficiently
+small $s>0$ so that the strict interior overlap above holds, and then
+perturb $a_0$ and $a_1$ slightly into $\intr(B)$ with $a_0$ farther
+left than $a_1$, splitting the trapezoid along $b_0a_1$ and keeping
+that hinge together with the lid on $A_0$. Because the developments
+depend continuously on the vertices, the strict interior overlap
+persists for all sufficiently small perturbations. Letting
+$\kappa\uparrow r$ (with $L\in(\kappa,r)$ varying accordingly) proves
+the asymptotic sharpness of $D_A/\Delta$.
 \end{proof}
 
 \begingroup\small
