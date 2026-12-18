@@ -178,9 +178,9 @@ nonoverlapping planar polygon (net).
 Moreover, the unfolding can be ``bloomed'':
 opened continuously from the 3D polyhedron to the 2D net
 while avoiding collisions between the rigid faces.
-Furthermore, the blooming is monotone, opening one hinge at a time,
+The blooming is monotone, opening one hinge at a time,
 and uses the same cut tree and hinge-opening schedule for all heights
-of the prismatoid.
+of the prismatoid, both computable in linear time.
 When both polygons are nondegenerate, it forms a petal unfolding
 relative to either polygon as base, with a caterpillar cut tree.
 \end{abstract}
@@ -190,8 +190,9 @@ This paper (\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/pap
 it gives a human-readable overview of the results, proof ideas, and formal theorem statements.
 The proof is verified in Lean~4. See Section~\secref{AI} for details of our approach, and
 \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo}
-for the complete Lean code, interactive visualizer, and the companion AI half
-(\href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{\texttt{slop.pdf}}).
+for the \href{https://github.com/edemaine/prismatoid-unfolding/tree/main/lean}{complete Lean code},
+\href{https://edemaine.github.io/prismatoid-unfolding/}{interactive visualizer}, and the
+\href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{companion AI half (\texttt{slop.pdf})}.
 \end{tcolorbox}
 
 
@@ -282,6 +283,10 @@ that indeed every prismatoid has an edge unfolding.
 Moreover, the unfolding can be continuously ``bloomed''~\cite{mp08,bloom}
 by monotonically opening the hinge angles while
 avoiding self-crossing, as explained in Section~\secref{Blooming}.
+Both the cut tree and blooming schedule can be computed in linear time.
+We also provide an
+\href{https://edemaine.github.io/prismatoid-unfolding/}{interactive web visualizer}~\cite{ErikPrismatoidRepo}
+implementing the unfolding algorithm and animating the blooming.
 
 \section{Notation}
 The bottom and top convex polygons of a prismatoid
@@ -371,6 +376,14 @@ Step~3 --- proving these choices work for all $h>0$ --- requires using
  partitioning of the unfolding, so ad hoc separating arcs seem necessary.
 %For example, it is clear that $A$ cannot be attached to the convex hull
 See Figure~\figref{h1_1000_5000} for multiple heights $h$.
+
+Given the vertices of $B$ and $A$ in cyclic order,
+the entire algorithm --- merging the edge normals of $B$ and $A$,
+selecting the bridge in Step~1, splitting each $A$-fan in Step~2,
+and ordering the blooming hinges in Section~\secref{Blooming} ---
+runs in $O(|B|+|A|)$ linear time using only rational arithmetic on the coordinates
+(analyzed in the \href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{companion AI half, \texttt{slop.pdf}};
+our Lean~4 formalization verifies existence and correctness rather than running time).
 
 %See Figure~\figref{h1_1000_5000}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
@@ -749,7 +762,7 @@ the main intuition behind the edge-unfolding algorithm and blooming motion
 and the precise formalization of the theorem statements (Section~\secref{Lean}).
 The rigor of the proof comes from the Lean~4 formalization rather than from the text.
 
-The companion \emph{AI half} is a much longer LLM-generated technical overview
+The \href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{companion \emph{AI half}} is a much longer LLM-generated technical overview
 (\href{https://edemaine.github.io/prismatoid-unfolding/slop.pdf}{\texttt{slop.pdf}}),
 %source \href{https://github.com/edemaine/prismatoid-unfolding/blob/main/slop.tex}{\texttt{slop.tex}}),
 not meant for human consumption,
