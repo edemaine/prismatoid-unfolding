@@ -330,8 +330,8 @@ Each edge `e ∈ U.cuts` is a set of points, the closed segment `segment ℝ p q
 between its endpoints `p` and `q`.
 The bijection `spine : Fin n ≃ lidVertices` numbers the `n` lid vertices
 from 0 to `n − 1`. `SimpleGraph.pathGraph n` joins consecutive indices.
-`{edge b (tip b) | b : baseVertices}` collects the leaf edges, one for
-each base vertex `b`. -/
+The set-builder notation `{edge b (tip b) | b : baseVertices}` collects the leaf
+edges, one for each base vertex `b`. -/
 def IsCaterpillar (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
   let baseVertices := 𝓟.B.extremePoints ℝ
   let lidVertices := 𝓟.A.extremePoints ℝ

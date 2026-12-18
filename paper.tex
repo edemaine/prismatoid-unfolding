@@ -675,7 +675,7 @@ Each edge \texttt{e $\in$ U.cuts} is a set of points, the closed segment
 \texttt{segment $\R$ p q} between its endpoints $p$ and $q$.
 The bijection \texttt{spine : Fin n $\simeq$ lidVertices} numbers the $n$ lid vertices
 from $0$ to $n - 1$, and \texttt{SimpleGraph.pathGraph n} joins consecutive indices.
-The set comprehension \texttt{\{edge b (tip b) | b : baseVertices\}} collects the leaf
+The set-builder notation \texttt{\{edge b (tip b) | b : baseVertices\}} collects the leaf
 edges, one for each base vertex $b$.
 
 \leanquote{IsCaterpillar}
