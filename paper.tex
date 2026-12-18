@@ -177,7 +177,8 @@ Moreover, the unfolding can be ``bloomed'':
 opened continuously from the 3D polyhedron to the 2D net
 while avoiding collisions between the rigid faces.
 Furthermore, the blooming is monotone, opening one hinge at a time,
-and uses the same cut tree and hinge-opening schedule for all heights.
+and uses the same cut tree and hinge-opening schedule for all heights
+of the prismatoid.
 When both polygons are nondegenerate, it forms a petal unfolding
 relative to either polygon as base, with a caterpillar cut tree.
 \end{abstract}
@@ -284,6 +285,7 @@ $A$-fan triangles (orange) share an edge with $A$.}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
 
 \bigskip
+\noindent
 To follow the lid-less algorithm but to go beyond, a new algorithm needs to achieve
 three goals:
 \begin{enumerate}[(1)]
@@ -360,7 +362,7 @@ The only edge-unfolding blooming of which we are aware
 applies only to
 a somewhat artificial class of polyhedra~\cite{SkCL-CCCG,ov-sklcp-2024}.
 Thus prismatoids are the first natural class of polyhedra
-known to have an edge-unfolding blooming.
+known to have a blooming via edge unfoldings.
 
 Here we prove that every prismatoid has a continuous, monotone blooming.
 The edge-unfolding cut tree is identical to the one leading to a net, and the result holds for
