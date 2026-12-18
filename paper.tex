@@ -195,28 +195,64 @@ for the complete Lean code, interactive visualizer, and the companion AI half
 
 \section{Introduction}
 \seclab{Intro}
-Despite the recent breakthrough by Barish showing that there are convex polyhedra
-with no edge unfolding to a net, settling ``D{\"u}rer's problem'' in the negative~\cite{BarishDurerRepo,ErikDurerRepo},
-it remained unknown whether every prismatoid has a net.
-We report on an AI-assisted proof (verified in Lean~4) that
-in a sense completes earlier work and shows
-that indeed every prismatoid has an edge unfolding to a net.
-Moreover, the unfolding can be continuously ``bloomed'' without self-crossing as
-explained in Section~\secref{Blooming}.
 
-The research on D{\"u}rer's problem seeks to understand when a convex polyhedron
-has a \defn{net}, a nonoverlapping edge unfolding.
-We use \defn{edge unfolding} to mean nonoverlapping, and \defn{overlap} to mean strict overlap, sharing interior points.
+In 1525, D{\"u}rer~\cite{durer} introduced the idea of
+\defn{edge unfolding} of a convex polyhedron:
+cutting the surface along some of its edges
+and then flattening the remaining surface to a single, nonoverlapping
+planar piece called a \defn{net}.%
+\footnote{``Overlap'' can be defined in two ways, depending on whether
+  we also forbid unintended boundary contacts of the net,
+  or only forbid shared interior points of the net.
+  For the purposes of this paper, both definitions behave the same.}
+In 1975, Shephard~\cite{shephard} posed the question of
+whether every convex polyhedron has a net,
+a problem now often called ``D{\"u}rer's problem''.
+While nonconvex polyhedra with triangular faces
+can fail to edge-unfold~\cite{bdekms-upcf-03},
+the convex case remained open for half a century.
+In 2026, Barish~\cite{BarishDurerRepo} showed that the answer is ``no'':
+there are triangulated convex polyhedra where every attempt to edge-unfold overlaps.
+See~\cite{ErikDurerRepo,ShiotaKamataDurerRepo} for additional examples
+of such ``ununfoldable'' convex polyhedra.
 
-Among the various special classes of polyhedra investigated
-in this regard are prismoids and prismatoids.
-A \defn{prismoid} is the convex hull of two convex polygons in parallel planes,
-$B$ the base below and $A$ the top above, where $A$ is
-angularly similar to $B$ and aligned so the edges of $A$ are parallel to the edges of $B$.
-The lateral faces of a prismoid are trapezoids.
-All prismoids are known to have a net via an easy proof~\cite{o-upwo-01}.
+Nonetheless we can ask \emph{which} convex polyhedra admit edge unfoldings.
+Positive results have remained remarkably sparse~\cite[Section~22.5]{do07}.
+Beyond trivial classes such as prisms and pyramids,
+known edge-unfoldable convex polyhedra include the following:
+\begin{enumerate}
+\item Polyhedra with at most $6$ vertices~\cite{DiBiase90,LangermanEdgeUnfoldings}.
+\item \defn{Domes}, where a distinguished base face shares an edge
+  with every other face~\cite[Section~22.5.2]{do07}.
+%\item Higher-order deltahedra, whose faces are edge-to-edge unions of congruent
+%  equilateral triangles~\cite[Section~22.5.5]{do07}.
+\item Every convex polyhedron after a suitable affine stretching
+  (yielding sufficiently thin polyhedra)~\cite{ghomi14}.
+\item Sufficiently flat, acutely triangulated \defn{convex caps} (terrains)
+  closed by a flat base~\cite{o-eunfcc-18,o-eunfcc-add-17}.
+\item \defn{Prismoids}, which are the
+  convex hulls of two equiangular convex polygons in parallel planes
+  with parallel corresponding edges,
+  so all lateral faces are trapezoids~\cite{o-upwo-01}.
+%\item \defn{Prismoids}, which are the convex hull of two convex polygons
+%  in parallel planes, $B$ the base below and $A$ the top above,
+%  where $A$ is angularly similar to $B$ and aligned so the edges of $A$ are parallel to the edges of $B$.
+%The lateral faces of a prismoid are trapezoids.
+\end{enumerate}
 
-%See Figure~\figref{Example1_3D}.
+A natural extension of prismoids is to remove the parallel/equiangular
+conditions.
+%has so far eluded edge unfolding.
+In other words,
+a \defn{prismatoid} is the convex hull of two convex polygons $B$ and $A$ in parallel planes,
+with no restrictions on the shapes of $B$ and $A$.
+Figure~\figref{Example1_3D} shows an example.
+Prismatoids form a considerably wider class of polyhedra, and despite
+significant effort, it remained open whether
+every prismatoid has an edge unfolding.
+Arguably, this was the simplest unsolved class of polyhedra
+with respect to edge unfolding.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
@@ -226,29 +262,37 @@ All prismoids are known to have a net via an easy proof~\cite{o-upwo-01}.
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
 
-A \defn{prismatoid} is the convex hull of two convex polygons $B$ and $A$ in parallel planes
-with no restrictions on the shapes of $B$ and $A$.
-See Figure~\figref{Example1_3D}.
-This is a considerably wider class of polyhedra, and despite
-effort it remained open whether
-every prismatoid has an edge unfolding to a net.
-%
-Effort included several papers and two Ph.D. theses,
-spanning more than twenty years:
-\cite{a-rps-05,orourke-band,band,o-ufncp-13,radons,radons2022discrete}.
-Instead of summarizing these results, we focus on~\cite{o-ufncp-13},
-because the new proof follows the incomplete proof in this paper.
+Past effort on prismatoids included several papers and two Ph.D. theses,
+spanning more than twenty years~\cite{a-rps-05,orourke-band,band,o-ufncp-13,bdm,radons,radons2022discrete}.
+%Instead of summarizing all these results, we focus on~\cite{o-ufncp-13},
+%because the new proof follows the incomplete proof in this paper.
+In particular, this work established edge unfoldings for
+triangulated lid-less prismatoids~\cite{o-ufncp-13}
+(described in more detail below),
+sufficiently tall prismatoids and rectangular-base prismatoids with nonobtuse
+remaining faces~\cite{bdm},
+and nested prismatoids (where the lid projects inside the base or vice
+versa)~\cite{radons,radons2022discrete}.
+
+In this paper, we report on an AI-assisted proof (formally verified in Lean~4)
+that in a sense completes this earlier work, showing
+that indeed every prismatoid has an edge unfolding.
+Moreover, the unfolding can be continuously ``bloomed''~\cite{mp08,bloom}
+by monotonically opening the hinge angles while
+avoiding self-crossing, as explained in Section~\secref{Blooming}.
 
 \section{Notation}
-The bottom and top convex polygons are $B$ below and $A$ above,
-separated by height $h$.
+The bottom and top convex polygons of a prismatoid
+are $B$ below and $A$ above, separated by height $h$.
 Vertices of $B$ are $b_i$; vertices of $A$ are $a_j$.
-Each $B$-triangle $B_i$ shares an edge with $B$;
-each $A$-triangle $A_j$ shares an edge with $A$.
+\defn{Lateral} faces (not $B$ or $A$) are either triangles or trapezoids.
+Each \defn{$B$-triangle} $B_i$ shares an edge with $B$;
+each \defn{$A$-triangle} $A_j$ shares an edge with $A$.
 Lateral edges $b_i a_j$ are called \defn{ribs}.
 See Figure~\figref{h2000_labels}.
 To edge-unfold, edges are either cut or remain hinges.
-The cut edges form a spanning tree of the vertices.
+The cut edges form a spanning tree of the vertices~\cite[Lemma~4]{bdekms-upcf-03}
+(see also~\cite[Section~22.1.3]{do07}).
 
 A \defn{petal unfolding} of a prismatoid retains all base $B$ edges
 as hinges, and cuts all but one $A$ edge, the \defn{bridge}.
@@ -260,8 +304,22 @@ the remaining portion rotating clockwise (cw).
 (Just by happenstance, in Figure~\figref{h2000_labels}, all fans
 turn as a unit without being split into ccw/cw portions.)
 
+%See Figure~\figref{h2000_labels}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/h2000_labels}
+\caption{Prismatoid from Figure~\figref{Example1_3D} unfolded into
+the plane of $B$.
+$B_i$ triangles (light blue) share an edge with~$B$.
+$A$-fan triangles (orange) share an edge with~$A$.}
+\figlab{h2000_labels}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
 \section{Old \& New Algorithms}
 \seclab{Algorithms}
+\paragraph{Old algorithm.}
 Three results on petal unfoldings from~\cite{o-ufncp-13} are:
 \begin{enumerate}[(a)]
 \item For a given height $h$, not every $A$-fan splitting avoids overlap.
@@ -271,24 +329,10 @@ so that (b) holds for all $h>0$.
 \end{enumerate}
 Together (b) and (c) provide an algorithm to edge-unfold lid-less (or ``top-less'') prismatoids.
 
-%See Figure~\figref{h2000_labels}.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.75\textwidth]{figures/h2000_labels}
-\caption{Prismatoid from Figure~\figref{Example1_3D} unfolded into
-the plane of $B$.
-$B_i$ triangles (light blue) share an edge with $B$.
-$A$-fan triangles (orange) share an edge with $A$.}
-\figlab{h2000_labels}
-\end{figure}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
-
-\bigskip
-\noindent
-To follow the lid-less algorithm but to go beyond, a new algorithm needs to achieve
+\paragraph{New algorithm and proof sketch.}
+To follow the lid-less algorithm but to go beyond, our new algorithm needs to achieve
 three goals:
-\begin{enumerate}[(1)]
+\begin{enumerate}
 \item Choose a ``safe'' bridge edge that connects $A$ to an $A$-triangle.
 \item Choose to split each $A$-fan to avoid overlap with $A$ and with any other faces of the unfolded prismatoid.
 \item Prove that these choices work for all $h>0$ so that the same cut tree suffices
@@ -296,9 +340,9 @@ independent of $h$.
 \end{enumerate}
 
 
-The first step---the choice of a bridge $A$-triangle---is accomplished by \defn{rotating calipers}, a standard computational geometry tool, e.g., \cite{ht-cws-88}.
+Step~1 --- the choice of a bridge $A$-triangle --- is accomplished by \defn{rotating calipers}, a standard computational geometry tool, e.g., \cite{ht-cws-88}.
 As illustrated in Figure~\figref{RotCalipers}, the choice is determined by
-the ``maximum support gap,'' identified by parallel rotating calipers, one
+the ``maximum support gap'', identified by parallel rotating calipers, one
 supporting $B$ and the other supporting $A$,
 when $A$ is projected to the $B$-plane.
 There are details we skip here when adjacent $B$- and $A$-triangles are coplanar forming a trapezoid.
@@ -313,11 +357,11 @@ There are details we skip here when adjacent $B$- and $A$-triangles are coplanar
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
 
-Step~(2) considers the exterior angle $\beta_i$ at $b_i$ and splits the fan
+Step~2 considers the exterior angle $\beta_i$ at $b_i$ and splits the fan
 at a rib that is in some sense in the middle of $\beta_i$.
 We refer to \href{https://github.com/edemaine/prismatoid-unfolding}{the repository}~\cite{ErikPrismatoidRepo} for the technical details.
 
-Step~(3)---proving these choices work for all $h>0$---requires using
+Step~3 --- proving these choices work for all $h>0$ --- requires using
 ``bent'' arcs separating all $B$-triangles,
  and carefully chosen tilted support lines to separate $A$ from all
  other faces.
@@ -355,7 +399,7 @@ that have no net, but it remains interesting to identify polyhedra
 that can be bloomed, for those polyhedra can be manufactured
 by reversing the blooming to fold their nets to 3D.
 
-One of the few results in this area
+One of the few advances in this area
 established two algorithms for blooming any convex polyhedron,
 but allowing general cut edges, not necessarily following polyhedron edges~\cite{bloom}.
 The only edge-unfolding blooming of which we are aware
@@ -373,7 +417,7 @@ We sketch it below.
 Let $B_*$, the \defn{root} triangle, be the $B$-triangle that supports the bridge to $A$.
 \medskip
 %
-\begin{enumerate}[(1)]
+\begin{enumerate}
 %
 \item Choose any $B$-triangle $B_i$ that is not the root $B_*$.
 $B_i$ may support an $A$-fan to either or both sides.
@@ -393,7 +437,7 @@ bridge edge. Then lastly $A$ is rotated about that bridge edge to the plane of $
 %
 \end{enumerate}
 
-One geometric difficulty is that in step~(2), portions of the $A$-fan for a petal
+One geometric difficulty is that in Step~2, portions of the $A$-fan for a petal
 may temporarily dip below $z=0$, the plane of $B$, while flattening to $\Pi_i$.
 The proof shows this can be handled by the same separating ``bent'' arcs used
 in the net argument.
@@ -551,7 +595,7 @@ flat net.
 During unfolding, contacts may disappear, but no new contacts may form; this forbids
 proper crossings throughout the motion while allowing the two copies of a cut edge to
 separate and keeping hinges joined (because their points still coincide in the final net).
-In reverse, the motion behaves like ``sticky paper,'' since points that touch during
+In reverse, the motion behaves like ``sticky paper'', because points that touch during
 folding must stay together.
 In a \defn{monotone blooming}, distances across each hinge never decrease, so neither
 does its interior dihedral angle.
