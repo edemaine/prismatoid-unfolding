@@ -358,7 +358,7 @@ function project(svg,box,pad=14) {
   svg.setAttribute("viewBox","0 0 "+w+" "+h);
   return ([x,y,z=0])=>[w/2+sc*(x-box.cx),h/2-sc*(y-box.cy),z*sc];
 }
-let example, view, mech, end, box3, height, cut=null;
+let example, view, mech, end, radius3, camCenter, height, cut=null;
 let in3D=true, time=0, yaw=-0.29, pitch=0.83, playing=false, previous=0, animation=0;
 const color = c=>"var(--"+c+")";
 function faceColor(id) {
@@ -429,14 +429,44 @@ function camera(p) {
   const [x,y,z]=p, u=x*Math.cos(yaw)-y*Math.sin(yaw), v=y*Math.cos(yaw)+x*Math.sin(yaw);
   return [u,v*Math.sin(pitch)+z*Math.cos(pitch),z*Math.sin(pitch)-v*Math.cos(pitch)];
 }
-function measure() {
-  // Maintain the same scale through each complete motion.
-  const pts=[], n=mech.steps.length;
-  for (let i=0;i<=Math.min(4*n,120);i++) {
-    const pose=mech.pose(n*i/Math.min(4*n,120));
-    for (const p of Object.values(pose).flat()) pts.push(camera(p));
+function center3D(parts) {
+  const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+  for (const poly of Object.values(parts)) for (const p of poly) for (let i=0;i<3;i++) {
+    if (p[i]<lo[i]) lo[i]=p[i];
+    if (p[i]>hi[i]) hi[i]=p[i];
   }
-  box3=bounds(pts);
+  return [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2];
+}
+function maxDist3D(parts, c) {
+  let d=0;
+  for (const poly of Object.values(parts)) for (const p of poly)
+    d=Math.max(d,Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]));
+  return d;
+}
+function fitCenter(parts) {
+  if (!camCenter) { camCenter=center3D(parts); return camCenter }
+  if (maxDist3D(parts,camCenter)<=radius3) return camCenter;
+  const target=center3D(parts);
+  if (maxDist3D(parts,target)>=radius3) { camCenter=target; return camCenter }
+  let lo=0, hi=1;
+  for (let i=0;i<16;i++) {
+    const mid=(lo+hi)/2;
+    if (maxDist3D(parts,lerp(camCenter,target,mid))<=radius3) hi=mid;
+    else lo=mid;
+  }
+  camCenter=lerp(camCenter,target,hi);
+  return camCenter;
+}
+function measure() {
+  // Fixed 3D bounding radius around each pose's center: rotation-invariant scale.
+  const n=mech.steps.length, samples=Math.min(4*n,120);
+  radius3=1e-12;
+  for (let i=0;i<=samples;i++) {
+    const pose=mech.pose(n*i/samples), c=center3D(pose);
+    radius3=Math.max(radius3,maxDist3D(pose,c));
+  }
+  radius3*=1.02;
+  camCenter=center3D(mech.pose(time));
 }
 function drawNet() {
   net.replaceChildren();
@@ -445,10 +475,11 @@ function drawNet() {
   const here=in3D && time<mech.steps.length ? mech.steps[Math.floor(time)] : null;
   const selected=cut && pairKey(...cut);
   const keys=new Map(mech.steps.map(s=>[pairKey(...s.axis),s]));
-  const onScreen=project(net,in3D?box3:bounds(Object.values(end).flat()),in3D?17:13);
+  const c3=in3D ? fitCenter(parts) : null;
+  const onScreen=project(net,in3D?{cx:0,cy:0,w:2*radius3,h:2*radius3}:bounds(Object.values(end).flat()),in3D?17:13);
   const polys=[];
   for (const [id,points] of Object.entries(parts)) {
-    const vs=view.facets[id], pts=points.map(p=>onScreen(in3D?camera(p):p));
+    const vs=view.facets[id], pts=points.map(p=>onScreen(in3D?camera(minus(p,c3)):p));
     const nodes=vs.map((v,i)=>{
       const k=pairKey(vs[(i+vs.length-1)%vs.length],v), s=keys.get(k);
       let style = k===selected ? "focus" : !s ? "edge" : s===here ? "active" :
@@ -498,7 +529,7 @@ function drawNet() {
   if (in3D) {
     // Show the active axis even if the lid or another face hides it.
     if (here) {
-      const pts=here.axis.map(v=>onScreen(camera(parts[here.fixed][view.facets[here.fixed].indexOf(v)])));
+      const pts=here.axis.map(v=>onScreen(camera(minus(parts[here.fixed][view.facets[here.fixed].indexOf(v)],c3))));
       const guide=line(net,pts[0],pts[1],"active");
       guide.setAttribute("stroke-dasharray","3 5");
       for(const [cx,cy] of pts) add(net,"circle",{cx,cy,r:3,fill:color("pick"),stroke:color("sheet"),"stroke-width":1});
@@ -635,7 +666,7 @@ $("play").onclick=()=>{
   animation=requestAnimationFrame(clockTick);
 };
 $("time").oninput=e=>scrub(Number(e.target.value));
-$("restart").onclick=()=>scrub(0);
+$("restart").onclick=()=>{ camCenter=null; scrub(0) };
 $("prev").onclick=()=>scrub(Math.ceil(time)-1);
 $("next").onclick=()=>scrub(Math.floor(time)+1);
 $("flat").onclick=()=>{ in3D=false; refresh() };
@@ -660,7 +691,7 @@ window.addEventListener("pointermove",e=>{
   if (e.pointerType==="mouse" && !(e.buttons&1)) { drag=null; return }
   yaw=drag.yaw+(e.clientX-drag.x)*.012;
   pitch=clamp(drag.pitch+(e.clientY-drag.y)*.012,-1.57,1.57);
-  measure(); drawNet();
+  drawNet();
 });
 const endDrag=e=>{ if (drag && e.pointerId===drag.id) drag=null };
 window.addEventListener("pointerup",endDrag);
