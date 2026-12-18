@@ -11,12 +11,14 @@
   --sub: color-mix(in srgb, var(--ink) 78%, var(--sheet));
   --rule: var(--border, #ccd5de);
   --sheet: var(--card, #f7f9fb);
-  --base: #a5c7e4;
-  --lid: #89cfbd;
-  --link: #f5be77;
+  --base: #9fd8a6;
+  --base-ink: #1b7a2f;
+  --lid: #cbb0eb;
+  --lid-ink: #6e28b5;
+  --link: #f4a950;
   --side: #e2e8f0;
   --line: #344960;
-  --hinge: #a22469;
+  --hinge: #6e28b5;
   --pick: #c8400e;
   --dim: #627d96;
   --font: var(--font-sans, system-ui, sans-serif);
@@ -28,12 +30,14 @@
     --sub: color-mix(in srgb, var(--ink) 78%, var(--sheet));
     --rule: var(--border, #425066);
     --sheet: var(--card, #212b39);
-    --base: #326689;
-    --lid: #2e7163;
-    --link: #905e2c;
+    --base: #2d6b41;
+    --base-ink: #5ce68a;
+    --lid: #5f3c87;
+    --lid-ink: #c68cff;
+    --link: #c97a20;
     --side: #344256;
     --line: #c1cedc;
-    --hinge: #ff9bdb;
+    --hinge: #d49eff;
     --pick: #ffdb73;
     --dim: #a8b5c6;
   }
@@ -55,7 +59,10 @@ header, .controls, .key, .edge-list, .figures, footer { display: flex; align-ite
 header { justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--rule) }
 select, input, button { color: inherit; background: var(--sheet); font: inherit; border: 1px solid var(--rule); border-radius: 6px }
 button, select { cursor: pointer; min-height: 32px; padding: 4px 9px }
-select { flex: 1 1 200px; max-width: 320px; min-width: 0; font-weight: 600 }
+select { flex: 1 1 160px; max-width: 260px; min-width: 0; font-weight: 600 }
+.rand-group { gap: 5px }
+.rand-group label { font-size: 13px; color: var(--sub); margin-left: 2px }
+.vcount { width: 52px; min-height: 32px; padding: 4px 5px; text-align: center }
 button:hover, button:focus-visible { border-color: var(--ink) }
 button[aria-pressed="true"] { color: var(--ink); background: var(--base); border-color: transparent; font-weight: 600 }
 .controls { margin: 10px 0; gap: 8px; font-variant-numeric: tabular-nums }
@@ -150,7 +157,13 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
 <div class="title"><h1>Edge Unfolding and Continuous Blooming of Convex Prismatoids</h1></div>
 <!--PAPER-->
 <header>
-  <button id="random">Random example</button>
+  <div class="controls rand-group" style="margin:0">
+    <button id="random">Random example</button>
+    <label for="randB" title="Vertices in polygon B">B</label>
+    <input id="randB" class="vcount" type="number" min="1" max="100" value="5" title="Vertices in polygon B" aria-label="Vertices in polygon B">
+    <label for="randA" title="Vertices in polygon A">A</label>
+    <input id="randA" class="vcount" type="number" min="1" max="100" value="5" title="Vertices in polygon A" aria-label="Vertices in polygon A">
+  </div>
   <select id="sample" aria-label="Examples"></select>
   <button id="custom" aria-pressed="false">Draw your own</button>
   <div class="controls" style="margin:0"><span>Base</span><div id="bases" role="group" aria-label="Prescribed base"></div></div>
@@ -162,8 +175,8 @@ main.pending :is(#motion,#description,details,footer,.key,#status) { display: no
     <button id="undo">Undo</button><button id="clear">Clear both</button>
     <span id="hint" role="status"></span>
   </div>
-  <p>Click at least three points for each polygon in any order. Drag points to reshape the hull.
-  Click a point to remove it. Hollow points lie inside or on a straight edge.</p>
+  <p>Click points for each level (a polygon + at least one point, or two non-parallel segments).
+  Drag points to reshape the hull. Click a point to remove it. Hollow points lie inside or on a straight edge.</p>
 </section>
 <div class="controls">
   <label for="height">Height</label>
@@ -309,7 +322,7 @@ function depthOrder(polys,eps) {
                       style:side*s[i]>0 ? path[j].style : null});
           }
           if (side*s[j]>=0) {
-            out.push(!s[j] && side*s[i]<0 ? {p:path[j].p,style:null} : path[j]);
+            out.push(!s[j] && side*s[i]<0 ? {p:path[j].p,style:null,v:path[j].v} : path[j]);
           }
         }
         (side>0 ? front : back).push({...poly,nodes:out});
@@ -356,6 +369,9 @@ function faceColor(id) {
   }
   return "side";
 }
+function capRole(cap) {
+  return cap==="B" ? (view.base==="A" ? "lid" : "base") : (view.base==="A" ? "base" : "lid");
+}
 function drawPlan() {
   if (editing) return drawEditor();
   plan.replaceChildren();
@@ -364,15 +380,15 @@ function drawPlan() {
   const map=project(plan,bounds(Object.values(xy)),20);
   const groups=["b","a"].map(c=>keys.filter(v=>v[0]===c));
   for (const vs of groups) {
-    const cap=vs[0][0].toUpperCase(), fill=color(cap===view.base ? "base" : "lid");
+    const cap=vs[0][0].toUpperCase(), role=capRole(cap), fill=color(role), ink=color(role+"-ink");
     const ps=vs.map(v=>map(xy[v]));
     if (ps.length>=3) {
       const face=polygon(plan,ps,fill);
-      face.setAttribute("opacity",0.73); face.setAttribute("stroke",color("line"));
-      face.setAttribute("stroke-width",1.25);
+      face.setAttribute("opacity",0.7); face.setAttribute("stroke",ink);
+      face.setAttribute("stroke-width",1.4);
     } else if (ps.length===2) {
       const seg=line(plan,ps[0],ps[1],"edge");
-      seg.style.strokeWidth=3;
+      seg.style.stroke=ink; seg.style.strokeWidth=3;
     }
   }
   if (view.lid_face) {
@@ -386,10 +402,13 @@ function drawPlan() {
   if (cut) line(plan,...cut.map(v=>map(xy[v])),"focus");
   const taken=[];
   for (const vs of groups) {
+    const cap=vs[0][0].toUpperCase(), ink=color(capRole(cap)+"-ink");
     const center=times(vs.map(v=>map(xy[v])).reduce(plus),1/vs.length);
     for (const v of vs) {
       const [x,y]=map(xy[v]), selected=cut && cut.includes(v);
-      const dot=add(plan,"circle",{cx:x,cy:y,r:selected?3.6:2.3,fill:color(selected?"pick":"line")});
+      const r=selected ? 4.2 : vs.length===1 ? 4.2 : 3.1;
+      const dot=add(plan,"circle",{cx:x,cy:y,r,fill:selected?color("pick"):ink,
+        stroke:color("sheet"),"stroke-width":1});
       add(dot,"title",{},v+" ("+xy[v].slice(0,2).join(", ")+")");
       if ((cut && !selected) || (!cut && keys.length>16)) continue;
       const a=Math.atan2(y-center[1],x-center[0]);
@@ -399,7 +418,8 @@ function drawPlan() {
         if (tx<8 || tx>plan.clientWidth-8 || ty<7 || ty>plan.clientHeight-7) continue;
         if (taken.some(([a,b])=>Math.abs(tx-a)<15 && Math.abs(ty-b)<11)) continue;
         if (keys.some(k=>Math.hypot(...minus(map(xy[k]),[tx,ty,xy[k][2]]).slice(0,2))<8)) continue;
-        label(plan,[tx,ty],v,"marker");
+        const lbl=label(plan,[tx,ty],v,"marker");
+        lbl.style.fill=selected?color("pick"):ink;
         taken.push([tx,ty]); break;
       }
     }
@@ -434,11 +454,13 @@ function drawNet() {
       let style = k===selected ? "focus" : !s ? "edge" : s===here ? "active" :
                   s.action==="lid" ? "lid-edge" : "join";
       if (!in3D && s && s.moving===id) style=null;
-      return {p:pts[i],style};
+      return {p:pts[i],style,v};
     });
     polys.push({id,nodes,normal:normal(pts)});
   }
   const order=in3D ? depthOrder(polys,1e-7) : polys;
+  const vr=Object.keys(example.xy).length>32 ? 2 : 2.8;
+  const flatDots=[];
   for (const poly of order) {
     const pts=poly.nodes.map(n=>n.p), name=poly.id;
     const face=polygon(net,pts,color(faceColor(name)));
@@ -447,13 +469,30 @@ function drawNet() {
       const style=poly.nodes[i].style;
       if (style) line(net,pts[(i+pts.length-1)%pts.length],pts[i],style);
     }
-    if (!in3D && (name===view.base || faceColor(name)==="lid")) {
-      const center=times(pts.reduce(plus),1/pts.length);
-      const distance=Math.min(...pts.map((p,i)=>{
-        const [dx,dy]=minus(pts[(i+1)%pts.length],p);
-        return Math.abs(dx*(center[1]-p[1])-dy*(center[0]-p[0]))/Math.hypot(dx,dy);
-      }));
-      if (distance>10) label(net,center,name,"capname");
+    if (in3D) {
+      for (const n of poly.nodes) {
+        if (!n.v) continue;
+        add(net,"circle",{cx:n.p[0],cy:n.p[1],r:vr,
+          fill:color(capRole(n.v[0].toUpperCase())+"-ink"),
+          stroke:color("sheet"),"stroke-width":0.75});
+      }
+    } else {
+      for (const n of poly.nodes) if (n.v) flatDots.push(n);
+      if (name===view.base || faceColor(name)==="lid") {
+        const center=times(pts.reduce(plus),1/pts.length);
+        const distance=Math.min(...pts.map((p,i)=>{
+          const [dx,dy]=minus(pts[(i+1)%pts.length],p);
+          return Math.abs(dx*(center[1]-p[1])-dy*(center[0]-p[0]))/Math.hypot(dx,dy);
+        }));
+        if (distance>10) label(net,center,name,"capname");
+      }
+    }
+  }
+  if (!in3D) {
+    for (const n of flatDots) {
+      add(net,"circle",{cx:n.p[0],cy:n.p[1],r:vr,
+        fill:color(capRole(n.v[0].toUpperCase())+"-ink"),
+        stroke:color("sheet"),"stroke-width":0.75});
     }
   }
   if (in3D) {
@@ -631,6 +670,13 @@ const main=document.querySelector("main");
 let editing=false, activeCap=0, customBase=0, customHeight=6, points=[[],[]];
 let gesture=null, undoStack=[];
 const shape=()=>points.map(hull);
+function isSolid(caps) {
+  const [b,a]=caps;
+  if ((b.length>=3 && a.length>=1) || (a.length>=3 && b.length>=1)) return true;
+  if (b.length===2 && a.length===2)
+    return (b[1][0]-b[0][0])*(a[1][1]-a[0][1]) !== (b[1][1]-b[0][1])*(a[1][0]-a[0][0]);
+  return false;
+}
 function setEditing(on) {
   pause();
   if (editing) customHeight=height;
@@ -660,24 +706,29 @@ function drawEditor() {
       l.setAttribute("opacity",i%4===0 ? .35 : .12);
     }
   }
+  const editorRole = c => mech ? capRole(c ? "A" : "B") : (c===customBase ? "base" : "lid");
   for (const c of [1-activeCap,activeCap]) {
-    const ps=caps[c].map(screen), fill=color(c===customBase?"base":"lid");
+    const ps=caps[c].map(screen), role=editorRole(c), fill=color(role), ink=color(role+"-ink");
     const poly=ps.length>2 ? polygon(plan,ps,fill) : ps.length===2 ? line(plan,...ps,"") : null;
     if (poly) {
       poly.setAttribute("fill-opacity",.58);
-      poly.setAttribute("stroke",color(c===activeCap?"line":"dim"));
-      poly.setAttribute("stroke-width",c===activeCap?2:1.3);
+      poly.setAttribute("stroke",ink);
+      poly.setAttribute("stroke-width",c===activeCap?2.2:1.4);
     }
   }
   if (cut && mech) line(plan,...cut.map(v=>screen(example.xy[v])),"focus");
   for (const c of [1-activeCap,activeCap]) {
+    const role=editorRole(c), ink=color(role+"-ink");
     for (const p of points[c]) {
       const [x,y]=screen(p), i=caps[c].indexOf(p);
       const dot=add(plan,"circle",{cx:x,cy:y,r:c===activeCap?5:4,
-        fill:color(i<0?"sheet":c===customBase?"base":"lid"),
-        stroke:color(c===activeCap?"line":"dim"),"stroke-width":1.6});
+        fill:color(i<0?"sheet":role),
+        stroke:ink,"stroke-width":1.8});
       add(dot,"title",{},ids[c].toUpperCase()+" ("+p.join(", ")+")");
-      if (i>=0 && caps[c].length<=16) label(plan,[x,y+(c?12:-12)],ids[c]+i,"marker");
+      if (i>=0 && caps[c].length<=16) {
+        const lbl=label(plan,[x,y+(c?12:-12)],ids[c]+i,"marker");
+        lbl.style.fill=ink;
+      }
     }
   }
   $("sizes").textContent="B "+caps[0].length+" · A "+caps[1].length;
@@ -685,35 +736,61 @@ function drawEditor() {
   $("clear").disabled=!points.some(ps=>ps.length);
   for (const [c,id] of ["editB","editA"].entries()) {
     $(id).setAttribute("aria-pressed",activeCap===c);
-    $(id).style.background=activeCap===c?color(c===customBase?"base":"lid"):"";
+    $(id).style.background=activeCap===c?color(editorRole(c)):"";
   }
-  const missing=caps.findIndex(ps=>ps.length<3);
-  $("hint").textContent=missing<0 ? "Both polygons ready" :
-    caps[activeCap].length>=3 ? "Select "+ "BA"[missing]+" to draw the other polygon" :
-    "Draw "+ "BA"[activeCap]+" · "+caps[activeCap].length+" of 3 corners";
+  const solid=isSolid(caps);
+  $("hint").textContent=solid ? "Prismatoid ready" :
+    !caps[0].length && !caps[1].length ? "Click to add points to B or A" :
+    "Add points to form a 3D prismatoid (polygon + point, or two non-parallel segments)";
 }
 function updateShape() {
   pause();
   const caps=shape();
-  if (caps.some(ps=>ps.length<3)) {
+  if (!isSolid(caps)) {
     pending(true);
     mech=null; cut=null; time=0;
     $("bases").replaceChildren();
     net.replaceChildren();
     $("path").textContent="";
-    $("mode").textContent="Waiting for two polygons";
+    $("mode").textContent="Waiting for a 3D prismatoid";
     drawEditor();
     return;
   }
   pending(false);
   const progress=mech ? time/mech.steps.length : 0;
   example=customExample(caps);
-  chooseBase(customBase,progress);
+  chooseBase(Math.min(customBase,example.views.length-1),progress);
 }
-function showRandom() {
+function parseVertexCount(id, clampRange=false) {
+  const raw = $(id).value.trim();
+  if (raw==="") {
+    if (!clampRange) return undefined;
+    $(id).value = 5;
+    return 5;
+  }
+  const n = Math.trunc(Number(raw));
+  if (!Number.isFinite(n)) {
+    if (!clampRange) return undefined;
+    $(id).value = 5;
+    return 5;
+  }
+  if (clampRange) {
+    const c = clamp(n,1,100);
+    $(id).value = c;
+    return c;
+  }
+  return n>=1 && n<=100 ? n : undefined;
+}
+function showRandom(changedId=null) {
   if (editing) remember([points,activeCap]);
   else undoStack=[];
-  points=randomFootprints();
+  const counts = ["randB","randA"].map(id=>parseVertexCount(id,true));
+  if (counts[0]<3 && counts[1]<3 && !(counts[0]===2 && counts[1]===2)) {
+    const other = changedId==="randB" ? 1 : 0;
+    counts[other] = 3;
+    $(["randB","randA"][other]).value = 3;
+  }
+  points=randomFootprints(Math.random,counts);
   activeCap=customBase;
   height=customHeight;
   $("sample").value="";
@@ -723,7 +800,7 @@ function showRandom() {
 $("custom").onclick=()=>{
   if (editing) {
     setEditing(false);
-    if (shape().some(ps=>ps.length<3)) showRandom();
+    if (!isSolid(shape())) showRandom();
     else drawPlan();
     return;
   }
@@ -740,7 +817,18 @@ function remember(before) {
   undoStack.push(before);
   if (undoStack.length>100) undoStack.shift();
 }
-$("random").onclick=showRandom;
+$("random").onclick=()=>showRandom();
+for (const id of ["randB","randA"]) {
+  $(id).oninput=()=>{
+    if (parseVertexCount(id,false)!==undefined) showRandom(id);
+  };
+  $(id).onchange=()=>{
+    if (parseVertexCount(id,false)===undefined) showRandom(id);
+  };
+  $(id).onkeydown=e=>{
+    if (e.key==="Enter") showRandom(id);
+  };
+}
 $("undo").onclick=()=>{
   if (!undoStack.length) return;
   [points,activeCap]=undoStack.pop();
