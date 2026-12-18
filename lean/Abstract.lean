@@ -45,37 +45,37 @@ set_option linter.dupNamespace false
 -/
 
 /-- The 2D plane and 3D space each carry the usual Euclidean metric.
-`Fin n` indexes coordinates from 0 through n − 1, so `x 0` is the first
-coordinate of x. -/
+`Fin n` indexes coordinates from 0 through `n − 1`, so `x 0` is the first
+coordinate of a point `x`. -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
-/-- Lift a planar point to height h.
-Mathlib's `!₂[x, y, z]` constructs the vector (x, y, z).
+/-- Lift a planar point to height `h`.
+Mathlib's `!₂[x, y, z]` constructs the vector `(x, y, z)`.
 The subscript 2 specifies the Euclidean ℓ₂ metric. -/
 def lift (h : ℝ) (x : Plane) : Space := !₂[x 0, x 1, h]
 
-/-- A prismatoid 𝓟 is the convex hull of two convex polygons in parallel
-planes at heights 0 and h. The finite planar point sets b and a generate
-the polygons and may include points that are not vertices. Either polygon
-may degenerate to a segment or a point.
-The theorems require a solid body, so h is nonzero. A negative h
-places the lid below the base.
-In this file, we use `𝓟 : Prismatoid` for the data `𝓟.b`, `𝓟.a` and
+/-- A prismatoid `𝓟` is the convex hull of two convex polygons in parallel
+planes at heights 0 and `h`. The finite planar point sets `b` and `a`
+generate the polygons and may include points that are not vertices.
+Either polygon may degenerate to a segment or a point.
+The theorems require a solid body (nonempty interior in 3D space), so `h` is
+nonzero; a negative `h` places the lid below the base.
+In this file, we use `𝓟 : Prismatoid` for the data `𝓟.b`, `𝓟.a`, and
 `𝓟.h`, and `P : Set Space` for a polyhedron such as `𝓟.body`. -/
 structure Prismatoid where
   b : Finset Plane
   a : Finset Plane
   h : ℝ
 
-/-- The base `𝓟.B` of a prismatoid 𝓟 is the polygon spanned by the finite
+/-- The base `𝓟.B` of a prismatoid `𝓟` is the polygon spanned by the finite
 planar point set `𝓟.b` and lifted to height 0.
-`convexHull ℝ` takes the convex hull over the reals, and `S.image f` is
-the image of S under f. -/
+Here `convexHull ℝ` takes the convex hull over the reals, and `S.image f` is
+the image of set `S` under function `f`. -/
 def Prismatoid.B (𝓟 : Prismatoid) : Set Space :=
   (convexHull ℝ 𝓟.b).image (lift 0)
 
-/-- The lid `𝓟.A` of a prismatoid 𝓟 is the polygon spanned by the finite
+/-- The lid `𝓟.A` of a prismatoid `𝓟` is the polygon spanned by the finite
 planar point set `𝓟.a` and lifted to height `𝓟.h`. -/
 def Prismatoid.A (𝓟 : Prismatoid) : Set Space :=
   (convexHull ℝ 𝓟.a).image (lift 𝓟.h)
@@ -85,7 +85,7 @@ def Prismatoid.body (𝓟 : Prismatoid) : Set Space :=
   convexHull ℝ (𝓟.B ∪ 𝓟.A)
 
 /-- A prismatoid is solid when its convex body has nonempty interior in 3D
-space. `S.Nonempty` means that S contains a point. -/
+space. Here `S.Nonempty` means that set `S` contains a point. -/
 def Prismatoid.IsSolid (𝓟 : Prismatoid) : Prop :=
   (interior 𝓟.body).Nonempty
 
@@ -94,17 +94,18 @@ and has nonempty interior in space. -/
 def IsSolidPolytope (P : Set Space) : Prop :=
   (interior P).Nonempty ∧ ∃ v : Finset Space, P = convexHull ℝ v
 
-/-- A d-dimensional face S of a convex polyhedron P is an exposed set
-of affine dimension d. Vertices, edges and facets have dimensions 0, 1 and 2.
-For nonempty S, `IsExposed ℝ P S` means that S consists of all points
-of P maximizing some linear functional. `(affineSpan ℝ S).finDim` is the
-dimension of the smallest affine subspace containing S. -/
+/-- A `d`-dimensional face `S` of a convex polyhedron `P` is an exposed set
+of affine dimension `d`. Vertices, edges, and facets have dimensions 0, 1, and 2,
+respectively.
+For nonempty `S`, `IsExposed ℝ P S` means that `S` consists of all points
+of `P` maximizing some linear functional. `(affineSpan ℝ S).finDim` is the
+dimension of the smallest affine subspace containing `S`. -/
 def IsFace (P S : Set Space) (d : ℕ) : Prop :=
   IsExposed ℝ P S ∧ (affineSpan ℝ S).finDim = d
 
-/-- `Facet P` is the type of facets of the polyhedron P.
-`{S : Set Space // IsFace P S 2}` pairs each set S with a proof that it is
-a facet. -/
+/-- `Facet P` is the type of facets of the polyhedron `P`.
+`{S : Set Space // IsFace P S 2}` pairs each point set `S` with a proof that
+it is a facet. -/
 abbrev Facet (P : Set Space) := {S : Set Space // IsFace P S 2}
 
 /-- Tell Lean to treat a facet `F : Facet P` like its underlying set of
@@ -117,51 +118,56 @@ instance {P : Set Space} : SetLike (Facet P) Space :=
 ## Edge unfolding
 -/
 
-/-- An edge unfolding of a polyhedron P places one rigid copy of each
-of P's facets in the plane without overlap, forming an interior-connected
-polygonal region. -/
+/-- An edge unfolding of a polyhedron `P` places one rigid copy of each
+of `P`'s facets in the plane without overlap, forming an interior-connected
+polygonal region. The structure bundles the placement data (`develop`)
+with four proof fields certifying these properties. -/
 structure EdgeUnfolding (P : Set Space) where
-  /-- The polyhedron P is a solid convex polytope. -/
+  /-- The polyhedron `P` is a solid convex polytope. -/
   polytope : IsSolidPolytope P
-  /-- The planar development of each facet F. -/
+  /-- The planar development of each facet `F`. -/
   develop : (F : Facet P) → F → Plane
   /-- Each facet's development preserves distances. -/
   rigid : ∀ F, Isometry (develop F)
   /-- Two points may coincide in the plane only if they were the same point
-  on P. This rules out overlapping interiors and boundary contacts between
-  distinct points of P. A point on a cut may have several planar copies. -/
+  on `P`. This rules out overlapping interiors and boundary contacts between
+  distinct points of `P`. A point on a cut may have several planar copies. -/
   nonoverlap : ∀ F G : Facet P, ∀ (x : F) (y : G),
     develop F x = develop G y → (x : Space) = (y : Space)
   /-- The net is the union of the developed facets. Its interior must
   be nonempty and path-connected.
-  `Set.range f` is the set of all values of `f`, and `⋃ F` takes
-  the union over all facets. -/
+  Here `Set.range f` is the set of all values of function `f`, and
+  `⋃ F` takes the union over all facets `F`. -/
   connected : IsPathConnected (interior (⋃ F, Set.range (develop F)))
 
 /-- Theorem. Every solid prismatoid has an edge unfolding, even when the
-base, the lid, or both degenerate to points or segments. -/
+base, the lid, or both degenerate to points or segments.
+Here `_` stands for an unnamed unfolding, and `True` supplies the trivial
+condition required by `∃`. -/
 theorem prismatoids_edge_unfold (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
     ∃ _ : EdgeUnfolding 𝓟.body, True :=
   AbstractBridge.prismatoids_edge_unfold
 
 /-!
-## Monotone blooming
+## (Monotone) blooming
 -/
 
 /-!
-Later declarations that use P take it as an implicit polyhedron parameter.
-Lean can infer P from an argument such as `F : Facet P`.
+Later declarations that use `P` take it as an implicit polyhedron parameter,
+so they can omit the parameter `(P : Set Space)` and Lean infers which
+polyhedron `P` is from arguments such as `U : EdgeUnfolding P` or
+`F : Facet P`.
 -/
 variable {P : Set Space}
 
-/-- The hinge graph `U.hinges` of an edge unfolding U is a subgraph of the
-dual graph of P. The dual graph has one vertex per facet and joins facets
+/-- The hinge graph `U.hinges` of an edge unfolding `U` is a subgraph of the
+dual graph of `P`. The dual graph has one vertex per facet and joins facets
 that share a polyhedron edge. Two distinct facets are hinged exactly when their
 planar copies share at least two points. (Hinge graphs are necessarily
 trees, but we do not need that fact.)
 
-`U.hinges.Adj F G` means the hinge between F and G is retained (not cut).
-`S.Nontrivial` means S contains at least two distinct points (as on a shared edge).
+`U.hinges.Adj F G` means the hinge between facets `F` and `G` is retained (not cut).
+`S.Nontrivial` means that set `S` contains at least two distinct points (as on a shared edge).
 `SimpleGraph.fromRel` makes the relation symmetric (but it already is)
 and excludes loops. -/
 def EdgeUnfolding.hinges (U : EdgeUnfolding P) : SimpleGraph (Facet P) :=
@@ -178,16 +184,18 @@ touch during folding must stay together.
 In a *monotone* blooming, distances across each hinge never decrease,
 so neither does its interior dihedral angle.
 
-`Path a b` is a continuous map on [0, 1] with prescribed endpoints a and b.
-For each facet F, `f F` is a path of maps from F to space. The initial
-map `(↑)` is the inclusion of F into space; it acts like the identity map
-on points, forgetting only the proof that each point belongs to F.
-Thus `f F t x` moves continuously from `x` to `lift 0 (U.develop F x)`.
-`Isometry (f F t)` requires all distances within F to stay constant.
+`Path a b` is a continuous map on [0, 1] with prescribed endpoints `a` and `b`.
+For each facet `F`, `f F` is a path of maps from `F` to space. The initial
+map `(↑)` is the inclusion of `F` into space; it acts like the identity map
+on points, forgetting only the proof that each point belongs to `F`.
+Thus, as time `t` goes from 0 to 1, `f F t x` moves a point `x : F`
+continuously from `x` to `lift 0 (U.develop F x)`, where `∘` denotes
+function composition.
+`Isometry (f F t)` requires all distances within `F` to stay constant.
 `Monotone` means nondecreasing, here applied to pairwise distances
-between hinged facets over time. `Antitone` means nonincreasing. For the
-contact condition, this means that if `s ≤ t`, contact at time t implies
-contact at time s. -/
+between hinged facets over time. `Antitone` means nonincreasing; for the
+contact condition, this means that contact at any time implies contact at
+all earlier times. -/
 def EdgeUnfolding.IsMonotoneBlooming (U : EdgeUnfolding P)
     (f : (F : Facet P) → Path (↑) (lift 0 ∘ U.develop F)) : Prop :=
   (∀ t F, Isometry (f F t)) ∧
@@ -196,7 +204,7 @@ def EdgeUnfolding.IsMonotoneBlooming (U : EdgeUnfolding P)
   ∀ F G : Facet P, ∀ (x : F) (y : G),
     Antitone (fun t => f F t x = f G t y)
 
-/-- Unfolding U admits a monotone blooming. -/
+/-- Unfolding `U` admits a monotone blooming. -/
 def EdgeUnfolding.BloomsMonotonically (U : EdgeUnfolding P) : Prop :=
   ∃ f, U.IsMonotoneBlooming f
 
@@ -212,16 +220,16 @@ theorem prismatoids_bloom (𝓟 : Prismatoid) (hs : 𝓟.IsSolid) :
 
 /-- A petal unfolding keeps every base edge and just one lid edge.
 We require the bridge from base to lid to consist of one trapezoid
-(`F = G`) or two hinged triangles F and G. In the latter case F meets
-the lid at a single vertex and G meets the base at a single vertex.
+(`F = G`) or two hinged triangles `F` and `G`. In the latter case `F` meets
+the lid at a single vertex and `G` meets the base at a single vertex.
 
-For a facet F, `↑F` denotes its underlying point set `(F : Set Space)`.
-`↑b = 𝓟.B ∧ ↑a = 𝓟.A` identifies b and a as the base and lid facets.
-Two distinct facets share an edge exactly when their intersection S
+`↑F` denotes the underlying point set `(F : Set Space)` of facet `F`.
+`↑b = 𝓟.B ∧ ↑a = 𝓟.A` identifies `b` and `a` as the base and lid facets.
+Two distinct facets share an edge exactly when their intersection `S`
 contains at least two distinct points (`S.Nontrivial`).
-H ranges over all facets of `𝓟.body`, while F and G are the bridge facets.
-`∀ H, hinged H a ↔ H = G` says only G is hinged to the lid.
-`S.Subsingleton` means S contains at most one point. Every lateral
+`H` ranges over all facets of `𝓟.body`, while `F` and `G` are the bridge facets.
+`∀ H, hinged H a ↔ H = G` says only `G` is hinged to the lid.
+`S.Subsingleton` means that set `S` contains at most one point. Every lateral
 facet meets both the base and the lid. -/
 def IsPetal (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
   let hinged := U.hinges.Adj
@@ -231,13 +239,13 @@ def IsPetal (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
     hinged b F ∧
     (F = G ∨ hinged F G ∧ (𝓟.A ∩ F).Subsingleton ∧ (𝓟.B ∩ G).Subsingleton)
 
-/-- A finite planar point set b spans a polygon if its convex hull has
+/-- A finite planar point set `b` spans a polygon if its convex hull has
 positive area. `(b : Set Plane)` views the finite set as a set of points. -/
 def SpansPolygon (b : Finset Plane) : Prop :=
   (interior (convexHull ℝ (b : Set Plane))).Nonempty
 
-/-- Theorem. If the base and lid of a solid prismatoid 𝓟 both have positive
-area, 𝓟 admits a petal unfolding with prescribed base `𝓟.B` that blooms
+/-- Theorem. If the base and lid of a solid prismatoid `𝓟` both have positive
+area, `𝓟` admits a petal unfolding with prescribed base `𝓟.B` that blooms
 monotonically. -/
 theorem prismatoids_petal_bloom
     (𝓟 : Prismatoid) (hs : 𝓟.IsSolid)
@@ -249,21 +257,21 @@ theorem prismatoids_petal_bloom
 ## Same hinges and blooming schedule at all heights
 -/
 
-/-- A blooming schedule τ assigns each hinge a nonempty open time interval
+/-- A blooming schedule `τ` assigns each hinge a nonempty open time interval
 in [0, 1]. These intervals must be pairwise disjoint so that hinges open
-one at a time. Unfolding U blooms monotonically on schedule τ if it admits
+one at a time. Unfolding `U` blooms monotonically on schedule `τ` if it admits
 a monotone blooming in which each hinge is partway open only during its
-assigned interval. We test this by asking when the distance d between
-points on the two hinged facets lies strictly between its initial and
-final values.
+assigned interval. We test this by asking when the distance `d t` between points on the two
+hinged facets lies strictly between its initial value `d 0` and final value
+`d 1`.
 
 `Sym2 (Facet P)` is the type of unordered pairs `s(F, G)` of facets.
 `U.hinges.edgeSet` consists of the pairs joined by a hinge. As a type,
-`unitInterval` consists of real numbers t with a proof that 0 ≤ t ≤ 1.
+`unitInterval` consists of real numbers `t` with a proof that `0 ≤ t ≤ 1`.
 Thus `τ e : Set unitInterval` is a subset of [0, 1]. `E.PairwiseDisjoint τ`
-means that for any two distinct edges e and e′ in E, `τ e` and `τ e′`
-have no time in common. `Set.Ioo a b` is the open interval (a, b), so
-consecutive intervals may share an endpoint. -/
+means that for any two distinct edges `e` and `e′` in edge set `E`,
+`τ e` and `τ e′` have no time in common. `Set.Ioo a b` is the open interval
+`(a, b)`, so consecutive intervals may share an endpoint. -/
 def EdgeUnfolding.BloomsOn (U : EdgeUnfolding P)
     (τ : Sym2 (Facet P) → Set unitInterval) : Prop :=
   U.hinges.edgeSet.PairwiseDisjoint τ ∧
@@ -273,18 +281,19 @@ def EdgeUnfolding.BloomsOn (U : EdgeUnfolding P)
       let d := fun t => dist (f F t x) (f G t y)
       ∀ t, d 0 < d t → d t < d 1 → t ∈ τ s(F, G)
 
-/-- An edge unfolding U works at all heights if the prismatoid can bloom
-with the same hinges and the same schedule τ at every nonzero height.
+/-- An edge unfolding `U` of a prismatoid `𝓟` works at all heights if `𝓟`
+can bloom with the same hinges and the same schedule `τ` at every nonzero height.
 The angles and speeds within each interval may depend on height.
 
-`{ 𝓟 with h := h }` copies 𝓟 with only its height changed.
+`{ 𝓟 with h := h }` copies `𝓟` with only its height changed.
 `e : U.hinges ≃g U'.hinges` is a graph isomorphism, a bijection of facets
 that preserves hinge adjacency in both directions.
 `↑(e F)` is the underlying point set of the facet `e F`; it must equal
-the image of F under vertical scaling by `h / 𝓟.h`, which fixes the base
-and takes the lid from height `𝓟.h` to height h.
-`Sym2.map e.symm` maps both facets of a hinge back to their original
-facets so that `τ ∘ Sym2.map e.symm` gives it the same time interval. -/
+the image of `F` under vertical scaling by `h / 𝓟.h`, which fixes the base
+and takes the lid from height `𝓟.h` to height `h`.
+`e.symm` is the inverse bijection, so `Sym2.map e.symm` maps both facets of a
+hinge back to their original facets and `τ ∘ Sym2.map e.symm` gives it the
+same time interval. -/
 def WorksAtAllHeights (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
   ∃ τ, U.BloomsOn τ ∧
     ∀ h : ℝ, h ≠ 0 →
@@ -306,23 +315,23 @@ theorem prismatoids_same_hinges_at_all_heights
 ## Caterpillar cuts at all heights
 -/
 
-/-- The cuts of U are the edges of P whose two incident facets are
-not hinged together. `IsFace P e 1` says that e is an edge of P. -/
+/-- The cuts of an unfolding `U` are the edges of `P` whose two incident facets
+are not hinged together. `IsFace P e 1` says that a point set `e` is an edge of `P`. -/
 def EdgeUnfolding.cuts (U : EdgeUnfolding P) : Set (Set Space) :=
   {e | IsFace P e 1 ∧
     ¬ ∃ F G, U.hinges.Adj F G ∧ e = (F : Set Space) ∩ G}
 
-/-- The cuts of unfolding U form a caterpillar on the vertices of prismatoid 𝓟.
-Its spine is a simple path through all lid vertices. Each base vertex b
-is a leaf joined to the lid vertex `tip b`.
+/-- In a caterpillar unfolding `U` of a prismatoid `𝓟`, the cuts consist of a
+simple path (spine) through all lid vertices, together with one leaf edge
+joining each base vertex `b` to a lid vertex `tip b`.
 
-`S.extremePoints ℝ` is the vertex set of a convex polygon S.
+`S.extremePoints ℝ` is the vertex set of a convex polygon `S`.
 Each edge `e ∈ U.cuts` is a set of points, the closed segment `segment ℝ p q`
-between its endpoints p and q.
-The bijection `spine : Fin n ≃ lidVertices` numbers the n lid vertices
-from 0 to n − 1. `SimpleGraph.pathGraph n` joins consecutive indices.
+between its endpoints `p` and `q`.
+The bijection `spine : Fin n ≃ lidVertices` numbers the `n` lid vertices
+from 0 to `n − 1`. `SimpleGraph.pathGraph n` joins consecutive indices.
 `{edge b (tip b) | b : baseVertices}` collects the leaf edges, one for
-each base vertex b. -/
+each base vertex `b`. -/
 def IsCaterpillar (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
   let baseVertices := 𝓟.B.extremePoints ℝ
   let lidVertices := 𝓟.A.extremePoints ℝ
@@ -333,8 +342,8 @@ def IsCaterpillar (𝓟 : Prismatoid) (U : EdgeUnfolding 𝓟.body) : Prop :=
       U.cuts = {e | ∃ i j, G.Adj i j ∧ e = edge (spine i) (spine j)} ∪
         {edge b (tip b) | b : baseVertices}
 
-/-- Theorem. If the base and lid of a solid prismatoid 𝓟 both have positive
-area, 𝓟 admits a petal unfolding with prescribed base `𝓟.B` whose cuts form
+/-- Theorem. If the base and lid of a solid prismatoid `𝓟` both have positive
+area, `𝓟` admits a petal unfolding with prescribed base `𝓟.B` whose cuts form
 a caterpillar and whose hinges and blooming schedule work at every
 nonzero height. -/
 theorem prismatoids_same_caterpillar_cuts_at_all_heights

@@ -3,9 +3,11 @@
 /build/
 /_site/
 /*.pdf
+!/leanquote-logo.pdf
 /*.aux
 /*.log
 /*.out
 /*.fls
 /*.fdb_latexmk
+*-leanquote-*.lean
 __pycache__/

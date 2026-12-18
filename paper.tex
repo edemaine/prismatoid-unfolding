@@ -17,6 +17,15 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tcolorbox}
+\usepackage{leanquote}
+\leanquotesetup{
+  project=lean/,
+  file=Abstract.lean,
+  logo=lean,
+  breakable=false,
+  proof=false,
+  morekeywords=[2]{Plane,Space,Prismatoid,Facet,EdgeUnfolding,SetLike,Path,Sym2,unitInterval}
+}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
@@ -387,12 +396,290 @@ may temporarily dip below $z=0$, the plane of $B$, while flattening to $\Pi_i$.
 The proof shows this can be handled by the same separating ``bent'' arcs used
 in the net argument.
 
+\section{Formal Verification in Lean}
+\seclab{Lean}
+
+The full proof of our unfolding and blooming theorems is long and technical.
+To make the results checkable without reading the entire proof, we formalized them in
+the Lean~4 proof assistant using Mathlib.
+The complete Lean development is available in
+\href{https://github.com/edemaine/prismatoid-unfolding/tree/main/lean}{the repository}~\cite{ErikPrismatoidRepo}.
+To trust the results, a reader need only review the definitions and five theorem
+statements in a single file,
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/Abstract.lean}{\texttt{lean/Abstract.lean}},
+which remains the authoritative specification.
+Lean checks all proofs through
+\href{https://github.com/edemaine/prismatoid-unfolding/blob/main/lean/AbstractBridge.lean}{\texttt{AbstractBridge.lean}}
+using only Lean's three standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+In the remainder of this section, we walk through the definitions and theorem statements
+quoted directly from \texttt{lean/Abstract.lean}.
+Aside from \texttt{AbstractBridge} (used only to supply the proofs below),
+the specification imports only standard Mathlib definitions of convexity,
+Euclidean space, affine dimension, simple graphs, and topology.
+
+\leanquote[imports]{}
+
+\subsection{Prismatoids and Polyhedra}
+
+The 2D plane and 3D space each carry the usual Euclidean metric.
+Here \texttt{Fin n} indexes coordinates from $0$ through $n - 1$, so \texttt{x 0}
+is the first coordinate of a point \texttt{x}.
+
+\leanquote{Plane, Space}
+
+We lift a planar point $x$ to height $h$ via Mathlib's \texttt{!$_2$[x, y, z]}, which
+constructs the vector $(x, y, z)$ with the subscript $2$ specifying the Euclidean
+$\ell_2$ metric.
+
+\leanquote{lift}
+
+A \defn{prismatoid} $\boldsymbol{\mathcal{P}}$ is the convex hull of two convex polygons
+in parallel planes at heights $0$ and $h$.
+The finite planar point sets \texttt{b} and \texttt{a} generate the polygons and may
+include points that are not vertices; either polygon may degenerate to a segment or a point.
+Our theorems require a solid body (nonempty interior in 3D space), so $h$ is
+nonzero; a negative $h$ places the lid below the base.
+Throughout the formalization, we write \texttt{$\boldsymbol{\mathcal{P}}$ : Prismatoid}
+for the data \texttt{$\boldsymbol{\mathcal{P}}$.b}, \texttt{$\boldsymbol{\mathcal{P}}$.a},
+and \texttt{$\boldsymbol{\mathcal{P}}$.h}, and \texttt{P : Set Space} for a polyhedron
+such as \texttt{$\boldsymbol{\mathcal{P}}$.body}.
+
+\leanquote{Prismatoid}
+
+The \defn{base} $\boldsymbol{\mathcal{P}}\texttt{.B}$ is the polygon spanned by the finite
+planar point set $\boldsymbol{\mathcal{P}}\texttt{.b}$ and lifted to height $0$;
+similarly, the \defn{lid} $\boldsymbol{\mathcal{P}}\texttt{.A}$ is spanned by
+$\boldsymbol{\mathcal{P}}\texttt{.a}$ at height $\boldsymbol{\mathcal{P}}\texttt{.h}$.
+The \defn{body} $\boldsymbol{\mathcal{P}}\texttt{.body}$ is the convex hull of their union.
+A prismatoid is \defn{solid} when its convex body has nonempty interior in 3D space.
+Here \texttt{convexHull $\R$} takes the convex hull over the reals,
+\texttt{S.image f} is the image of set $S$ under function $f$,
+and \texttt{S.Nonempty} means that set $S$ contains a point.
+
+\leanquote{Prismatoid.B, Prismatoid.A, Prismatoid.body, Prismatoid.IsSolid}
+
+More generally, a \defn{solid convex polytope} is the convex hull of a finite point set
+with nonempty interior in space.
+A $d$-dimensional \defn{face} $S$ of a convex polyhedron $P$ is an exposed set of affine
+dimension $d$; vertices, edges, and facets have dimensions $0$, $1$, and $2$, respectively.
+For nonempty $S$, \texttt{IsExposed $\R$ P S} means that $S$ consists of all points of $P$
+maximizing some linear functional, and \texttt{(affineSpan $\R$ S).finDim} is the dimension
+of the smallest affine subspace containing $S$.
+Finally, \texttt{Facet P} is the subtype of 2-dimensional faces of $P$, pairing each
+point set $S$ with a proof that it is a facet.
+
+\leanquote{IsSolidPolytope, IsFace, Facet}
+
+We also register a \texttt{SetLike (Facet P) Space} instance, telling Lean to treat a
+facet \texttt{F : Facet P} like its underlying set of points: \texttt{x $\in$ F} tests
+membership, \texttt{x : F} binds a point together with a proof of membership, and
+\texttt{(x : Space)} recovers its spatial point.
+
+\leanquote{instance.SetLike}
+
+\subsection{Edge Unfolding}
+
+An \defn{edge unfolding} of a solid convex polytope $P$ places one rigid copy of each
+facet of $P$ in the plane without overlap, forming an interior-connected polygonal region.
+In Lean, \texttt{EdgeUnfolding P} is a structure bundling the planar placement data
+(\texttt{develop}) with four proof fields certifying required properties:
+\begin{itemize}
+\item \texttt{polytope} proves that $P$ is a solid convex polytope;
+\item \texttt{develop F} gives the planar development of each facet $F$;
+\item \texttt{rigid} proves that each \texttt{develop F} preserves distances (is an isometry);
+\item \texttt{nonoverlap} proves that two planar points coincide only if they come from
+  the same point on $P$ (ruling out overlapping interiors and unintended boundary contacts,
+  while allowing a point on a cut to have several planar copies); and
+\item \texttt{connected} proves that the net (the union of the developed facets) has
+  nonempty, path-connected interior.
+  Here \texttt{Set.range f} is the set of all values of function $f$, and
+  \texttt{$\bigcup$ F} takes the union over all facets $F$.
+\end{itemize}
+
+\leanquote[fielddoc=false]{EdgeUnfolding}
+
+\noindent
+\textbf{Theorem~1 (Edge unfolding).}
+Every solid prismatoid has an edge unfolding, even when the base, the lid, or both
+degenerate to points or segments.
+Here \texttt{\_} stands for an unnamed unfolding, and \texttt{True} supplies the trivial
+condition required by \texttt{$\exists$}.
+The ellipsis ``\texttt{...}'' represents the proof (from \texttt{AbstractBridge}),
+omitted here and in the remaining theorems to focus on the statements.
+
+\leanquote{prismatoids_edge_unfold}
+
+\subsection{(Monotone) Blooming}
+
+In the definitions that follow, \texttt{Abstract.lean} declares an implicit polyhedron
+parameter $P$ so later definitions can omit the parameter \texttt{(P : Set Space)} and
+Lean infers which polyhedron $P$ is from arguments such as \texttt{U : EdgeUnfolding P}
+or \texttt{F : Facet P}.
+
+\leanquote{variable.P}
+
+The \defn{hinge graph} \texttt{U.hinges} of an edge unfolding $U$ is a subgraph of the
+dual graph of $P$: two distinct facets $F$ and $G$ are \defn{hinged} (\texttt{U.hinges.Adj F G})
+exactly when their planar copies share at least two distinct points.
+(\texttt{S.Nontrivial} means that set $S$ contains at least two distinct points, as
+along a shared edge.)
+Here \texttt{SimpleGraph.fromRel} symmetrizes the relation and excludes loops.
+(Hinge graphs are necessarily trees, though we do not need that fact in the specification.)
+
+\leanquote{EdgeUnfolding.hinges}
+
+A \defn{blooming} moves each closed facet continuously and rigidly from the solid to the
+flat net.
+During unfolding, contacts may disappear, but no new contacts may form; this forbids
+proper crossings throughout the motion while allowing the two copies of a cut edge to
+separate and keeping hinges joined (because their points still coincide in the final net).
+In reverse, the motion behaves like ``sticky paper,'' since points that touch during
+folding must stay together.
+In a \defn{monotone blooming}, distances across each hinge never decrease, so neither
+does its interior dihedral angle.
+
+In Lean, \texttt{Path a b} is a continuous map on $[0, 1]$ with prescribed endpoints $a$
+and $b$.
+For each facet $F$, \texttt{f F} is a path of maps from $F$ to space whose initial map
+\texttt{($\uparrow$)} is the inclusion of $F$ into space (forgetting the proof of
+membership in $F$) and whose final map is \texttt{lift 0 $\circ$ U.develop F},
+where $\circ$ denotes function composition.
+Thus, as time $t$ goes from $0$ to $1$, \texttt{f F t x} moves a point \texttt{x : F}
+continuously from $x$ to \texttt{lift 0 (U.develop F x)},
+with \texttt{Isometry (f F t)} keeping distances within $F$ constant.
+\texttt{Monotone} means nondecreasing, here applied to pairwise distances between hinged
+facets over time.
+\texttt{Antitone} means nonincreasing; for the contact condition, this means that
+contact at any time implies contact at all earlier times.
+
+\leanquote{EdgeUnfolding.IsMonotoneBlooming, EdgeUnfolding.BloomsMonotonically}
+
+\noindent
+\textbf{Theorem~2 (Monotone blooming).}
+Every solid prismatoid admits an edge unfolding that blooms monotonically.
+
+\leanquote{prismatoids_bloom}
+
+\subsection{Petal Blooming}
+
+A \defn{petal unfolding} keeps every base edge and exactly one lid edge, with the bridge
+from base to lid consisting of either one trapezoid ($F = G$) or two hinged triangles $F$
+and $G$ (where $F$ meets the lid at a single vertex and $G$ meets the base at a single
+vertex).
+In \texttt{IsPetal}, \texttt{$\uparrow$F} denotes the underlying point set
+\texttt{(F : Set Space)} of facet $F$, so \texttt{$\uparrow$b = $\boldsymbol{\mathcal{P}}$.B} and
+\texttt{$\uparrow$a = $\boldsymbol{\mathcal{P}}$.A} identify $b$ and $a$ as the base and
+lid facets.
+Two distinct facets share an edge exactly when their intersection $S$ contains at least
+two distinct points (\texttt{S.Nontrivial}).
+Here $H$ ranges over all facets of $\boldsymbol{\mathcal{P}}\texttt{.body}$, while $F$ and
+$G$ are the bridge facets.
+\texttt{$\forall$ H, hinged H a $\leftrightarrow$ H = G}
+says only $G$ is hinged to the lid.
+\texttt{S.Subsingleton} means that set $S$ contains at most one point.
+(Every lateral facet meets both the base and the lid.)
+
+\leanquote{IsPetal}
+
+A finite planar point set $b$ \defn{spans a polygon} (\texttt{SpansPolygon b}) if its
+convex hull has positive area (nonempty interior), where \texttt{(b : Set Plane)} views
+the finite set as a set of points.
+
+\leanquote{SpansPolygon}
+
+\noindent
+\textbf{Theorem~3 (Prescribed-base petal blooming).}
+If the base and lid of a solid prismatoid $\boldsymbol{\mathcal{P}}$ both have positive
+area, then $\boldsymbol{\mathcal{P}}$ admits a petal unfolding with prescribed base
+$\boldsymbol{\mathcal{P}}\texttt{.B}$ that blooms monotonically.
+
+\leanquote{prismatoids_petal_bloom}
+
+\subsection{Same Hinges and Blooming Schedule at All Heights}
+
+A \defn{blooming schedule} $\tau$ assigns each hinge a nonempty open time interval in
+$[0, 1]$, pairwise disjoint so that hinges open one at a time.
+An unfolding $U$ \defn{blooms monotonically on schedule $\tau$} (\texttt{U.BloomsOn $\tau$})
+if it admits a monotone blooming in which each hinge is partway open only during its
+assigned interval.
+We test this by asking when the distance $d(t)$ between points on the two hinged facets
+lies strictly between its initial value $d(0)$ and final value $d(1)$.
+
+In Lean, \texttt{Sym2 (Facet P)} is the type of unordered pairs \texttt{s(F, G)} of
+facets, and \texttt{U.hinges.edgeSet} consists of the pairs joined by a hinge.
+As a type, \texttt{unitInterval} consists of real numbers $t$ with a proof that
+$0 \le t \le 1$, so \texttt{$\tau$ e : Set unitInterval} is a subset of $[0, 1]$.
+\texttt{E.PairwiseDisjoint $\tau$} means that, for any two distinct edges $e$ and $e'$
+in edge set $E$, $\tau(e)$ and $\tau(e')$ have no time in common.
+\texttt{Set.Ioo a b} is the open interval $(a, b)$, so consecutive intervals may share an
+endpoint.
+
+\leanquote{EdgeUnfolding.BloomsOn}
+
+An edge unfolding $U$ of a prismatoid $\boldsymbol{\mathcal{P}}$ \defn{works at all heights} (\texttt{WorksAtAllHeights $\boldsymbol{\mathcal{P}}$ U})
+if $\boldsymbol{\mathcal{P}}$ can bloom with the same hinges and the same schedule $\tau$ at every
+nonzero height $h$.
+(Angles and speeds within each interval may depend on $h$.)
+Here \texttt{\{ $\boldsymbol{\mathcal{P}}$ with h := h \}} copies $\boldsymbol{\mathcal{P}}$
+with only its height changed.
+A graph isomorphism \texttt{e : U.hinges $\simeq$g U'.hinges} is a bijection of facets
+that preserves hinge adjacency in both directions.
+The underlying point set \texttt{$\uparrow$(e F)} of the facet \texttt{e F} must equal
+the image of $F$ under vertical scaling by $h / \boldsymbol{\mathcal{P}}\texttt{.h}$,
+which fixes the base and takes the lid from height $\boldsymbol{\mathcal{P}}\texttt{.h}$
+to height $h$.
+Finally, \texttt{e.symm} is the inverse bijection, so \texttt{Sym2.map e.symm} maps both
+facets of a hinge back to their original facets and \texttt{$\tau$ $\circ$ Sym2.map e.symm}
+gives it the same time interval.
+
+\leanquote{WorksAtAllHeights}
+
+\noindent
+\textbf{Theorem~4 (Height-independent hinges and schedule).}
+Every solid prismatoid can bloom with the same hinges and schedule at every nonzero
+height, even when the base, the lid, or both degenerate to points or segments.
+
+\leanquote{prismatoids_same_hinges_at_all_heights}
+
+\subsection{Caterpillar Cuts at All Heights}
+
+The \defn{cuts} of an unfolding $U$ (\texttt{U.cuts}) are the edges $e$ of $P$
+(\texttt{IsFace P e 1}) whose two incident facets are not hinged together.
+
+\leanquote{EdgeUnfolding.cuts}
+
+In a \defn{caterpillar} unfolding $U$ (\texttt{IsCaterpillar $\boldsymbol{\mathcal{P}}$ U})
+of a prismatoid $\boldsymbol{\mathcal{P}}$, the cuts consist of a simple path (\defn{spine})
+through all lid vertices, together with one leaf edge joining each base vertex $b$ to a lid
+vertex \texttt{tip b}.
+Here \texttt{S.extremePoints $\R$} is the vertex set of a convex polygon $S$.
+Each edge \texttt{e $\in$ U.cuts} is a set of points, the closed segment
+\texttt{segment $\R$ p q} between its endpoints $p$ and $q$.
+The bijection \texttt{spine : Fin n $\simeq$ lidVertices} numbers the $n$ lid vertices
+from $0$ to $n - 1$, and \texttt{SimpleGraph.pathGraph n} joins consecutive indices.
+The set comprehension \texttt{\{edge b (tip b) | b : baseVertices\}} collects the leaf
+edges, one for each base vertex $b$.
+
+\leanquote{IsCaterpillar}
+
+\noindent
+\textbf{Theorem~5 (Prescribed-base caterpillar petal blooming at all heights).}
+If the base and lid of a solid prismatoid $\boldsymbol{\mathcal{P}}$ both have positive
+area, then $\boldsymbol{\mathcal{P}}$ admits a petal unfolding with prescribed base
+$\boldsymbol{\mathcal{P}}\texttt{.B}$ whose cuts form a caterpillar and whose hinges and
+blooming schedule work at every nonzero height.
+
+\leanquote{prismatoids_same_caterpillar_cuts_at_all_heights}
+
 \section{Use of AI}
 \seclab{AI}
 \JOR{Erik.}
 
 \paragraph{Acknowledgements.}
 We benefitted from discussions with our MIT CompGeom colleagues.
+\leanquotetrademark
 
 \AddToHook{cmd/thebibliography/after}{%
   \setlength\itemsep{0pt}%
