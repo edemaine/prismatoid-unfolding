@@ -301,17 +301,6 @@ To edge-unfold, edges are either cut or remain hinges.
 The cut edges form a spanning tree of the vertices~\cite[Lemma~4]{bdekms-upcf-03}
 (see also~\cite[Section~22.1.3]{do07}).
 
-A \defn{petal unfolding} of a prismatoid retains all base $B$ edges
-as hinges, and cuts all but one $A$ edge, the \defn{bridge}.
-The $A$-triangles incident to one $B$-vertex $b_i$ form
-an \defn{$A$-fan}.
-If a fan is non-empty, its $A$-triangles need to be split by a cut rib
-with one portion rotating counterclockwise (ccw) about $b_i$ and
-the remaining portion rotating clockwise (cw).
-(Just by happenstance, in Figure~\figref{h2000_labels}, all fans
-turn as a unit without being split into ccw/cw portions.)
-
-%See Figure~\figref{h2000_labels}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
@@ -323,6 +312,16 @@ $A$-fan triangles (orange) share an edge with~$A$.}
 \figlab{h2000_labels}
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
+A \defn{petal unfolding} of a prismatoid retains all base $B$ edges
+as hinges, and cuts all but one $A$ edge, the \defn{bridge}.
+The $A$-triangles incident to one $B$-vertex $b_i$ form
+an \defn{$A$-fan}.
+If a fan is non-empty, its $A$-triangles need to be split by a cut rib
+with one portion rotating counterclockwise (ccw) about $b_i$ and
+the remaining portion rotating clockwise (cw).
+(Just by happenstance, in Figure~\figref{h2000_labels}, all fans
+turn as a unit without being split into ccw/cw portions.)
 
 \section{Old \& New Algorithms}
 \seclab{Algorithms}
@@ -347,14 +346,6 @@ independent of $h$.
 \end{enumerate}
 
 
-Step~1 --- the choice of a bridge $A$-triangle --- is accomplished by \defn{rotating calipers}, a standard computational geometry tool, e.g., \cite{ht-cws-88}.
-As illustrated in Figure~\figref{RotCalipers}, the choice is determined by
-the ``maximum support gap'', identified by parallel rotating calipers, one
-supporting $B$ and the other supporting $A$,
-when $A$ is projected to the $B$-plane.
-There are details we skip here when adjacent $B$- and $A$-triangles are coplanar forming a trapezoid.
-
-%See Figure~\figref{RotCalipers}.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure Begin
 \begin{figure}[htbp]
 \centering
@@ -363,6 +354,13 @@ There are details we skip here when adjacent $B$- and $A$-triangles are coplanar
 \figlab{RotCalipers}
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Figure End
+
+Step~1 --- the choice of a bridge $A$-triangle --- is accomplished by \defn{rotating calipers}, a standard computational geometry tool, e.g., \cite{ht-cws-88}.
+As illustrated in Figure~\figref{RotCalipers}, the choice is determined by
+the ``maximum support gap'', identified by parallel rotating calipers, one
+supporting $B$ and the other supporting $A$,
+when $A$ is projected to the $B$-plane.
+There are details we skip here when adjacent $B$- and $A$-triangles are coplanar forming a trapezoid.
 
 Step~2 considers the exterior angle $\beta_i$ at $b_i$ and splits the fan
 at a rib that is in some sense in the middle of $\beta_i$.
