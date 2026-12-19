@@ -430,6 +430,9 @@ theorem open_lid {valid : FaceId → Prop} {R : FaceId → FaceId → Prop}
     intro s _ t _
     change square (w.lidPlacement h g a s still i.val p - w.lidPlacement h g a s still j.val q) =
       square (w.lidPlacement h g a t still i.val p - w.lidPlacement h g a t still j.val q)
-    simp only [lidPlacement,ite_eq_right e,ite_eq_right (w.parent_ne_top (hR _ _ hr))]
+    have hni : i.val ≠ .lid := by
+      obtain ⟨_, edge⟩ := hR _ _ hr
+      exact edge.not_lid
+    simp only [lidPlacement,ite_eq_right e,ite_eq_right hni]
 
 end Prismatoid.Plan

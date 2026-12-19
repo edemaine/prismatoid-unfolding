@@ -231,6 +231,8 @@ def star_motion (order : Fin n ↪ Fin m) (hh : 0 < h) (hb : ∀ i, Supports B (
     | some j =>
       apply Continuous.continuousOn
       have c : Continuous (nativeMap B A h (x j)) := by unfold nativeMap frame; fun_prop
+      change Continuous ((fun z : ℝ × Point => swing h (score B A (x j)) (x j) z.1 (b j) z.2) ∘
+        fun z : ℝ × Space => (clock (order j) z.1, nativeMap B A h (x j) z.2))
       exact (swing_continuous (g := score B A (x j)) (x := x j) (b := b j) hh).comp
         (((clock_continuous (order j)).comp continuous_fst).prodMk (c.comp continuous_snd))
   allowed t _ := by

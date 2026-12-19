@@ -22,7 +22,7 @@ def forget (valid : I → Prop) (V : I → Set Space) (R : I → I → Prop) :
 
 theorem continuous_forget (valid : I → Prop) (V : I → Set Space) (R : I → I → Prop) :
     Continuous (forget valid V R) :=
-  continuous_quot_lift _ (continuous_sigma (fun _ => continuous_subtype_val))
+  continuous_quot_lift _ (continuous_sigma (fun _ => continuous_subtypeVal))
 
 namespace Layout
 

@@ -463,7 +463,9 @@ theorem settling_petals {valid : FaceId → Prop} {R : FaceId → FaceId → Pro
     obtain ⟨W,prior⟩ := ih hS' (fun n e => hNormal n (Finset.mem_insert_of_mem e))
     obtain ⟨x,hx,rfl⟩ := hNormal n (Finset.mem_insert_self _ _)
     obtain ⟨b,hb⟩ := c.base_pt x
-    have hN : normal x ≠ normal 0 := fun e => hS (e ▸ Finset.mem_insert_self _ _)
+    have hN : normal x ≠ normal 0 := fun e => by
+      rw [← e] at hS
+      exact hS (Finset.mem_insert_self _ _)
     obtain ⟨V,next⟩ := w.settling_petal hb hx S hS' hn hN hV hR
     have split (j) : (∃ n ∈ insert (normal x) S, w.PetalMember n j) ↔
         (∃ n ∈ S, w.PetalMember n j) ∨ w.PetalMember (normal x) j := by

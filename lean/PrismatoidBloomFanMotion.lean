@@ -136,7 +136,7 @@ theorem swingInward_fixed_between (hh : 0 < h) {z : ℝ}
     have haZ : Supports u.chart.A z a := by
       rcases (hxz.trans hzy).eq_or_lt with eq | hx'
       · have e : z = y := hzy.antisymm (eq.symm ▸ hxz)
-        rwa [e]
+        rw [e]; exact ha
       · exact FanMotion.exposed_between haX ha hx' hwidth ⟨hxz,hzy⟩
     have hP' : u.over p ∈ segment ℝ (lift 0 b) (lift h a) := ⟨u₀,v,hu,hv,huv,e⟩
     have he := mem_image_of_mem u.over hP'

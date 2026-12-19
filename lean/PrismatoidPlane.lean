@@ -41,7 +41,7 @@ theorem noncollinear (hs : Convex ℝ S) (ha : a ∈ S) (hb : b ∈ S) (hc : c �
   have hu : tangent x (b-a) ≠ 0 := by
     rw [tangent_sub,sub_ne_zero]
     exact fun h => hn (point_equal he h.symm)
-  have hv : proj x (c-a) ≠ 0 := by rwa [proj_sub,sub_ne_zero]
+  have hv : proj x (c-a) ≠ 0 := by rw [proj_sub,sub_ne_zero]; exact h₁
   have h₀ : proj x (b-a) = 0 := by rw [proj_sub,he,sub_self]
   apply top_unique
   intro p _

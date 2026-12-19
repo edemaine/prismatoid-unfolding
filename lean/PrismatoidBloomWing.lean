@@ -1,5 +1,6 @@
 import PrismatoidBloomTravel
 import PrismatoidEmbedded
+import PrismatoidFrontier
 
 /-!
 Transfer the moving-fan collision checks to the actual short
@@ -21,9 +22,11 @@ def swingInward (h x y : ℝ) (p : Space) : Space :=
 
 theorem swingInward_continuous (hh : 0 < h) (y : ℝ) :
     Continuous (fun z : ℝ × Space => u.swingInward h z.1 y z.2) := by
-  have hc := u.over_aff.continuous_space
-  have h := Bloom.traveling_continuous u.fan u.chart.B hh y
-  exact hc.comp (h.comp (continuous_fst.prodMk (hc.comp continuous_snd)))
+  have hc : Continuous u.over := Solid.Aff.continuous_space u.over_aff
+  have ht := Bloom.traveling_continuous u.fan u.chart.B hh y
+  change Continuous (u.over ∘ (fun z : ℝ × Space => Bloom.traveling u.fan u.chart.B h z.1 y z.2) ∘
+    fun z : ℝ × Space => (z.1, u.over z.2))
+  exact hc.comp (ht.comp (continuous_fst.prodMk (hc.comp continuous_snd)))
 
 theorem swingInward_rigid (hh : 0 < h) {q : Space}
     (hp : p ∈ wall c.B c.A h (u.angle y)) (hq : q ∈ wall c.B c.A h (u.angle y)) :

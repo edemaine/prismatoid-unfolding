@@ -194,7 +194,7 @@ theorem body_image (c : Cycle s ℓ) :
 theorem rev_reflect (k σ v : ℝ) (a : Point) (hs : k = 0 ∨ σ = 0) :
     reflect (-σ) v (mirror k a) = mirror k (reflect σ v a) := by
   rcases hs with rfl | rfl <;> ext <;> simp [mirror,reflect]
-  all_goals ring
+  ring
 
 theorem lid_image (c : Cycle s ℓ) {σ : ℝ} (v : ℝ) (hs : 2*π ∉ s ∨ σ = 0) :
     lid (rev s) (lengths ℓ) id (-σ) v = mirror (shiftY s ℓ) '' lid s ℓ id σ v := by

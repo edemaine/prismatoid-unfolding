@@ -1,0 +1,58 @@
+name = "prismatoid-unfolding"
+version = "0.1.0"
+defaultTargets = ["PrismatoidUnfolding"]
+enableArtifactCache = true
+restoreAllArtifacts = true
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "5c3fc421770550bd9898842685614968cb1199e8"
+
+[[lean_lib]]
+name = "PrismatoidUnfolding"
+allowNonModules = true
+roots = [
+  "Abstract", "AbstractBridge", "PrismatoidAbstract", "PrismatoidAffine",
+  "PrismatoidAllocation", "PrismatoidAncestry", "PrismatoidAngles", "PrismatoidArcSeparation",
+  "PrismatoidArcTest", "PrismatoidAssembly", "PrismatoidBase", "PrismatoidBloomAbstract",
+  "PrismatoidBloomCompose", "PrismatoidBloomFan", "PrismatoidBloomFanMotion", "PrismatoidBloomForward",
+  "PrismatoidBloomLid", "PrismatoidBloomOuter", "PrismatoidBloomPanel", "PrismatoidBloomPetalPhase",
+  "PrismatoidBloomPetals", "PrismatoidBloomPhase", "PrismatoidBloomPlane", "PrismatoidBloomPyramid",
+  "PrismatoidBloomRib", "PrismatoidBloomRoll", "PrismatoidBloomRoot", "PrismatoidBloomRootRoll",
+  "PrismatoidBloomSchedule", "PrismatoidBloomSpec", "PrismatoidBloomStar", "PrismatoidBloomSweep",
+  "PrismatoidBloomSwing", "PrismatoidBloomTransport", "PrismatoidBloomTravel", "PrismatoidBloomTravelRoll",
+  "PrismatoidBloomUniform", "PrismatoidBloomWing", "PrismatoidBody", "PrismatoidBoundary",
+  "PrismatoidCapTree", "PrismatoidCaterpillar", "PrismatoidChart", "PrismatoidCircular",
+  "PrismatoidClassify", "PrismatoidCollar", "PrismatoidComparisons", "PrismatoidContacts",
+  "PrismatoidCoordinates", "PrismatoidCutSet", "PrismatoidCutSpec", "PrismatoidCuts",
+  "PrismatoidDevelopment", "PrismatoidDimension", "PrismatoidDirections", "PrismatoidDisk",
+  "PrismatoidEdgeList", "PrismatoidEmbed", "PrismatoidEmbedded", "PrismatoidEnds",
+  "PrismatoidEuclidean", "PrismatoidEvents", "PrismatoidExposure", "PrismatoidFacets",
+  "PrismatoidFanChain", "PrismatoidFanLid", "PrismatoidFanMotion", "PrismatoidFanPatch",
+  "PrismatoidFit", "PrismatoidFlatten", "PrismatoidFolding", "PrismatoidFootprint",
+  "PrismatoidFrame", "PrismatoidFrontier", "PrismatoidGauge", "PrismatoidGraphExact",
+  "PrismatoidGraphFaces", "PrismatoidGraphFolds", "PrismatoidGraphNet", "PrismatoidGraphRank",
+  "PrismatoidGraphSpec", "PrismatoidGraphTree", "PrismatoidHeight", "PrismatoidHinge",
+  "PrismatoidIncidence", "PrismatoidInterior", "PrismatoidIntersection", "PrismatoidJoint",
+  "PrismatoidJunction", "PrismatoidLabels", "PrismatoidLayout", "PrismatoidLeaves",
+  "PrismatoidLevels", "PrismatoidLid", "PrismatoidLidless", "PrismatoidMarks",
+  "PrismatoidMotion", "PrismatoidNative", "PrismatoidNet", "PrismatoidNormalize",
+  "PrismatoidOpenHinge", "PrismatoidOrder", "PrismatoidPanel", "PrismatoidPaper",
+  "PrismatoidParallel", "PrismatoidPartition", "PrismatoidPaste", "PrismatoidPeak",
+  "PrismatoidPerimeter", "PrismatoidPetals", "PrismatoidPlan", "PrismatoidPlanRoof",
+  "PrismatoidPlane", "PrismatoidPlaneMap", "PrismatoidPolygon", "PrismatoidPose",
+  "PrismatoidPosition", "PrismatoidPrescribed", "PrismatoidQuotient", "PrismatoidRays",
+  "PrismatoidRealize", "PrismatoidRecover", "PrismatoidReflection", "PrismatoidReversal",
+  "PrismatoidReverseCycle", "PrismatoidRib", "PrismatoidRibCount", "PrismatoidRidge",
+  "PrismatoidRim", "PrismatoidRoof", "PrismatoidRotation", "PrismatoidRun",
+  "PrismatoidScale", "PrismatoidSeamMark", "PrismatoidSeams", "PrismatoidSectors",
+  "PrismatoidSolid", "PrismatoidSpatialFan", "PrismatoidSpatialLayers", "PrismatoidSpatialRib",
+  "PrismatoidSpec", "PrismatoidSpine", "PrismatoidSplit", "PrismatoidStopping",
+  "PrismatoidStrip", "PrismatoidSupporting", "PrismatoidSurface", "PrismatoidSweep",
+  "PrismatoidTheorem", "PrismatoidThinChart", "PrismatoidThinLayout", "PrismatoidTransport",
+  "PrismatoidTransverse", "PrismatoidTravel", "PrismatoidTree", "PrismatoidTreeDisk",
+  "PrismatoidTriple", "PrismatoidTurnedFan", "PrismatoidTwoPlanes", "PrismatoidTwoRibs",
+  "PrismatoidUniform", "PrismatoidVertexList", "PrismatoidVertices", "PrismatoidWalk",
+  "PrismatoidWhole", "PrismatoidWing",
+]

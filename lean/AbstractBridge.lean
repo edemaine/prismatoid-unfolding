@@ -549,7 +549,7 @@ private theorem punctured {K : Set Spec.Space} (solid : solidPolytope K)
   let e := u.toOpenPartialHomeomorph.trans (chartAt Plane (u a))
   have ha : a ∈ e.source := ⟨mem_univ _,mem_chart_source Plane (u a)⟩
   have nb := (e.symm.continuousAt (e.map_source ha)).preimage_mem_nhds
-    ((hw.preimage continuous_subtype_val).mem_nhds
+    ((hw.preimage continuous_subtypeVal).mem_nhds
       (show e.symm (e a) ∈ (Subtype.val : frontier K → _) ⁻¹' W by rw [e.left_inv ha]; exact hxw))
   obtain ⟨r,hr,sub⟩ := Metric.mem_nhds_iff.mp
     (Filter.inter_mem (e.open_target.mem_nhds (e.map_source ha)) nb)
@@ -560,9 +560,9 @@ private theorem punctured {K : Set Spec.Space} (solid : solidPolytope K)
     have m := b.map_source (bs t)
     rwa [show b.target = _ from OpenPartialHomeomorph.univBall_target _ hr] at m
   have src (t : Plane) : t ∈ c.source := ⟨bs t,(sub (bt t)).1⟩
+  have hc (t : Plane) : c t = e.symm (b t) := OpenPartialHomeomorph.trans_apply b e.symm
   have zero : c 0 = a := by
-    change e.symm (b 0) = a
-    rw [show b 0 = e a from OpenPartialHomeomorph.univBall_apply_zero ..,e.left_inv ha]
+    rw [hc 0, show b 0 = e a from OpenPartialHomeomorph.univBall_apply_zero .., e.left_inv ha]
   obtain ⟨V,hV,eq⟩ := isOpen_induced_iff.mp c.open_target
   let f (t : Plane) := (c t).val
   have image : f '' univ = V ∩ frontier K := by
@@ -579,11 +579,13 @@ private theorem punctured {K : Set Spec.Space} (solid : solidPolytope K)
   refine ⟨V,hV,(show x ∈ V ∩ frontier K from image ▸ ⟨0,mem_univ _,f0⟩).1,?_,?_⟩
   · rw [← image]
     rintro _ ⟨t,_,rfl⟩
+    change (c t).val ∈ W
+    rw [hc t]
     exact (sub (bt t)).2
   have dim : 1 < Module.rank ℝ Plane := by
     rw [← Module.finrank_eq_rank,finrank_euclideanSpace_fin]
     norm_num
-  have cont : Continuous f := continuous_subtype_val.comp
+  have cont : Continuous f := continuous_subtypeVal.comp
     (continuousOn_univ.mp (c.continuousOn.mono fun t _ => src t))
   have punct := (isConnected_compl_singleton_of_one_lt_rank dim 0).isPreconnected.image _
     cont.continuousOn
@@ -902,7 +904,7 @@ theorem edge_net {K : Set Spec.Space} (solid : solidPolytope K) (D : EdgeUnfoldi
       rw [← place,(facetPoint hm.1).2,(facetPoint hm.2).2]
     have chain := ((c F G _ (facetPoint hm.1).1 _ (facetPoint hm.2).1).mp same).2
     by_contra noHinge
-    apply distinct (Relation.EqvGen.eqvGen_le (r' := Eq) (fun a b edge => ?_) F G chain)
+    apply distinct (Relation.eqvGen_le (r' := Eq) (fun a b edge => ?_) F G chain)
     rcases only a edge.2.1 with rfl | rfl <;> rcases only b edge.2.2 with rfl | rfl
     · rfl
     · exact (noHinge edge.1).elim
@@ -984,7 +986,7 @@ private theorem align_plane (e : Plane →ᵃⁱ[ℝ] Spec.Space) :
     · exact s1
   refine ⟨fun t x => S t (R t (x - (t : ℝ) • e 0)),?_,?_,?_,?_⟩
   · intro p hp
-    exact sc _ (rc _ (hp.sub (continuous_subtype_val.smul continuous_const)))
+    exact sc _ (rc _ (hp.sub (continuous_subtypeVal.smul continuous_const)))
   · intro t
     refine Isometry.of_dist_eq fun x y => ?_
     rw [(S t).isometry.dist_eq,(R t).isometry.dist_eq,dist_sub_right]
@@ -1005,7 +1007,7 @@ theorem timed_bloom {K : Set Spec.Space} (D : EdgeUnfolding K) {τ : Faces K →
   let q (F : Faces K) (x : F.val) : Path (x : Spec.Space) (level 0 (N.facetPlacement F x)) :=
     { toFun := fun t => g t (f t F x)
       continuous_toFun := gc _ ((cont F).comp_continuous
-        (continuous_subtype_val.prodMk (continuous_const (y := x.val)))
+        (continuous_subtypeVal.prodMk (continuous_const (y := x.val)))
         (fun t => ⟨t.property,x.property⟩))
       source' := (g0 _).trans (ends F x x.property).1
       target' := (congrArg (g 1) (ends F x x.property).2).trans (g1 _) }

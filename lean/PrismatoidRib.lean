@@ -60,7 +60,7 @@ theorem along_path (P : ℝ → Prop)
   suffices ∀ n : ℕ, ∀ i, u.fan.takes i → u.rank i ≤ n → P i from this _ x hx le_rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro i hi hle
     rcases u.earlier hi with he | ⟨j,hj⟩
     · exact start _ hi he

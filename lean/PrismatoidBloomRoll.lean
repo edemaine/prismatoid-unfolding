@@ -98,7 +98,8 @@ def rollMotion (admissible : (I → V → V) → Prop)
     by_cases hi : i ∈ moving
     · simp only [s.rollPlace_moving hi]
       exact s.continuous_place.continuousOn.comp (continuous_fst.continuousOn.prodMk
-        ((hmove i hi).comp continuous_snd.continuousOn (fun _ h => h.2))) (fun _ _ => mem_univ _)
+        ((hmove i hi).comp continuous_snd.continuousOn (fun _ (h : _ ∈ Icc (0 : ℝ) 1 ×ˢ P i) => h.2)))
+        (fun _ _ => mem_univ _)
     · simp only [s.rollPlace_still hi]
       exact (hstatic i hi).comp continuous_snd.continuousOn (fun _ h => h.2)
   allowed := hallow

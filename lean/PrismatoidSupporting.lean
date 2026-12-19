@@ -41,7 +41,7 @@ theorem shift_exposed (g : Spec.Space ≃ᵃⁱ[ℝ] Spec.Space) (he : IsExposed
   refine ⟨u,?_⟩
   ext p
   obtain ⟨p,rfl⟩ := g.surjective p
-  rw [shift,hf,mem_ofPred_eq,mem_ofPred_eq,shift]
+  simp only [shift,hf,mem_ofPred_eq]
   constructor
   · rintro ⟨hp,h⟩
     refine ⟨hp,?_⟩

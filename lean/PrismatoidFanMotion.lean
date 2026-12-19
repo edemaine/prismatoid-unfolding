@@ -31,7 +31,7 @@ theorem support_continuous (hA : IsCompact A) : Continuous (support A) := by
 theorem support_eq (ha : Supports A x a) : support A x = proj x a := by
   have e : IsGreatest (proj x '' A) (proj x a) :=
     ⟨mem_image_of_mem _ ha.1,fun _ ⟨b,hb,eq⟩ => eq ▸ ha.2 _ hb⟩
-  exact e.isLUB.csSup_eq ⟨_,e.1⟩
+  exact e.isLUB.sSup_eq
 
 theorem support_ge (hA : IsCompact A) (ha : a ∈ A) (x : ℝ) : proj x a ≤ support A x := by
   obtain ⟨b,hb⟩ := support_exists hA ⟨a,ha⟩ x

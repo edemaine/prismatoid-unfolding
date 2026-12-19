@@ -34,7 +34,7 @@ theorem rollingPlane_injective (hh : 0 < h) : Function.Injective (u.rollingPlane
 
 theorem rollingPlane_continuous (hh : 0 < h) :
     Continuous (fun z : ℝ × Point => u.rollingPlane h z.1 z.2) := by
-  have hc := u.over_aff.continuous_space
+  have hc : Continuous u.over := Solid.Aff.continuous_space u.over_aff
   have ha : Continuous u.atPoint := by
     unfold atPoint
     cases u.revSide <;> simp only [Bool.false_eq_true,ite_false,ite_true,Chart.swap,mirror] <;> fun_prop
@@ -48,6 +48,9 @@ theorem rollingPlane_continuous (hh : 0 < h) :
       twist u.fan.b (FanMotion.angleAt h u.fan.upper u.fan.L z.1) z.1 (u.atPoint z.2)) := by
     unfold twist frame tangent proj
     fun_prop
+  change Continuous (u.over ∘
+    (fun z : ℝ × Point => onPlane h (FanMotion.support u.fan.upper z.1) z.1 u.fan.b z.2) ∘
+    fun z : ℝ × Point => (z.1, twist u.fan.b (FanMotion.angleAt h u.fan.upper u.fan.L z.1) z.1 (u.atPoint z.2)))
   exact hc.comp ((onPlane_continuous hh (FanMotion.support_continuous u.fan.compact) _).comp
     (continuous_fst.prodMk ht))
 
@@ -237,7 +240,7 @@ theorem linked_cut {P : FaceId → Prop} {i j : FaceId} {p : Space}
       p ∈ u.incomingRib h y)
     (hi : P i) (hj : ¬P j) (hl : Linked (c.source h) w.parent p i j) :
     p ∈ u.incomingRib h y := by
-  by_contra! hn
+  by_contra hn
   have preserves : ∀ ⦃a b⦄, Linked (c.source h) w.parent p a b → (P a ↔ P b) := by
     intro a b he
     induction he with

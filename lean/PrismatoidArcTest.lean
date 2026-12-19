@@ -94,15 +94,15 @@ def test (h : ℝ) (p : Point) (x : ℝ) (a : Point) :=
 
 theorem test_continuous (hh : 0 < h) :
     Continuous (fun z : Point × ℝ × Point => test h z.1 z.2.1 z.2.2) := by
-  unfold test
   have hpos (z : Point × ℝ × Point) :
       max (Development.H h (proj z.2.1 z.2.2)) (proj z.2.1 z.1) ≠ 0 :=
     (lt_of_lt_of_le (Development.H_pos hh _) (le_max_left _ _)).ne'
-  refine continuous_snd.fst.add (continuous_arctan.comp (Continuous.div ?_ ?_ hpos))
-  · unfold tangent proj
-    fun_prop
-  · unfold Development.H proj
-    fun_prop
+  have h1 : Continuous (fun z : Point × ℝ × Point => tangent z.2.1 z.2.2) := by
+    unfold tangent proj; fun_prop
+  have h2 : Continuous (fun z : Point × ℝ × Point =>
+      max (Development.H h (proj z.2.1 z.2.2)) (proj z.2.1 z.1)) := by
+    unfold Development.H proj; fun_prop
+  exact continuous_snd.fst.add (continuous_arctan.comp (h1.div h2 hpos))
 
 theorem initial_test (hh : 0 < h) (x : ℝ) (a : Point) :
     test h 0 x a = Development.bearing h a.1 a.2 x := by
@@ -206,8 +206,10 @@ theorem radial (hh : 0 < h) (hp : Polar y p)
     (test h 0 x a < y → test h p x a < y) ∧
     (y < test h 0 x a → y < test h p x a) := by
   let f (t : ℝ) := test h (t • p) x a
-  have hc : Continuous f :=
-    (test_continuous hh).comp (show Continuous (fun t : ℝ => (t • p,x,a)) by fun_prop)
+  have hc : Continuous f := by
+    change Continuous ((fun z : Point × ℝ × Point => test h z.1 z.2.1 z.2.2) ∘
+      fun t : ℝ => (t • p, x, a))
+    exact (test_continuous hh).comp ((continuous_id.smul continuous_const).prodMk continuous_const)
   have hne (t) (ht : t ∈ Ioc (0 : ℝ) 1) (he : f t = y) : False :=
     hs t ht (hit hh (show Polar (f t) (t • p) from he.symm ▸ hp.smul ht.1))
   have h₀ : f 0 = test h 0 x a := by simp [f]
@@ -252,7 +254,10 @@ theorem cross (hh : 0 < h) (hc : IsCompact A) (hv : Convex ℝ A)
     (ho : L < R) (ha : Outgoing A L a) (hb : Supports A R b) (hp : Polar y p)
     (hl : test h p L a < y) (hr : y < test h p R b) : Assigned A h L R b p := by
   let F : ℝ × Point → ℝ := fun z => test h p z.1 z.2
-  have hf : Continuous F := (test_continuous hh).comp (continuous_const.prodMk continuous_id)
+  have hf : Continuous F := by
+    change Continuous ((fun z : Point × ℝ × Point => test h z.1 z.2.1 z.2.2) ∘
+      fun z : ℝ × Point => (p, z))
+    exact (test_continuous hh).comp (continuous_const.prodMk continuous_id)
   have h₁ : (L,a) ∈ graph A L R := ⟨⟨le_rfl,ho.le⟩,ha.1⟩
   have h₂ : (R,b) ∈ graph A L R := ⟨⟨ho.le,le_rfl⟩,hb⟩
   obtain ⟨⟨x,z⟩,⟨hx,hz⟩,he⟩ :=

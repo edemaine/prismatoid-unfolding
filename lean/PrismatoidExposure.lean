@@ -29,7 +29,7 @@ theorem exposure (h : ∃ f, Aff f ∧ S = peak K f) :
   refine ⟨g,?_⟩
   ext p
   obtain ⟨p,rfl⟩ := xyz.surjective p
-  rw [mem_xyz,mem_ofPred_eq,mem_xyz]
+  simp only [mem_xyz,mem_ofPred_eq]
   constructor
   · rintro ⟨hp,hp'⟩
     refine ⟨hp,?_⟩

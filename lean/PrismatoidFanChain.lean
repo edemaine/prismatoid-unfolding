@@ -26,7 +26,7 @@ theorem interval_induction (s : Finset ℝ) (P : ℝ → ℝ → Prop)
     this _ _ _ h₁ ho h₂ le_rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro x y hl hxy hr hcard
     by_cases he : (gapSet s x y).Nonempty
     · obtain ⟨z,hz⟩ := he

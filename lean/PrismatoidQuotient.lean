@@ -51,7 +51,7 @@ theorem Embedded.continuous (he : Embedded valid V R F) : Continuous (developed 
   apply continuous_quot_lift
   apply continuous_sigma
   intro i
-  exact ((he.rigid i.property).1.continuous_point.comp continuous_subtype_val).subtype_mk _
+  exact ((he.rigid i.property).1.continuous_point.comp continuous_subtypeVal).subtype_mk _
 
 theorem Tree.climb (ht : Tree valid R r) (hi : valid i) (hp : p ∈ V i)
     (path : Relation.ReflTransGen (stepAt V R p) i j) :

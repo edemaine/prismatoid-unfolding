@@ -282,12 +282,13 @@ theorem rib_frame (hh : 0 < h) (a b x ψ : ℝ) :
   obtain ⟨hc,hs⟩ := rib_tilt hh a b x
   unfold spoke
   rw [cos_add,sin_add,← hc,← hs]
-  congr 1 <;> ring
+  apply Prod.ext <;> dsimp <;> ring
 
 theorem native_rib (hh : 0 < h) (a b x : ℝ) :
     spoke h a b (bearing h a b x) = nativeTip h a b x := by
   unfold bearing nativeTip offset
   rw [rib_frame hh]
+  generalize H h (gap a b x) = R
   unfold tang gap
   apply Prod.ext
   · simp only
@@ -306,8 +307,7 @@ theorem fan_tip (hh : 0 < h) (a b : ℝ) (hg : Continuous g)
   refine ⟨s,hs,?_,hx,hy⟩
   rw [← native_rib hh, he, turn_reverse h g x y]
   unfold bearing
-  congr 1
-  ring
+  exact congrArg (spoke h a b) (by ring)
 
 theorem projection_in_frame (a b x y : ℝ) :
     gap a b y = gap a b x * cos (y-x) + tang a b x * sin (y-x) := by

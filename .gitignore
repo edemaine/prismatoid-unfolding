@@ -2,6 +2,7 @@
 /output/
 /build/
 /_site/
+.lake/
 /*.pdf
 !/leanquote-logo.pdf
 /*.aux

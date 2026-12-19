@@ -6,7 +6,7 @@ one compilation.
 Use --bloom to include the checked motion results in that compilation.
 Use --kernels to replay the public results with all six bundled checkers.
 Without options, check all modules separately, including the auxiliary
-results for other constructions. Tested with Lean and Mathlib 4.35.0.
+results for other constructions. Tested with Lean and Mathlib 4.37.0.
 """
 
 import argparse
@@ -45,7 +45,7 @@ def combine(sources, goal="PrismatoidTwoPlanes"):
         for dep in re.findall(r"^import (\S+)", text, re.M):
             if dep in sources:
                 include(dep)
-            elif dep.startswith("Mathlib."):
+            elif dep.startswith(("Mathlib.", "Cslib.", "CslibFrontier.")):
                 imports.add(dep)
             else:
                 raise ValueError(f"Unexpected import {dep}")
