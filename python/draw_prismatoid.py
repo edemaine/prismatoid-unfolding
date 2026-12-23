@@ -88,7 +88,8 @@ def page(cases, paper=None, slop=None):
         if paper:
             items.append(
                 f'<li><strong><a href="{escape(paper)}">Paper (PDF)</a></strong> — '
-                'The <em>human half</em>: a human-readable overview of the results, proof ideas, and formal statements.</li>'
+                'The <em>human half</em>: a human-readable overview of the results, proof ideas, and formal statements. '
+                'Also <a href="https://arxiv.org/abs/2612.32785">arXiv:2612.32785</a>.</li>'
             )
         if slop:
             items.append(

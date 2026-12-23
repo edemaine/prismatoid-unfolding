@@ -30,6 +30,7 @@ formalization and interactive visualizer:
 - **[Paper (PDF)](https://edemaine.github.io/prismatoid-unfolding/paper.pdf)**
   ([paper.tex](paper.tex)): the **human half** — a human-readable overview of
   the results, historical context, proof ideas, and formal statements. Start here.
+  Also [arXiv:2612.32785](https://arxiv.org/abs/2612.32785).
 - **[Technical overview (PDF)](https://edemaine.github.io/prismatoid-unfolding/slop.pdf)**
   ([slop.tex](slop.tex)): the **AI half** — LLM-written definitions, theorem
   statements, constructions, complete proofs, and corrected height bound,
